@@ -1,0 +1,6 @@
+
+#arena #ar37DragScale{visibility:hidden!important;pointer-events:none!important}
+#screen:has(#start) .pv2-lobby-actions{margin-top:8px}
+#screen:has(#start) .center-view{justify-content:safe center}
+#arena .ar37-drag-guide{position:absolute;z-index:8;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:5px 8px;border:1px solid #617f89;background:#172635;color:#bacbd1;font:700 12px system-ui;white-space:nowrap;pointer-events:none}
+#arena .ar37-drag-guide span{font-variant-emoji:text}
