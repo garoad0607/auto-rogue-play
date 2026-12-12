@@ -1,0 +1,6 @@
+
+/* OP-04 APPROVED: real-time victory/defeat linger; never intercepts pointer input. */
+#arena.ar-end-freeze::before{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;box-shadow:inset 0 0 38px rgba(0,0,0,.22);}
+#arena .ar-end-caption{position:absolute;z-index:8;top:97px;left:50%;transform:translateX(-50%);pointer-events:none;white-space:nowrap;border:1px solid #687b95;border-radius:8px;background:#111a2bd9;color:#f0e8f7;padding:6px 15px;font-weight:850;font-size:14px;text-shadow:0 1px #000;}
+#arena .ar-end-caption.ar-end-loss{border-color:#a65c6c;background:#321b28db;color:#ffe0e3;}
+@media(orientation:landscape) and (max-height:520px){#arena .ar-end-caption{top:86px;font-size:12px;padding:4px 9px}}
