@@ -1,0 +1,9 @@
+window.__EMBED_ASSETS=window.__EMBED_ASSETS||{};
+window.__EMBED_ASSETS["assets/assets/sprites/room10/RIFT_EXECUTIONER_R10_APPROVED_IDLE_8F.png"]="./assets/png/fa32d35c3c7918aea2197150455dd710013e7426cb99eb4c8f76915ad44d60dc.webp";
+window.__EMBED_ASSETS["assets/assets/sprites/room10/RIFT_EXECUTIONER_R10_APPROVED_MOVE_8F.png"]="./assets/png/b8773dba6fcced8117ad2a56e79988a02de2bd19adf62f33debb58477a6b63f1.webp";
+window.__EMBED_ASSETS["assets/assets/sprites/room10/RIFT_EXECUTIONER_R10_APPROVED_WINDUP_8F.png"]="./assets/png/2b92ab3fbf4fea9b0217b32599af94562857d85cc62fdac0d15ab11036316ac3.webp";
+window.__EMBED_ASSETS["assets/assets/sprites/room10/RIFT_EXECUTIONER_R10_APPROVED_DASH_8F.png"]="./assets/png/4e4fc4b498cb95408141d4ae9b616afb6e9e5b48072877bfdb834cd09f9911fb.webp";
+window.__EMBED_ASSETS["assets/assets/sprites/room10/RIFT_EXECUTIONER_R10_APPROVED_RECOVER_8F.png"]="./assets/png/71a84e54e8ad933c60e4648179fcbba87fa529d98e856b6f9b3661f29760b018.webp";
+window.__EMBED_ASSETS["assets/assets/sprites/room10/RIFT_EXECUTIONER_R10_APPROVED_HIT_3F.png"]="./assets/png/9a04a651035808adadea453be925610c40fe13a852d7409a57cd71f84632db17.webp";
+window.__EMBED_ASSETS["assets/assets/sprites/room10/RIFT_EXECUTIONER_R10_APPROVED_DEATH_10F.png"]="./assets/png/ecb48a15425988976f9cb6e536a7004c5877777453381db6144a1a0b777fb279.webp";
+window.__EMBED_ASSETS["assets/assets/vfx/room10/RIFT_EXECUTIONER_R10_APPROVED_IMPACT_8F.png"]="./assets/png/0a82bd0bedb190355c9ef2b94ddff5fa908eacff2275b56f79f010e38284f0c4.webp";
