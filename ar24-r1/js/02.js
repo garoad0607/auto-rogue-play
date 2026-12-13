@@ -1,0 +1,1 @@
+const AR12_P2 = new URLSearchParams(location.search).get("p2")!=="0"; if(AR12_P2)document.documentElement.classList.add("ar12-p2");
