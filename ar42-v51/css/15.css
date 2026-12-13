@@ -1,0 +1,22 @@
+
+html.ar12-p2 #app#app :is(#dlgQuit,#dlgConfirmQuit):not(:where([data-ar12-disabled],[data-ar12-disabled] *))::before{
+ width:7px!important;height:7px!important;margin-right:4px!important;background-size:7px 7px!important;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%207%207%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23F2E4E4%22%20d%3D%22M0%200h1v1h-1z%20M1%200h1v1h-1z%20M5%200h1v1h-1z%20M6%200h1v1h-1z%20M0%201h1v1h-1z%20M1%201h1v1h-1z%20M2%201h1v1h-1z%20M4%201h1v1h-1z%20M5%201h1v1h-1z%20M6%201h1v1h-1z%20M1%202h1v1h-1z%20M2%202h1v1h-1z%20M3%202h1v1h-1z%20M4%202h1v1h-1z%20M5%202h1v1h-1z%20M2%203h1v1h-1z%20M3%203h1v1h-1z%20M4%203h1v1h-1z%20M1%204h1v1h-1z%20M2%204h1v1h-1z%20M3%204h1v1h-1z%20M4%204h1v1h-1z%20M5%204h1v1h-1z%20M0%205h1v1h-1z%20M1%205h1v1h-1z%20M2%205h1v1h-1z%20M4%205h1v1h-1z%20M5%205h1v1h-1z%20M6%205h1v1h-1z%20M0%206h1v1h-1z%20M1%206h1v1h-1z%20M5%206h1v1h-1z%20M6%206h1v1h-1z%22%2F%3E%3C%2Fsvg%3E")!important;
+}
+html.ar12-p2 #app #screen:has(#start) .options input:focus-visible:not(:where([data-ar12-disabled],[data-ar12-disabled] *)){
+ outline:1px solid #3f8a80;outline-offset:1px;
+}
+html.ar12-p2 #app :is(#start,#growthOpen,#collectionOpen,.chapter,#restart,#growthResult,#goTitle,#ar35Confirm,#dlgResume,#dlgQuit,#dlgConfirmQuit,#dlgCancel,[data-ar23-select],#collectionClose):focus-visible:not(:where([data-ar12-disabled],[data-ar12-disabled] *)){
+ clip-path:none;outline:1px solid #3f8a80!important;outline-offset:1px!important;
+}
+html.ar12-p2 #app .result-panel #growthResult:not(:where([data-ar12-disabled],[data-ar12-disabled] *)){
+ border-color:transparent!important;box-shadow:inset 1px 1px #536b7b,inset -1px -1px #182431!important;
+}
+
+html.ar12-p2 #app :is(#dlgResume,.chapter):not(:focus-visible):not(:where([data-ar12-disabled],[data-ar12-disabled] *)){
+ clip-path:polygon(var(--ar49-left,1px) 0,calc(100% - var(--ar49-right,1px)) 0,
+  calc(100% - var(--ar49-right,1px)) var(--ar49-top,1px),100% var(--ar49-top,1px),
+  100% calc(100% - var(--ar49-bottom,1px)),calc(100% - var(--ar49-right,1px)) calc(100% - var(--ar49-bottom,1px)),
+  calc(100% - var(--ar49-right,1px)) 100%,var(--ar49-left,1px) 100%,
+  var(--ar49-left,1px) calc(100% - var(--ar49-bottom,1px)),0 calc(100% - var(--ar49-bottom,1px)),
+  0 var(--ar49-top,1px),var(--ar49-left,1px) var(--ar49-top,1px))!important;
+}
