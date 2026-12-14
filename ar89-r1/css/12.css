@@ -1,9 +1,0 @@
-
-html.ar12-a #screen .hud{position:relative!important}
-html.ar12-a #screen .hud .combat-skill-hud .weapon{margin-top:-4px!important;padding-top:7px!important}
-html.ar12-a #screen .hud .combat-skill-hud .hud-skill-bright{top:7px!important}
-html.ar12-a #screen .hud .combat-skill-hud .weapon::after{inset:3px -1px 9px!important}
-html.ar12-a #screen .hud .combat-skill-hud .weapon::before{inset:4px 0 10px!important}
-html.ar12-a #screen .common-enhancements span.common-enhancement{box-sizing:border-box}
-html.ar12-a #screen .ar12-common-hit{position:absolute!important;right:0!important;top:0!important;margin:0!important;padding:0!important;min-width:0!important;min-height:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;z-index:6;touch-action:manipulation}
-html.ar12-a #screen .ar12-common-hit:focus-visible{outline:1px solid #8ba7ba!important;outline-offset:-1px}
