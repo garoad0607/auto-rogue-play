@@ -1,0 +1,47 @@
+/* Same collection frame and footer regardless of which tab is active. */
+#overlay.collection-overlay{padding:8px;box-sizing:border-box}
+#overlay.collection-overlay>.modal{
+ width:min(440px,100%);height:min(748px,100%);max-height:100%;
+ min-width:0;box-sizing:border-box;padding:12px;display:flex;
+ flex-direction:column;overflow:hidden
+}
+#overlay.collection-overlay>.modal>h2{margin:0 0 6px}
+#overlay.collection-overlay .collection-content{
+ flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden
+}
+#overlay.collection-overlay .collection-note{flex:none;margin:0 0 6px}
+#overlay.collection-overlay .collection-tabs{flex:none}
+#overlay.collection-overlay .collection-scroll{
+ min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior-y:contain;
+ padding:2px 4px 4px
+}
+#overlay.collection-overlay>.modal>.actions{
+ flex:none;display:flex;justify-content:center;width:100%;margin-top:8px
+}
+#overlay.collection-overlay>.modal>.actions>#collectionClose{
+ width:100%;max-width:none;min-width:0;min-height:44px;height:44px;
+ margin:0;box-sizing:border-box;text-align:center
+}
+@media(max-width:375px){#overlay.collection-overlay>.modal{padding:10px}}
+
+/* Chapter actions use the existing lobby palette. The wallet is shared markup. */
+html #screen .ar87-chapter-lobby>.ar94-chapter-tools{
+ width:min(100%,352px);display:flex;justify-content:flex-end;margin-top:-6px;box-sizing:border-box
+}
+html #app #screen .ar87-chapter-lobby :is(#growthOpen,#ar87ChapterBack){
+ position:relative;border:0!important;border-radius:0!important;
+ color:#e0e9ee!important;background:#283746!important;clip-path:none;
+ box-shadow:inset 2px 2px #637b8d,inset -2px -2px #182431!important
+}
+html #app #screen .ar87-chapter-lobby :is(#growthOpen,#ar87ChapterBack):active{
+ box-shadow:inset 2px 2px #182431,inset -2px -2px #637b8d!important
+}
+html #screen .ar87-chapter-lobby #growthOpen{min-height:44px;margin:0;padding:7px 12px;font-size:13px}
+html #screen .ar87-chapter-lobby .chapter.ready{border-radius:11px;clip-path:none}
+html #screen .ar87-chapter-lobby .chapter.ready[aria-pressed="false"]{
+ background:#1b2537;color:#e1e8f5;border:1px solid #53617b
+}
+@media(max-height:460px){
+ html #screen .ar87-chapter-lobby{overflow-y:auto}
+ html #screen .ar87-chapter-lobby>.ar94-chapter-tools{margin-top:0}
+}
