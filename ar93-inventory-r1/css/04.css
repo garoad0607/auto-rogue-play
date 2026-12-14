@@ -1,0 +1,11 @@
+
+/* OP-03 APPROVED — low-HP HUD/arena warning. Visual-only; no hitboxes, damage or timing changes. */
+.hud.op03-danger .hp-caption{color:#ffd2d9}
+.hud.op03-danger .hp-caption span::after{content:'  · 위험';color:#ff899b;font-weight:900;letter-spacing:0}
+.hud
+.hud.op03-danger .hp-track{border-color:#f6758a;background:#3f1526;box-shadow:0 0 0 1px rgba(247,92,113,.48),0 0 10px rgba(244,74,102,.38)}
+.hud.op03-danger .hp-fill{background:linear-gradient(90deg,#b12e4b,#f07385)}
+#arena.op03-danger::after{content:'';pointer-events:none;position:absolute;inset:0;z-index:4;border:2px solid rgba(237,86,104,.48);box-shadow:inset 0 0 32px 9px rgba(199,26,57,.14),inset 0 0 6px rgba(249,114,126,.19);animation:op03-edge-pulse 2.4s ease-in-out infinite;}
+@keyframes op03-edge-pulse{0%,100%{opacity:.63}50%{opacity:1}}
+#arena.op03-danger.op03-low-fx::after,#arena.op03-danger.op03-paused::after{animation:none;opacity:.75}
+@media(prefers-reduced-motion:reduce){#arena.op03-danger::after{animation:none;opacity:.75}}
