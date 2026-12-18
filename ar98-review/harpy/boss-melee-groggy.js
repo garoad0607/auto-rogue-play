@@ -106,8 +106,8 @@ const AR98_BOSS_MELEE_GROGGY=(()=>{
   const im=swipeArt();
   for(const w of live){const age=run.playtime-w.t,sweep=Math.min(1,age/.14),fade=1-Math.max(0,(age-.12)/(SWIPE-.12));
    if(im){ // R16e: authored 4-frame slash sprite (bulge of the crescent faces the attack direction).
-    const f=age<.05?0:age<.12?1:age<.2?2:3,size=w.radius*1.9,d=w.radius*.5;
-    ctx.save();ctx.globalAlpha*=f===3?fade*1.4:1;ctx.translate(w.x+Math.cos(w.angle)*d,w.y+Math.sin(w.angle)*d);ctx.rotate(w.angle-SWIPE_BULGE);ctx.scale(1,w.side);
+    const f=age<.04?0:1,size=w.radius*1.4*(1+Math.min(1,age/.12)*.08),d=w.radius*.55; // R16g: crescent only (no wide burst frames)
+    ctx.save();ctx.globalAlpha*=f===0?1:Math.min(1,fade*1.15);ctx.translate(w.x+Math.cos(w.angle)*d,w.y+Math.sin(w.angle)*d);ctx.rotate(w.angle);ctx.scale(.55,w.side);ctx.rotate(-SWIPE_BULGE);
     const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,f*128,0,128,128,-size/2,-size/2,size,size);ctx.imageSmoothingEnabled=sm;ctx.restore();continue;}
    ctx.save();ctx.globalAlpha*=fade;
    const rows=low?2:3;
