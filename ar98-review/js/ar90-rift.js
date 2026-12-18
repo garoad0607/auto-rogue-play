@@ -523,11 +523,11 @@ room12BossAI=function(run,e,dt){
 drawRoom12Warnings=function(ctx,run){
  nativeWarnings(ctx,run);
  const st=run.ar90;if(st?.safeHint?.left>0){const h=st.safeHint;ctx.save();ctx.strokeStyle='#86e9cc';ctx.lineWidth=3;ctx.setLineDash([8,4]);ctx.beginPath();ctx.arc(h.x,h.y,30,0,Math.PI*2);ctx.stroke();ctx.restore();}
- if(st?.k==='altar'&&st.mode==='dungeon'&&st.zone&&!st.dualZones){const z=st.zone;ctx.save();ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.strokeStyle='#77e9df';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#fff';ctx.font='16px sans-serif';ctx.textAlign='center';ctx.fillText('충전 '+Math.floor(st.charge||0)+'%',z.x,z.y-z.r-6);ctx.restore();}
+ if(st?.k==='altar'&&st.mode==='dungeon'&&st.zone&&!st.dualZones){const z=st.zone;ctx.save();ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.strokeStyle='#77e9df';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#fff';ctx.font='16px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#0b1222';ctx.strokeText('충전 '+Math.floor(st.charge||0)+'%',z.x,z.y+z.r+20);ctx.fillText('충전 '+Math.floor(st.charge||0)+'%',z.x,z.y+z.r+20);ctx.restore();}
  if(st?.poolTrail?.length){ctx.save();ctx.fillStyle='rgba(255,70,100,.23)';ctx.strokeStyle='#ff7385';for(const h of st.poolTrail){ctx.beginPath();ctx.arc(h.x,h.y,h.radius,0,Math.PI*2);ctx.fill();ctx.stroke();}ctx.restore();}
  if((st?.dualZones||st?.extra?.kind==='sealTrial')){
   const zones=st.dualZones||[{...st.extra,r:48,charge:st.extra.charge/2.25*100}];
-  for(const z of zones){ctx.save();ctx.strokeStyle='#77e9df';ctx.lineWidth=4;ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.stroke();ctx.font='16px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText('충전 '+Math.floor(z.charge)+'%',z.x,z.y-z.r-6);ctx.restore();}
+  for(const z of zones){ctx.save();ctx.strokeStyle='#77e9df';ctx.lineWidth=4;ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.stroke();ctx.font='16px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#0b1222';ctx.strokeText('충전 '+Math.floor(z.charge)+'%',z.x,z.y+z.r+20);ctx.fillText('충전 '+Math.floor(z.charge)+'%',z.x,z.y+z.r+20);ctx.restore();}
  }
  const extra=st?.extra?.kind==='sealTrial'?null:st?.extra;
  if(extra){

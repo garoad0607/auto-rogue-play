@@ -99,8 +99,16 @@ window.AR98_HERO_FINISHER=(()=>{
  }
  function ring(c,e,age,P=fire){const d=e.radius*clamp(.15+age/.19);for(let k=3;k>=0;k--){const a=[],b=[],w=[1,2,4,6][k];for(let i=0;i<=72;i++){const ang=i*Math.PI/36,rr=d+Math.sin(i*1.8+Math.floor(age*60))*1.4;a.push([e.x+Math.cos(ang)*Math.min(e.radius,rr),e.y+Math.sin(ang)*Math.min(e.radius,rr)]);b.unshift([e.x+Math.cos(ang)*Math.max(0,rr-w),e.y+Math.sin(ang)*Math.max(0,rr-w)]);}F.pixelPolygon(c,a.concat(b),P[k]);}}
  function fractures(c,e,age,P){for(let i=0;i<7;i++){const a=i*2.39996,points=[];for(let j=0;j<=7;j++){const d=e.radius*clamp(age/.17)*j/7*.92,b=a+Math.sin(i*7+j*2)*.08;points.push([e.x+Math.cos(b)*d,e.y+Math.sin(b)*d]);}strip(c,points,2,P[3]);strip(c,points,1,P[1]);}}
+ // R16: the meteor leaves a dug-out crater with scattered fires burning inside it (2.4 s, visual only).
+ const CRATER_LIFE=2.4,craters=new WeakMap(),craterSeen=new WeakSet();
+ function crater(r,e){if(craterSeen.has(e))return;craterSeen.add(e);const list=craters.get(r)||[];list.push({x:e.x,y:e.y,radius:Math.min(e.radius*.55,46),t:e.t,room:r.room,seed:list.length*31+Math.round(e.x)});craters.set(r,list.slice(-3));}
+ function drawCraters(c,r){const list=craters.get(r);if(!list)return;const fire=typeof AR98_HERO_FLAME!=='undefined'&&AR98_HERO_FLAME.groundFire;
+  craters.set(r,list.filter(k=>k.room===r.room&&r.playtime-k.t<CRATER_LIFE&&r.playtime>=k.t));
+  for(const k of craters.get(r)){const age=r.playtime-k.t;if(age<.10)continue;c.save();c.globalAlpha*=F.dim(r,k.x,k.y,k.radius)*(1-clamp((age-(CRATER_LIFE-.6))/.6));
+   if(fire)fire(c,r,k.x,k.y,k.radius,{crater:true,seed:k.seed,heat:clamp((age-.10)/.15)*(1-.4*clamp((age-1.6)/.8))});c.restore();}}
  function meteor(c,r,e,age){
-  c.save();clip(c,e);fractures(c,e,age,fire);ring(c,e,age);
+  crater(r,e);
+  c.save();clip(c,e);if(age<.16)ring(c,e,age);
   if(age<.18){const scale=1-clamp(age/.20);B.blob(c,e.x,e.y,e.radius*.62*scale,e.radius*.40*scale,Math.floor(age*60),18,fire);C.star(c,e.x,e.y,24*scale,age,fire,6);}
   c.restore();
  }
@@ -132,8 +140,10 @@ window.AR98_HERO_FINISHER=(()=>{
   for(let k=3;k>=0;k--){const left=pts.map(([x,y])=>[x-[5,8,10,12][k],y]),right=pts.map(([x,y])=>[x+[5,8,10,12][k],y]).reverse();F.pixelPolygon(c,left.concat(right),F.palettes.lightning[k]);}
   c.save();clip(c,e);fractures(c,e,age,F.palettes.lightning);C.star(c,e.x,e.y,e.radius,age*4,F.palettes.lightning,6);c.restore();
  }
+ // R16: wedge clip plus a round cap at the hero so the origin plume is not cut into a sharp V.
+ function clipFire(c,e){const [sx,sy]=point(e,12,0);c.beginPath();c.arc(sx,sy,30,0,Math.PI*2);c.moveTo(e.x,e.y);c.arc(e.x,e.y,e.radius,e.angle-e.arc/2,e.angle+e.arc/2);c.closePath();c.clip();}
  function eruption(c,r,e,age){
-  c.save();clip(c,e);const frame=Math.floor(age*60),advance=clamp(.2+age/.13),fade=1-clamp((age-.23)/.30);
+  c.save();if(e.arc)clipFire(c,e);else clip(c,e);const frame=Math.floor(age*60),advance=clamp(.2+age/.13),fade=1-clamp((age-.23)/.30);
   for(let i=0;i<5;i++){const a=e.angle+(i-2)*e.arc*.16,d=(48+i%2*23)*advance,x=e.x+Math.cos(a)*d,y=e.y+Math.sin(a)*d;B.blob(c,x,y,(27+i%3*6)*fade,(22+i%2*6)*fade,frame,i*5,fire);if(age>.05&&age<.22)B.blob(c,x-Math.cos(a)*9,y-Math.sin(a)*9,18*fade,15*fade,frame+8,i, ['#FFFFFF','#FFF4B0','#FFD044','#FF792E']);}
   const [x,y]=point(e,17,0);B.blob(c,x,y,18*fade,16*fade,frame,3,fire);c.restore();
  }
@@ -179,7 +189,7 @@ window.AR98_HERO_FINISHER=(()=>{
   }
   if(front)for(const b of AR98_HERO_RANGED.flightBodies(r)){const dx=Math.cos(b.angle),dy=Math.sin(b.angle);strip(c,[[b.x-dx*36,b.y-dy*36],[b.x-dx*24,b.y-dy*24]],2,red[2]);}c.restore();
  }
- const draw=F.draw;F.draw=function(c,r){if(!live(r)){draw(c,r);return;}accents(c,r,false);draw(c,r);aura(c,r);
+ const draw=F.draw;F.draw=function(c,r){if(!live(r)){draw(c,r);return;}drawCraters(c,r);accents(c,r,false);draw(c,r);aura(c,r);
   const groups=new Set();for(const p of r.pendingStrikes)if(p.type==='finisherStrike'){const meta=scheduled.get(p);if(meta&&!groups.has(meta.attackId)){prepare(c,r,p);groups.add(meta.attackId);}}
   for(const e of F.state(r).events){if(e.kind!=='finisher')continue;const age=r.playtime-e.t;if(age<0||age>e.life)continue;
    c.save();c.globalAlpha=F.dim(r,e.x,e.y,e.radius)*(1-clamp((age-(e.variant==='storm'?e.life-.14:.28))/.26));

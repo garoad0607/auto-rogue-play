@@ -62,7 +62,7 @@
       "active": "v002",
       "versions": {
         "v001": "atlas/bat_v001.webp",
-        "v002": "atlas/bat_v002.webp"
+        "v002": "atlas/bat_v002.webp", "v003": "atlas/bat_v003.webp"
       },
       "campaign": [
         0,
@@ -626,7 +626,7 @@
       "versions": {
         "v001": "atlas/rift-summon_v001.webp",
         "v002": "atlas/rift-summon_v002.webp",
-        "v003": "atlas/rift-summon_v003.webp"
+        "v003": "atlas/rift-summon_v003.webp", "v004": "atlas/rift-summon_v004.webp", "v005": "atlas/rift-summon_v005.webp"
       },
       "campaign": [
         11

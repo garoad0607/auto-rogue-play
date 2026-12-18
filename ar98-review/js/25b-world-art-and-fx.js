@@ -187,33 +187,18 @@ function drawHeroRev2(ctx,hero,run,size=64){
  }
  const slam=hero.meleeMagicSlam;
  const slamAge=run.playtime-(slam?.at??-Infinity);
- if(slam&&run.scene==='COMBAT'&&conversionDevSpec(run)?.index===2&&slamAge>=0&&slamAge<.32&&artReady('heroWalk')){
-  const frame=spriteAnim(SPRITE_MANIFEST.sheets.hero_run,SPRITE_MANIFEST.directionOrder[slam.direction],0);
-  const down=slamAge<MELEE_MAGIC_SLAM_DELAY?slamAge/MELEE_MAGIC_SLAM_DELAY:Math.max(0,1-(slamAge-MELEE_MAGIC_SLAM_DELAY)/.16);
-  const side=[1,-1,-1,-1,-1,1,1,1][slam.direction];
-  ctx.save();
-  ctx.translate(size*.5,size*.88);
-  ctx.scale(1+down*.10,1-down*.29);
-  ctx.translate(-size*.5,-size*.88);
-  sheetDraw(ctx,'heroWalk','hero_run',frame,0,0,size);
-  ctx.restore();
-  const shoulderX=size*(.5+side*.15), shoulderY=size*(.48+down*.14);
-  const handX=size*(.5+side*(.3-down*.03)), handY=size*(.22+down*.65);
-  ctx.save();
-  ctx.lineCap='round';
-  ctx.beginPath();
-  ctx.moveTo(shoulderX,shoulderY);
-  ctx.lineTo(size*(.5+side*.26),size*(.37+down*.37));
-  ctx.lineTo(handX,handY);
-  ctx.strokeStyle='#202333';ctx.lineWidth=size*.13;ctx.stroke();
-  ctx.strokeStyle='#8596af';ctx.lineWidth=size*.08;ctx.stroke();
-  ctx.fillStyle='#c1cede';ctx.beginPath();ctx.arc(handX,handY,size*.045,0,Math.PI*2);ctx.fill();
-  if(slam.sword){
-   ctx.beginPath();ctx.moveTo(handX,handY);ctx.lineTo(handX+side*size*.16,handY+size*(.08+.18*(1-down)));
-   ctx.lineWidth=size*.055;ctx.strokeStyle='#e2efff';ctx.stroke();
+ if(slam&&run.scene==='COMBAT'&&conversionDevSpec(run)?.index===2&&slamAge>=0&&slamAge<.32&&(artReady('heroAttack')||artReady('heroWalk'))){
+  // R16: authored attack cells (arm and weapon drawn by the sprite), not a stroked stand-in arm.
+  const direction=SPRITE_MANIFEST.directionOrder[slam.direction];
+  if(artReady('heroAttack')){
+   const d=MELEE_MAGIC_SLAM_DELAY,col=slamAge<d*.5?1:slamAge<d?2:slamAge<d+.08?3:slamAge<d+.14?4:5;
+   const down=slamAge<d?slamAge/d:Math.max(0,1-(slamAge-d)/.16);
+   ctx.save();ctx.translate(size*.5,size*.88);ctx.scale(1+down*.04,1-down*.06);ctx.translate(-size*.5,-size*.88);
+   const ok=sheetDraw(ctx,'heroAttack','hero_attack',SPRITE_MANIFEST.sheets.hero_attack.animations[direction].start+col,0,0,size);
+   ctx.restore();
+   if(ok)return true;
   }
-  ctx.restore();
-  return true;
+  return sheetDraw(ctx,'heroWalk','hero_run',spriteAnim(SPRITE_MANIFEST.sheets.hero_run,direction,0),0,0,size);
  }
  const swing=hero.offhandSwing;
  const age=run.playtime-(swing?.at??-Infinity);

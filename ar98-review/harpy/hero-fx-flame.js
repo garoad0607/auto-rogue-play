@@ -76,23 +76,35 @@ window.AR98_HERO_FLAME=(()=>{
   if(e.enhanced&&age<.07)for(let i=0;i<3;i++)blob(c,origin.x+Math.cos(e.angle+i*.2)*15,origin.y+Math.sin(e.angle+i*.2)*15,3,4,frame,i);
   c.restore();
  }
+ // R16: burning-floor primitive shared by the C21 fire zone and the meteor crater.
+ // Flat perspective footprint (ry=.62*rx): charred patch, flickering embers, many short licking flames.
+ function groundFire(c,r,x,y,radius,o={}){
+  const low=!!r.settings?.lowFx,seed=o.seed??0,heat=o.heat??1,t=r.playtime,frame=Math.floor(t*30),ry=.62,crater=!!o.crater;
+  const rnd=i=>{const v=Math.sin(seed*97.13+i*12.9898)*43758.5453;return v-Math.floor(v);};
+  const ring=(scale,jit,color,dy=0)=>{const pts=[];for(let i=0;i<28;i++){const a=i*Math.PI/14,d=radius*scale*(1-jit+jit*2*rnd(i+scale*50));pts.push([x+Math.cos(a)*d,y+dy+Math.sin(a)*d*ry]);}F.pixelPolygon(c,pts,color);};
+  if(crater){
+   ring(1.08,.06,'#5E4C46',-1);ring(1.0,.05,'#3A2B2C');ring(.86,.05,'#1E1519',2);ring(.62,.07,'#140F14',3);
+   // Lit rim on the far (upper) lip, glowing seam on the near lip.
+   for(let i=0;i<10;i++){const a=Math.PI*(1.1+i*.08),d=radius*1.02;F.rect(c,x+Math.cos(a)*d,y-1+Math.sin(a)*d*ry,3,2,'#8D7A6E');}
+   for(let i=0;i<9;i++){const a=Math.PI*(.12+i*.085),d=radius*.86;F.rect(c,x+Math.cos(a)*d,y+2+Math.sin(a)*d*ry,3,2,i%2?'#B93324':'#FF792E');}
+  }else{
+   ring(1,.08,'#2C2027');ring(.80,.10,'#3E2526');
+  }
+  // Embers: bright pixels that blink on/off.
+  const embers=low?6:12;
+  for(let i=0;i<embers;i++){if(Math.sin(t*9+i*2.7+seed)<-.2)continue;const a=rnd(i+20)*Math.PI*2,d=radius*(crater?.55:.85)*Math.sqrt(rnd(i+40));
+   F.rect(c,x+Math.cos(a)*d,y+(crater?3:0)+Math.sin(a)*d*ry,2,2,rnd(i+60)>.5?'#FFD044':'#FF792E');}
+  // Licking flames, back to front so near flames overlap far ones.
+  const n=Math.max(2,Math.round((low?(crater?4:5):(crater?8:10))*(o.count??1))),fl=[];
+  for(let i=0;i<n;i++){const a=rnd(i+80)*Math.PI*2,d=radius*(crater?.50:.80)*Math.sqrt(rnd(i+100));fl.push({x:x+Math.cos(a)*d,y:y+(crater?3:0)+Math.sin(a)*d*ry,i});}
+  fl.sort((a,b)=>a.y-b.y);
+  for(const f of fl){const flick=.55+.45*Math.pow(Math.max(0,Math.sin(t*(7+f.i%3)+f.i*1.9+seed)),1.5),h=(crater?14+f.i%3*5:12+f.i%3*6)*flick*heat;
+   if(h<3)continue;blob(c,f.x,f.y,5,3,frame,f.i+seed,['#FFD044','#FF792E','#B93324','#49252A']);tongue(c,f.x,f.y,-Math.PI/2,h,4+f.i%2*1.5,frame,f.i*3+seed);}
+ }
  function vent(c,r,z){
-  if(!F.enabled)return;const age=CARD_DEV_TUNING.fireZoneDuration-z.left,frame=Math.floor(r.playtime*30),radius=CARD_DEV_TUNING.fireZoneRadius,sink=clamp(z.left/.25);
+  if(!F.enabled)return;const age=CARD_DEV_TUNING.fireZoneDuration-z.left,radius=CARD_DEV_TUNING.fireZoneRadius,rise=clamp(age/.18),sink=clamp(z.left/.25);
   c.save();c.globalAlpha*=F.dim(r,z.x,z.y,radius)*clamp(z.left/.30);
-  // Cracks live on the true circular floor footprint. Pillars rise above their contact points.
-  c.save();c.beginPath();c.arc(z.x,z.y,radius,0,Math.PI*2);c.clip();
-  for(const [scale,color] of [[1,'#2C2027'],[.94,'#682E28'],[.82,'#49252A']]){const disc=[];for(let i=0;i<40;i++){const a=i*Math.PI/20,d=radius*scale*(.98+.02*Math.sin(i*2.7));disc.push([z.x+Math.cos(a)*d,z.y+Math.sin(a)*d]);}F.pixelPolygon(c,disc,color);}
-
-  for(let i=0;i<7;i++){const a=i*2.399,points=[[z.x,z.y]],edge=[];
-   for(let j=1;j<=6;j++){const d=radius*j/6,b=a+Math.sin(j*4+i)*.15;points.push([z.x+Math.cos(b)*d,z.y+Math.sin(b)*d]);}
-   for(const p of points)edge.unshift([p[0]+3,p[1]+2]);F.pixelPolygon(c,points.concat(edge),'#FF792E');F.pixelPolygon(c,points.concat(points.slice().reverse().map(p=>[p[0]+1,p[1]+1])),P[1]);
-  }
-  c.restore();
-  const n=r.settings.lowFx?3:5;
-  for(let i=0;i<n;i++){const a=i*2.399,d=radius*(.18+.11*i),x=z.x+Math.cos(a)*d,y=z.y+Math.sin(a)*d;
-   const erupt=.45+.55*Math.pow(Math.max(0,Math.sin(age*12+i*2.3)),2),height=(28+i%3*17)*erupt*sink;
-   blob(c,x,y,8,5,frame,i,['#FFD044','#FF792E','#B93324','#49252A']);tongue(c,x,y,-Math.PI/2,height,7+i%2*2,frame,i*3);
-  }
+  groundFire(c,r,z.x,z.y,radius,{seed:Math.round(z.x*7+z.y*13)%997,heat:rise*sink});
   c.restore();
  }
  function burst(c,r,e,age){
@@ -148,5 +160,5 @@ window.AR98_HERO_FLAME=(()=>{
    c.restore();
   }
  };
- return {get enabled(){return F.enabled;},state,burns,blob,tongue,rush,vent,burst};
+ return {get enabled(){return F.enabled;},state,burns,blob,tongue,rush,vent,burst,groundFire};
 })();

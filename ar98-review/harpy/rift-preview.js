@@ -1335,11 +1335,11 @@ drawRoom12Warnings=function(ctx,run){
    ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.arc(e.x,e.y,ROOM12_LIMIT.sweep,s.angle-ROOM12_SWEEP_HALF_ANGLE,s.angle+ROOM12_SWEEP_HALF_ANGLE);ctx.closePath();ctx.stroke();ctx.restore();}
  }
  if(st?.feathers)HALL_FEATHERS.draw(ctx,st.feathers,run.settings?.lowFx);if(st?.safeHint?.left>0){const h=st.safeHint;ctx.save();ctx.strokeStyle='#86e9cc';ctx.lineWidth=3;ctx.setLineDash([8,4]);ctx.beginPath();ctx.arc(h.x,h.y,30,0,Math.PI*2);ctx.stroke();ctx.restore();}
- if(st?.k==='altar'&&st.mode==='dungeon'&&st.zone&&!st.dualZones){const z=st.zone;ctx.save();ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.strokeStyle='#77e9df';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#fff';ctx.font='16px sans-serif';ctx.textAlign='center';ctx.fillText('충전 '+Math.floor(st.charge||0)+'%',z.x,z.y-z.r-6);ctx.restore();}
+ if(st?.k==='altar'&&st.mode==='dungeon'&&st.zone&&!st.dualZones){const z=st.zone;ctx.save();ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.strokeStyle='#77e9df';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#fff';ctx.font='16px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#0b1222';ctx.strokeText('충전 '+Math.floor(st.charge||0)+'%',z.x,z.y+z.r+20);ctx.fillText('충전 '+Math.floor(st.charge||0)+'%',z.x,z.y+z.r+20);ctx.restore();}
  if(st?.poolTrail?.length){ctx.save();ctx.fillStyle='rgba(255,70,100,.23)';ctx.strokeStyle='#ff7385';for(const h of st.poolTrail){ctx.beginPath();ctx.arc(h.x,h.y,h.radius,0,Math.PI*2);ctx.fill();ctx.stroke();}ctx.restore();}
  if((st?.dualZones||st?.extra?.kind==='sealTrial')){
   const zones=st.dualZones||[{...st.extra,r:48,charge:st.extra.charge/2.25*100}];
-  for(const z of zones){ctx.save();ctx.strokeStyle='#77e9df';ctx.lineWidth=4;ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.stroke();ctx.font='16px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText('충전 '+Math.floor(z.charge)+'%',z.x,z.y-z.r-6);ctx.restore();}
+  for(const z of zones){ctx.save();ctx.strokeStyle='#77e9df';ctx.lineWidth=4;ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.stroke();ctx.font='16px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#0b1222';ctx.strokeText('충전 '+Math.floor(z.charge)+'%',z.x,z.y+z.r+20);ctx.fillText('충전 '+Math.floor(z.charge)+'%',z.x,z.y+z.r+20);ctx.restore();}
  }
  const extra=st?.extra?.kind==='sealTrial'?null:st?.extra;
  if(extra){
@@ -1373,7 +1373,7 @@ drawRoom12Warnings=function(ctx,run){
  ctx.strokeStyle=warn?'#f7b259':'#ffe3a1';ctx.lineWidth=warn?3:14;ctx.setLineDash(warn?[9,6]:[]);
  if(warn){ctx.fillStyle='#ba65212a';ctx.fill();}
  ctx.stroke();if(p.push&&warn){
-  ctx.fillStyle='#fff';ctx.font='18px sans-serif';ctx.fillText('밀쳐내기',p.x-42,p.y-PULSE.max-14);
+  ctx.fillStyle='#fff';ctx.font='18px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#0b1222';ctx.strokeText('밀쳐내기',p.x-42,p.y+PULSE.max+PULSE.width+24);ctx.fillText('밀쳐내기',p.x-42,p.y+PULSE.max+PULSE.width+24);
   const a=Math.atan2(run.hero.y-p.y,run.hero.x-p.x),u=Math.cos(a),v=Math.sin(a),x=p.x+u*136,y=p.y+v*136;
   ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x-u*18,y-v*18);ctx.lineTo(x,y);
   ctx.lineTo(x-u*10-v*6,y-v*10+u*6);ctx.moveTo(x,y);ctx.lineTo(x-u*10+v*6,y-v*10-u*6);ctx.stroke();

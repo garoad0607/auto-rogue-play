@@ -11,6 +11,9 @@ const AR98_SUMMON_ART=(()=>{
  function select(r,e){
   if(!r||!e||e.ar90Nest)return null;
   const type=e.type??e.unitType,k=r.ar90?.k;
+  // R16d: nest hatchlings use the authored beetle atlas (bat v003); queen keeps it as-is, gate gets a plain tint.
+  if(['nest','gate'].includes(k)&&type==='BAT_R2'&&e.ar90Summon)return k==='nest'?null:'gateHatch';
+  if(['nest','gate'].includes(k)&&type==='RIFT_SUMMON_R12'&&r.ar90.stage===3)return null; // R16d: own authored sheet, no recolor
   if(['nest','gate'].includes(k)&&((type==='BAT_R2'&&(e.ar90Summon||e.ar90Split))||(type==='RIFT_SUMMON_R12'&&r.ar90.stage===3)))return k==='nest'?'queen':'gate';
   if(!r.ar90&&r.mode==='campaign'&&r.room===8&&e.room09Minion&&['SPORELING_R7','FUNGAL_SENTRY_R8'].includes(type))return 'spore';
   return null;
@@ -18,6 +21,12 @@ const AR98_SUMMON_ART=(()=>{
  function sheet(im,theme){
   if(!theme||!im||!(im.naturalWidth||im.width)||!(im.naturalHeight||im.height))return im;
   if('complete' in im&&!im.complete)return im;
+  if(theme==='gateHatch'){
+   let variants=copies.get(im);if(!variants){variants=new Map();copies.set(im,variants);}if(variants.has(theme))return variants.get(theme);
+   const out=document.createElement('canvas');out.width=im.naturalWidth||im.width;out.height=im.naturalHeight||im.height;
+   const c=out.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(im,0,0);c.globalCompositeOperation='color';c.globalAlpha=.7;c.fillStyle='#8a5fd0';c.fillRect(0,0,out.width,out.height);
+   c.globalCompositeOperation='destination-in';c.globalAlpha=1;c.drawImage(im,0,0);variants.set(theme,out);return out;
+  }
   let variants=copies.get(im);if(!variants){variants=new Map();copies.set(im,variants);}if(variants.has(theme))return variants.get(theme);
   const out=document.createElement('canvas');out.width=im.naturalWidth||im.width;out.height=im.naturalHeight||im.height;
   const c=out.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(im,0,0);
@@ -41,7 +50,7 @@ const AR98_SUMMON_ART=(()=>{
   const theme=forced??select(r,e);if(!theme&&!p2(e))return ()=>{};
   const draw=c.drawImage;c.drawImage=function(im,...args){return draw.call(this,theme?sheet(im,theme):contrast(im),...args);};
   const fill=c.fillRect;
-  if(theme&&typeof fill==='function')c.fillRect=function(...args){
+  if(theme&&theme!=='gateHatch'&&typeof fill==='function')c.fillRect=function(...args){
    const previous=this.fillStyle,hex=String(previous).replace('#','');
    if(hex.length===6&&previous!=='#f9fff2'){
     const value=parseInt(hex,16),light=(((value>>16)&255)+((value>>8)&255)+(value&255))/3;
@@ -61,11 +70,11 @@ const AR98_SUMMON_ART=(()=>{
   const data=AR978Atlas.data(),states=['idle','move','warn','strike','hit','death'],state=states[Math.floor(r.playtime/1.5)%6];
   c.save();c.fillStyle='#111725ee';c.fillRect(8,38,230,440);c.fillStyle='#eee';c.font='12px sans-serif';c.textAlign='center';c.fillText('원형 / 소환자 변형 · '+state,122,56);
   rows.forEach(([theme,key,label],i)=>{
-   const g=data.groups.find(g=>g.key===key),version=key==='sporeling'?'v003':g.active,im=AR978Atlas.atlas(g.versions[version]);
+   const g=data.groups.find(g=>g.key===key),version=key==='sporeling'?'v003':key==='bat'&&theme!=='spore'?'v003':key==='rift-summon'?(theme==='queen'?'v004':'v005'):g.active,im=AR978Atlas.atlas(g.versions[version]),shown=key==='bat'?(theme==='gate'?'gateHatch':null):key==='rift-summon'?null:theme;
    const y=105+i*62;c.fillStyle='#eee';c.fillText(label,122,y+23);if(!im)return;
    const row=state==='move'?spec.rowsByState.move[Math.floor(r.playtime*8)%2]:state==='death'?spec.rowsByState.death[Math.floor(r.playtime*3)%3]:spec.rowsByState[state];
    const col=['hit','death'].includes(state)?1:Math.floor(r.playtime/2)%8;
-   for(let j=0;j<2;j++)c.drawImage(j?sheet(im,theme):im,col*128,row*128,128,128,42+j*115-44,y-66,88,88);
+   for(let j=0;j<2;j++)c.drawImage(j&&shown?sheet(im,shown):im,col*128,row*128,128,128,42+j*115-44,y-66,88,88);
   });c.restore();
  }
  return {select,sheet,begin,capture,death,demo};

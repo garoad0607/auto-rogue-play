@@ -8,7 +8,9 @@ const AR978BatPreview=(()=>{
  const wraithDisplayScale=e=>{const g=group(e);return opt&&prefersWraithSize&&!e.ar90Nest&&!nests.has(e)&&g?.displayWidth?(g.displayWidth/g.baseWidth):1;};
  const barsOn=opt&&params.get('ar978Bars')!=='previous';
  const hoverEnabled=opt&&params.get('batHover')!=='previous';
- const batApplies=e=>hoverEnabled&&group(e)?.airborne===true&&!e.ar90Nest;
+ // R16d: nest hatchlings (bat v003 beetle) crawl on the ground: no hover lift/shadow.
+ const groundHatch=e=>e?.type==='BAT_R2'&&e.ar90Summon&&typeof RUN!=='undefined'&&['nest','gate'].includes(RUN?.ar90?.k);
+ const batApplies=e=>hoverEnabled&&group(e)?.airborne===true&&!e.ar90Nest&&!groundHatch(e);
  const batLift=(id,t)=>19+1.5*Math.sin(t*2*Math.PI/1.8+((Number(id)||0)*2.3999632297));
  function batShadow(ctx,x=0,y=0){
   ctx.save();
@@ -96,7 +98,7 @@ const AR978BatPreview=(()=>{
   if(batApplies(e))batDeathOrigins.set(fx,{id:e.id,started:r.playtime});
   const chosen=select(r,e);if(!chosen)return;
   const entries=forRun(r),o=entries.get(e.id);entries.delete(e.id);hits.get(r)?.delete(e.id);strikes.get(r)?.delete(e.id);let pending=afterDeaths.get(r);if(!pending){pending=new Set();afterDeaths.set(r,pending);}
-  pending.add(fx);dead.set(fx,{watching:watcherHover(r,e),species:chosen.group.key,chosen,row:-1,lastT:null,started:r.playtime,room:r.room,shadowId:e.id,side:o?.side??horizontal(n(Math.atan2(r.hero.y-e.y,r.hero.x-e.x))),id:e.id});
+  pending.add(fx);dead.set(fx,{watching:watcherHover(r,e),ground:groundHatch(e),species:chosen.group.key,chosen,row:-1,lastT:null,started:r.playtime,room:r.room,shadowId:e.id,side:o?.side??horizontal(n(Math.atan2(r.hero.y-e.y,r.hero.x-e.x))),id:e.id});
  }
  function legacyBatDeathShift(fx,r,age,frame,size){
   const q=batDeathOrigins.get(fx),bottom=([45,43,36,33][Math.max(0,Math.min(3,frame-6))]-24)*size/48;
@@ -110,7 +112,7 @@ const AR978BatPreview=(()=>{
   const desired=tail?2:Math.min(2,Math.max(0,Math.floor((1-fx.t/(fx.life||.52))*3)));
   if(p.lastT!==r.playtime){p.row=Math.min(desired,p.row+1);p.lastT=r.playtime;}
   const row=p.row;
-  const floating=g.airborne===true&&hoverEnabled;
+  const floating=g.airborne===true&&hoverEnabled&&!p.ground;
   const life=fx.life||.52,age=Math.max(0,r.playtime-p.started);
   const bottom=g.deathBottom??[0,0,0];
   let flightY=floating?batDeathShift(age,life,bottom[2]*deathWidth/logical,p.shadowId,p.started,row===2,bottom[row]*deathWidth/logical):0;

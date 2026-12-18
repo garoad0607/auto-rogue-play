@@ -2,7 +2,20 @@
 const AR98_NEST_ART=(()=>{
  const waves=new WeakMap(),deaths=new WeakMap();
  const variant=r=>r.ar90?.k==='gate'?'gate':r.ar90?.stage===3&&r.ar90?.k==='nest'?'queen':'brood';
+ // R16d: authored nest sprite (beetle-queen palette); gate variant tinted in a cached copy. Code shell stays as load fallback.
+ const art=typeof Image!=='undefined'?Object.assign(new Image(),{src:'./harpy/nest-r16d.png?v=ar98-r16d'}):null,tinted=new Map();
+ function sprite(v){
+  if(!art?.complete||!art.naturalWidth)return null;if(v!=='gate')return art;
+  if(!tinted.has(v)){const o=document.createElement('canvas');o.width=art.naturalWidth;o.height=art.naturalHeight;const t=o.getContext('2d');
+   t.drawImage(art,0,0);t.globalCompositeOperation='color';t.globalAlpha=.75;t.fillStyle='#8a5fd0';t.fillRect(0,0,o.width,o.height);
+   t.globalCompositeOperation='destination-in';t.globalAlpha=1;t.drawImage(art,0,0);tinted.set(v,o);}
+  return tinted.get(v);
+ }
  function shell(c,v,flash=0){
+  const im=sprite(v);
+  if(im){const w=66,h=w*im.height/im.width,s=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.drawImage(im,-w/2,10-h,w,h);c.imageSmoothingEnabled=s;
+   if(flash>0){c.save();c.globalAlpha*=flash*.8;c.globalCompositeOperation='lighter';c.fillStyle='#ffcf6a';c.beginPath();c.ellipse(0,-30,15,8,0,0,Math.PI*2);c.fill();c.restore();}
+   return;}
   const gate=v==='gate',queen=v==='queen';
   c.fillStyle='#080b16aa';c.beginPath();c.ellipse(0,3,25,8,0,0,Math.PI*2);c.fill();
   const colors=gate?['#392455','#9565c5','#95e7ef']:queen?['#374624','#8b9e45','#dfed98']:['#4e293b','#a5627e','#ecc3ad'];

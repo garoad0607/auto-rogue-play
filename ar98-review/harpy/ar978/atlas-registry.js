@@ -20,7 +20,7 @@ const AR978Atlas=(()=>{
   return map;
  }
  function configure(data){ids=validate(data);definition=data;state='ready';return data;}
- const ready=bundled?fetch(new URL('atlas-manifest.json?v=ar98-r14c',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
+ const ready=bundled?fetch(new URL('atlas-manifest.json?v=ar98-r16d',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
  const group=id=>ids.get(id);
  const spec=()=>definition?.spec??null;
  function selection(run,e,mode,q){
@@ -32,7 +32,10 @@ const AR978Atlas=(()=>{
   if(!enabled)return null;
   const matchesSummon=e.type!=='SPORELING_R7'||e.room09Minion===true;
   const variant=!run.ar90&&run.mode==='campaign'&&matchesSummon&&g.appearanceByCampaignRoom?.[e.type]?.[run.room];
-  const version=e.type==='BAT_R2'?'v002':e.type==='RIFT_SUMMON_R12'?'v003':q.get('atlas-'+g.key)||variant||g.active;
+  const hatch=e.type==='BAT_R2'&&e.ar90Summon&&['nest','gate'].includes(run.ar90?.k)&&Object.hasOwn(g.versions,'v003');
+  // R16d: boss-stage summons in nest/gate use their own authored sheets (v004 brood guard, v005 gate sentinel).
+  const summon=e.type==='RIFT_SUMMON_R12'&&run.ar90?.stage===3&&({nest:'v004',gate:'v005'})[run.ar90?.k];
+  const version=e.type==='BAT_R2'?(hatch?'v003':'v002'):e.type==='RIFT_SUMMON_R12'?(summon&&Object.hasOwn(g.versions,summon)?summon:'v003'):q.get('atlas-'+g.key)||variant||g.active;
   return Object.hasOwn(g.versions,version)?{group:g,version,path:g.versions[version]}:null;
  }
  function file(ref){

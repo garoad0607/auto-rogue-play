@@ -85,9 +85,30 @@ const AR98_BOSS_MELEE_GROGGY=(()=>{
   };
   // World-space hook (camera already applied): draw groggy markers after combat FX.
   const nativeFx=ar98DrawCombatFx;
-  ar98DrawCombatFx=function(ctx,run,...args){const out=nativeFx.call(this,ctx,run,...args);drawGroggy(ctx,run);return out;};
+  ar98DrawCombatFx=function(ctx,run,...args){const out=nativeFx.call(this,ctx,run,...args);drawSwipes(ctx,run);drawGroggy(ctx,run);return out;};
+  // R16: the melee resolves with a visible swipe even when it misses (telegraph -> real attack read).
+  const nativeHaz=updateHazards;
+  updateHazards=function(run,...args){
+   const before=run.hazards.filter(h=>h.pattern==='bossMelee');
+   const out=nativeHaz.call(this,run,...args);
+   for(const h of before)if(!run.hazards.includes(h)&&(h.t??1)<=1e-9&&run.enemies.some(e=>e.id===h.owner&&!e.dead&&e.hp>0)){const l=swipes.get(run)||[];l.push({x:h.x,y:h.y,angle:h.angle,arc:h.arc,radius:h.radius,t:run.playtime,room:run.room,side:(l.length%2)?1:-1});swipes.set(run,l.slice(-4));}
+   return out;
+  };
  }
  // Drawn in the same world transform paintWorld leaves (camera applied by callers that restore).
+ const swipes=new WeakMap(),SWIPE=.30;
+ function drawSwipes(ctx,run){
+  const l=swipes.get(run);if(!l)return;const live=l.filter(w=>w.room===run.room&&run.playtime-w.t<SWIPE&&run.playtime>=w.t);swipes.set(run,live);
+  const low=!!run.settings?.lowFx,C=['#FFF8E6','#FFC36E','#D9503C','#5A1E2A'];
+  for(const w of live){const age=run.playtime-w.t,sweep=Math.min(1,age/.14),fade=1-Math.max(0,(age-.12)/(SWIPE-.12));
+   ctx.save();ctx.globalAlpha*=fade;
+   const rows=low?2:3;
+   for(let k=0;k<rows;k++){const R=w.radius*(.55+k*.2),a0=w.angle-w.side*w.arc/2,a1=a0+w.side*w.arc*sweep,n=Math.max(6,Math.round(R*w.arc*sweep/4));
+    for(let i=0;i<=n;i++){const u=i/n,a=a0+(a1-a0)*u,tip=u>.82,sz=tip?4:3,col=tip?C[0]:k===1?C[1]:C[2];
+     const x=Math.round(w.x+Math.cos(a)*R),y=Math.round(w.y+Math.sin(a)*R);
+     ctx.fillStyle=C[3];ctx.fillRect(x-sz/2-1,y-sz/2+1,sz,sz);ctx.fillStyle=col;ctx.fillRect(x-sz/2,y-sz/2,sz,sz);}}
+   ctx.restore();}
+ }
  function drawGroggy(ctx,run){
   if(!run?.enemies||run.scene!=='COMBAT')return;
   const low=!!run.settings?.lowFx;

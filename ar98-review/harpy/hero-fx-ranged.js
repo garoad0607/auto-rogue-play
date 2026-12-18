@@ -90,9 +90,12 @@ window.AR98_HERO_RANGED=(()=>{
   if(grade===2){poly([[-12,-2],[-14,-4],[-15,-1],[-13,0],[-15,1],[-14,4],[-12,2]],P[1]);F.rect(c,...at(-6,0),2,2,P[0]);}
   if(enhanced)poly([[-2,0],[-7,1],[-8,0]],P[0]);
  }
+ // R16: a kunai whose target died mid-flight keeps flying to the last seen spot instead of vanishing
+ // (target purged before its first render: fly along the hero's facing).
+ const arrowAim=new WeakMap();
  function flightBodies(r){const s=C.spec(r);if(s?.index!==0)return [];return r.pendingStrikes.flatMap(p=>{
   if(p.type==='collectionBolt')return [{p,x:p.x,y:p.y,angle:Math.atan2(p.vy,p.vx),size:p.wing?.72:1.30,tail:p.wing?17:42}];
-  if(p.type!=='collectionArrow')return [];const e=r.enemies.find(e=>e.id===p.targetId&&!e.dead&&e.hp>0);if(!e)return [];const dx=e.x-p.x,dy=e.y-p.y,len=Math.hypot(dx,dy)||1,d=Math.min(len,p.in*RANGED_BOLT_SPEED);return [{p,x:e.x-dx/len*d,y:e.y-dy/len*d,angle:Math.atan2(dy,dx),size:1,tail:12}];
+  if(p.type!=='collectionArrow')return [];const live=r.enemies.find(e=>e.id===p.targetId&&!e.dead&&e.hp>0);if(live)arrowAim.set(p,{x:live.x,y:live.y});if(!live&&!arrowAim.has(p)){const f=r.hero.facing||0,d0=p.in*RANGED_BOLT_SPEED;arrowAim.set(p,{x:p.x+Math.cos(f)*d0,y:p.y+Math.sin(f)*d0});}const e=live||arrowAim.get(p);if(!e)return [];const dx=e.x-p.x,dy=e.y-p.y,len=Math.hypot(dx,dy)||1,d=Math.min(len,p.in*RANGED_BOLT_SPEED);return [{p,x:e.x-dx/len*d,y:e.y-dy/len*d,angle:Math.atan2(dy,dx),size:1,tail:12}];
  });}
  C.on((r,e)=>{if(e.kind==='collectionKunaiHit')C.debris(r,e,'kunai-'+e.grade,palettes[e.grade],e.grade===1?'rotating':'gravity',e.grade===2?3:4);});
  const front=F.drawFront;F.drawFront=function(c,r){front(c,r);if(!C.live(r))return;const s=C.spec(r);if(!s)return;

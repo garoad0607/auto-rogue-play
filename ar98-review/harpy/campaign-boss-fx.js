@@ -61,9 +61,9 @@ const AR98_CAMPAIGN_FX = (() => {
   const x=Math.round(p.x),y=Math.round(p.y),size=p.radius||8;
   c.save();c.imageSmoothingEnabled=false;
   if(meta.boss==='C3') {
-   // Nine screen-pixel splinter, narrow shaft and notched cut ends. Collision stays radius8.
-   const matrix=c.getTransform(),zoom=Math.hypot(matrix.a,matrix.b)||1;
-   const half=4.5/zoom,shaft=.65/zoom,end=1.5/zoom,edge=.6/zoom;
+   // R16: bone shard sized to the real hit radius (was a 9 screen-pixel splinter, unreadable in play).
+   const half=size*1.25,shaft=size*.26,end=size*.55,edge=size*.16;
+   for(let i=2;i>=1;i--){const tx=x-Math.cos(angle)*size*1.5*i,ty=y-Math.sin(angle)*size*1.5*i;c.save();c.globalAlpha*=.22*(3-i);F.rect(c,Math.round(tx)-2,Math.round(ty)-1,4,3,col[0]);c.restore();}
    const a=Math.floor(age*16)*Math.PI/4,dx=Math.cos(a),dy=Math.sin(a),nx=-dy,ny=dx;
    const point=(u,v)=>[x+dx*u+nx*v,y+dy*u+ny*v];
    F.polygon(c,[point(-half,-end),point(-half*.55,-end),point(-half*.4,-shaft),
