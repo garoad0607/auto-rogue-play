@@ -12,7 +12,7 @@ const AR97_TOWER_REVIEW=(()=>{
  const pose=new WeakMap();
  const atlas=new Image();if(enabled)atlas.src='./harpy/tower-boss-runway.png?v=87';
  const walkAtlas=new Image();
- if(wardenGait)walkAtlas.src='./harpy/warden-walk-final.png';
+ if(wardenGait)walkAtlas.src='./harpy/warden-walk-final.png?v=ar98-r12f';
  const newWalk=enabled&&params.get('bossWalk')!=='previous'&&!AR98_BREATH.original;
  const pairAtlas=new Image();if(newWalk)pairAtlas.src='./harpy/tower-walk-ar98.png?v=ar98-walk2';
  const pairReady=()=>newWalk&&pairAtlas.complete&&pairAtlas.naturalWidth===1024&&pairAtlas.naturalHeight===640;
