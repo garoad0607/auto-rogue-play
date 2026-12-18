@@ -1,0 +1,638 @@
+{
+  "version": 1,
+  "spec": {
+    "cell": 128,
+    "cols": 8,
+    "rows": 9,
+    "pivot": [
+      64,
+      96
+    ],
+    "logical": 64,
+    "directions": [
+      "E",
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW",
+      "N",
+      "NE"
+    ],
+    "rowsByState": {
+      "idle": 0,
+      "move": [
+        1,
+        2
+      ],
+      "warn": 3,
+      "strike": 4,
+      "hit": 5,
+      "death": [
+        6,
+        7,
+        8
+      ]
+    },
+    "sides": [
+      "L",
+      "R"
+    ]
+  },
+  "groups": [
+    {
+      "key": "bat",
+      "label": "박쥐",
+      "ids": [
+        "BAT_R1",
+        "BAT_R2",
+        "BAT_R4",
+        "BAT_R5"
+      ],
+      "theme": "망각의 서고",
+      "original": {
+        "file": "../../assets/png/663131f7588da23207420ffe90624e12c2b1b6fa771fd5c2aceeaca84680adf8.webp",
+        "frame": [
+          48,
+          48
+        ],
+        "cols": 5,
+        "origin": 0.5
+      },
+      "active": "v002",
+      "versions": {
+        "v001": "atlas/bat_v001.webp",
+        "v002": "atlas/bat_v002.webp"
+      },
+      "campaign": [
+        0,
+        1,
+        3,
+        4,
+        12,
+        13,
+        15,
+        16
+      ],
+      "rift": [
+        "BAT_R1",
+        "BAT_R2"
+      ],
+      "status": "candidate",
+      "number": 1,
+      "airborne": true,
+      "deathWidth": 36,
+      "deathBottom": [
+        20,
+        24,
+        20
+      ],
+      "baseWidth": 36
+    },
+    {
+      "key": "wraith",
+      "label": "망령 전사",
+      "ids": [
+        "SKELETON_R2",
+        "SKELETON_R4",
+        "SKELETON_R5"
+      ],
+      "theme": "망각의 서고",
+      "original": {
+        "file": "../../assets/png/39c01184cf498b93619f5c4544a611a43c0f128103e42519d337431110f1ec9e.webp",
+        "frame": [
+          64,
+          64
+        ],
+        "cols": 5,
+        "origin": 0.88
+      },
+      "active": "v002",
+      "versions": {
+        "v001": "atlas/wraith_v001.webp",
+        "v002": "atlas/wraith_v002.webp"
+      },
+      "campaign": [
+        1,
+        3,
+        4,
+        13,
+        15,
+        16
+      ],
+      "rift": [
+        "SKELETON_R2"
+      ],
+      "status": "candidate",
+      "number": 2,
+      "displayWidth": 60.5,
+      "baseWidth": 44,
+      "deathWidth": 60.5
+    },
+    {
+      "key": "imp",
+      "label": "균열 임프",
+      "ids": [
+        "IMP_R4",
+        "IMP_R5",
+        "SUMMON_IMP"
+      ],
+      "theme": "망각의 서고",
+      "original": {
+        "file": "../../assets/png/8eda4687ee98e3e4a47a0e836de9246b5a1700cf44892600dfc91ad9b54951cd.webp",
+        "frame": [
+          64,
+          64
+        ],
+        "cols": 26,
+        "origin": 0.82
+      },
+      "active": "v002",
+      "versions": {
+        "v001": "atlas/imp_v001.webp",
+        "v002": "atlas/imp_v002.webp",
+        "v003": "atlas/imp_v003.webp",
+        "v004": "atlas/imp_v004.webp"
+      },
+      "campaign": [
+        3,
+        4,
+        5,
+        15,
+        16,
+        17
+      ],
+      "rift": [
+        "SUMMON_IMP"
+      ],
+      "status": "candidate",
+      "number": 3,
+      "deathWidth": 52,
+      "baseWidth": 52,
+      "appearanceByCampaignRoom": {
+        "SUMMON_IMP": {
+          "5": "v003",
+          "17": "v004"
+        }
+      }
+    },
+    {
+      "key": "slime",
+      "label": "슬라임",
+      "ids": [
+        "SLIME_R1",
+        "SUMMON_SLIME"
+      ],
+      "theme": "폐허 입구",
+      "original": {
+        "file": "../../assets/png/2e3734a6a3c3c6878a2059cb0740db813f47c78173ebc70343ad35dadb455ebe.webp",
+        "frame": [
+          48,
+          48
+        ],
+        "cols": 5,
+        "origin": 0.88
+      },
+      "active": "v002",
+      "versions": {
+        "v001": "atlas/slime_v001.webp",
+        "v002": "atlas/slime_v002.webp",
+        "v003": "atlas/slime_v003.webp"
+      },
+      "campaign": [
+        0,
+        2,
+        12,
+        14
+      ],
+      "rift": [
+        "SLIME_R1"
+      ],
+      "status": "candidate",
+      "number": 4,
+      "groundShadow": true,
+      "deathWidth": 34,
+      "baseWidth": 34,
+      "appearanceByCampaignRoom": {
+        "SUMMON_SLIME": {
+          "2": "v003",
+          "14": "v003"
+        }
+      }
+    },
+    {
+      "key": "ogre",
+      "label": "오우거",
+      "ids": [
+        "ELITE_OGRE",
+        "ELITE_OGRE_R5"
+      ],
+      "theme": "오염된 회랑",
+      "original": {
+        "file": "../../assets/png/dbd377165ec2efb189a8b47303cbcb9ec6dcb1a8ab355b05796fdd84a339285f.webp",
+        "frame": [
+          96,
+          96
+        ],
+        "cols": 5,
+        "origin": 0.88
+      },
+      "active": "v003",
+      "versions": {
+        "v003": "atlas/ogre_v003.webp"
+      },
+      "campaign": [
+        1,
+        4,
+        13,
+        16
+      ],
+      "rift": [],
+      "status": "candidate",
+      "number": 5,
+      "baseWidth": 70,
+      "drafts": [
+        "review-drafts/ogre-initial-turnaround.png",
+        "review-drafts/ogre-diagonal-study.png",
+        "review-drafts/ogre-final-attempt.png"
+      ],
+      "deathWidth": 70
+    },
+    {
+      "key": "sporeling",
+      "label": "포자충",
+      "ids": [
+        "SPORELING_R7"
+      ],
+      "theme": "오염의 군락",
+      "original": {
+        "file": "../../assets/png/a864f24af8566d882061775876c6cdfa9a3480ad7aea60859fbd8399d6daeeb6.webp",
+        "frame": [
+          48,
+          48
+        ],
+        "cols": 14,
+        "index": 0,
+        "origin": 0.88
+      },
+      "active": "v002",
+      "versions": {
+        "v001": "atlas/sporeling_v001.webp",
+        "v002": "atlas/sporeling_v002.webp",
+        "v003": "atlas/sporeling_v003.webp"
+      },
+      "campaign": [
+        6,
+        8
+      ],
+      "rift": [],
+      "status": "review",
+      "number": 6,
+      "baseWidth": 44,
+      "groundShadow": true,
+      "appearanceByCampaignRoom": {
+        "SPORELING_R7": {
+          "8": "v003"
+        }
+      }
+    },
+    {
+      "key": "fungal-guard",
+      "label": "균사 수호체",
+      "ids": [
+        "FUNGAL_GUARD_R7"
+      ],
+      "theme": "오염의 군락",
+      "original": {
+        "file": "../../assets/png/7e24f23695eac7cff79e100feff2e56aff0febe2bb46fc8de496d30928ccfa7f.webp",
+        "frame": [
+          64,
+          64
+        ],
+        "cols": 17,
+        "index": 0,
+        "origin": 0.88
+      },
+      "active": "v002",
+      "versions": {
+        "v001": "atlas/fungal-guard_v001.webp",
+        "v002": "atlas/fungal-guard_v002.webp"
+      },
+      "campaign": [
+        6
+      ],
+      "rift": [],
+      "status": "review",
+      "number": 7,
+      "baseWidth": 60,
+      "groundShadow": true
+    },
+    {
+      "key": "root-hunter",
+      "label": "뿌리 사냥꾼",
+      "ids": [
+        "ROOT_HUNTER_R8"
+      ],
+      "theme": "뿌리 침식 회랑",
+      "original": {
+        "file": "../../assets/png/da3dd702bad593dc11f203b2126b2c26540b21f607e1af6bd99b6e54b5d5411f.webp",
+        "frame": [
+          48,
+          48
+        ],
+        "cols": 6,
+        "index": 0,
+        "origin": 0.9
+      },
+      "active": "v002",
+      "versions": {
+        "v001": "atlas/root-hunter_v001.webp",
+        "v002": "atlas/root-hunter_v002.webp"
+      },
+      "campaign": [
+        7
+      ],
+      "rift": [],
+      "status": "review",
+      "number": 8,
+      "baseWidth": 48
+    },
+    {
+      "key": "fungal-sentry",
+      "label": "균사 포탑",
+      "ids": [
+        "FUNGAL_SENTRY_R8"
+      ],
+      "theme": "뿌리 침식 회랑",
+      "original": {
+        "file": "../../assets/png/9d70df92a16f91654ffd3d606472ea4c1a65174a0d00dcbcbb586ae5e7106e23.webp",
+        "frame": [
+          64,
+          64
+        ],
+        "cols": 6,
+        "index": 0,
+        "origin": 0.86
+      },
+      "active": "v002",
+      "versions": {
+        "v001": "atlas/fungal-sentry_v001.webp",
+        "v002": "atlas/fungal-sentry_v002.webp"
+      },
+      "campaign": [
+        7,
+        8
+      ],
+      "rift": [],
+      "status": "review",
+      "number": 9,
+      "stationary": true,
+      "baseWidth": 64
+    },
+    {
+      "key": "rift-breaker",
+      "label": "균열 파쇄수",
+      "ids": [
+        "RIFT_BREAKER_R8"
+      ],
+      "theme": "뿌리 침식 회랑",
+      "original": {
+        "file": "../../assets/png/6f9d08f37026ce50b22e04c8626c2dceb5da0bf68a214ebe30997808d1c97d71.webp",
+        "frame": [
+          96,
+          96
+        ],
+        "cols": 6,
+        "index": 0,
+        "origin": 0.91
+      },
+      "active": "v002",
+      "versions": {
+        "v001": "atlas/rift-breaker_v001.webp",
+        "v002": "atlas/rift-breaker_v002.webp"
+      },
+      "campaign": [
+        7
+      ],
+      "rift": [],
+      "status": "review",
+      "number": 10,
+      "baseWidth": 84
+    },
+    {
+      "key": "abyss-stalker",
+      "label": "심연 추적자",
+      "ids": [
+        "ABYSS_STALKER_R10"
+      ],
+      "theme": "심연 균열 하층",
+      "original": {
+        "file": "../../assets/png/ca49f44aa44bfc7c6399ef3eacdbe3aa80eba9388f01042fdcd320c3fc2a0c9b.webp",
+        "frame": [
+          320,
+          320
+        ],
+        "cols": 6,
+        "index": 0,
+        "origin": 0.89
+      },
+      "active": "v003",
+      "versions": {
+        "v001": "atlas/abyss-stalker_v001.webp",
+        "v002": "atlas/abyss-stalker_v002.webp",
+        "v003": "atlas/abyss-stalker_v003.webp"
+      },
+      "campaign": [
+        9
+      ],
+      "rift": [],
+      "status": "review",
+      "number": 11,
+      "baseWidth": 72
+    },
+    {
+      "key": "void-watcher",
+      "label": "공허 감시병",
+      "ids": [
+        "VOID_WATCHER_R10"
+      ],
+      "theme": "심연 균열 하층",
+      "original": {
+        "file": "../../assets/png/674ff690dc87dd2f4233c737f097d7ce592c8d0e74215898856cf111bae54afa.webp",
+        "frame": [
+          320,
+          320
+        ],
+        "cols": 8,
+        "index": 0,
+        "origin": 0.89
+      },
+      "active": "v002",
+      "versions": {
+        "v001": "atlas/void-watcher_v001.webp",
+        "v002": "atlas/void-watcher_v002.webp"
+      },
+      "campaign": [
+        9
+      ],
+      "rift": [],
+      "status": "review",
+      "number": 12,
+      "baseWidth": 96,
+      "hoverProfile": "void-watch"
+    },
+    {
+      "key": "rift-executioner",
+      "label": "균열 집행관",
+      "ids": [
+        "RIFT_EXECUTIONER_R10"
+      ],
+      "theme": "심연 균열 하층",
+      "original": {
+        "file": "../../assets/png/fa32d35c3c7918aea2197150455dd710013e7426cb99eb4c8f76915ad44d60dc.webp",
+        "frame": [
+          320,
+          320
+        ],
+        "cols": 8,
+        "index": 0,
+        "origin": 0.89
+      },
+      "active": "v002",
+      "versions": {
+        "v001": "atlas/rift-executioner_v001.webp",
+        "v002": "atlas/rift-executioner_v002.webp"
+      },
+      "campaign": [
+        9
+      ],
+      "rift": [],
+      "status": "review",
+      "number": 13,
+      "baseWidth": 126
+    },
+    {
+      "key": "rift-rusher",
+      "label": "균열 돌격병",
+      "ids": [
+        "RIFT_RUSHER_R11"
+      ],
+      "theme": "부패한 균열 성채",
+      "original": {
+        "file": "../../assets/png/88793c5d20fdae7a45847e85ff41d27a76c87b91587535fe90f57a2940e0872e.webp",
+        "frame": [
+          128,
+          128
+        ],
+        "cols": 6,
+        "index": 0,
+        "origin": 0.91
+      },
+      "active": "v004",
+      "versions": {
+        "v001": "atlas/rift-rusher_v001.webp",
+        "v002": "atlas/rift-rusher_v002.webp",
+        "v004": "atlas/rift-rusher_v004.webp"
+      },
+      "campaign": [
+        10
+      ],
+      "rift": [],
+      "status": "review",
+      "number": 14,
+      "baseWidth": 100
+    },
+    {
+      "key": "rift-arcanist",
+      "label": "균열 비전술사",
+      "ids": [
+        "RIFT_ARCANIST_R11"
+      ],
+      "theme": "부패한 균열 성채",
+      "original": {
+        "file": "../../assets/png/4eef1d156fc33cab8882d135ade136904b6bc9715fd51e223b212ea99d4cd3f9.webp",
+        "frame": [
+          128,
+          128
+        ],
+        "cols": 6,
+        "index": 0,
+        "origin": 0.91
+      },
+      "active": "v002",
+      "versions": {
+        "v001": "atlas/rift-arcanist_v001.webp",
+        "v002": "atlas/rift-arcanist_v002.webp"
+      },
+      "campaign": [
+        10
+      ],
+      "rift": [],
+      "status": "review",
+      "number": 15,
+      "baseWidth": 110
+    },
+    {
+      "key": "rift-bulwark",
+      "label": "균열 방벽병",
+      "ids": [
+        "RIFT_BULWARK_R11"
+      ],
+      "theme": "부패한 균열 성채",
+      "original": {
+        "file": "../../assets/png/63fbbaf5ae1e25a74c770bd0b3e0d67d539cc100dc0df969e1766293ad506c60.webp",
+        "frame": [
+          64,
+          64
+        ],
+        "cols": 9,
+        "index": 0,
+        "origin": 0.91
+      },
+      "active": "v004",
+      "versions": {
+        "v001": "atlas/rift-bulwark_v001.webp",
+        "v002": "atlas/rift-bulwark_v002.webp",
+        "v004": "atlas/rift-bulwark_v004.webp"
+      },
+      "campaign": [
+        10
+      ],
+      "rift": [],
+      "status": "review",
+      "number": 16,
+      "baseWidth": 132
+    },
+    {
+      "key": "rift-summon",
+      "label": "균열 소환병",
+      "ids": [
+        "RIFT_SUMMON_R12"
+      ],
+      "theme": "균열 감시자 방",
+      "original": {
+        "file": "../../assets/png/c8aaf6944becb578050c235bf6188d06beb33f4d7fde2a13ecbea145b902758e.webp",
+        "frame": [
+          96,
+          72
+        ],
+        "cols": 7,
+        "index": 6,
+        "origin": 0.8611111111111112
+      },
+      "active": "v003",
+      "versions": {
+        "v001": "atlas/rift-summon_v001.webp",
+        "v002": "atlas/rift-summon_v002.webp",
+        "v003": "atlas/rift-summon_v003.webp"
+      },
+      "campaign": [
+        11
+      ],
+      "rift": [],
+      "status": "review",
+      "number": 17,
+      "baseWidth": 65
+    }
+  ]
+}

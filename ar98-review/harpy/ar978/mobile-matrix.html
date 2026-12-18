@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko" translate="no"><meta charset="utf-8"><meta name="google" content="notranslate"><title>AR-97-8 모바일 화면 검수</title>
+<style>body{background:#151923;color:#f4f6ff;font:14px system-ui;margin:12px} button{padding:7px} main{display:flex;gap:16px;align-items:flex-start} iframe{border:1px solid #9dacc1;flex:none;color-scheme:dark} pre{white-space:pre-wrap;font-size:12px;max-width:680px} h1{font-size:18px}</style>
+<h1>일반 몹 모바일 크기 검수</h1><button id="start">3개 해상도 × 2개 방 실행</button><button id="crowd">360×640 다수 겹침 보기</button><p id="state">대기</p>
+<main><iframe id="game" title="게임 검수 화면" hidden></iframe><pre id="results"></pre></main>
+<script>
+const search=new URLSearchParams(location.search),matrixRooms={root:[8],lower:[10],citadel:[11],watcher:[12]},requested=search.get('case'),roomPair=search.get('suite')==='ruins'?[1,13]:search.get('suite')==='corridor'?[2,14]:search.get('suite')==='prison'?[5,17]:search.get('suite')==='altar'?[3,15]:search.get('suite')==='heart'?[6,18]:search.get('suite')==='fungal'?[7]:search.get('suite')==='myco'?[9]:matrixRooms[search.get('suite')]??[4,16];const dims=requested?.split('-');const viewportQueue=dims?.length===3?[dims.map(Number)]:roomPair.flatMap(r=>[[360,640,r],[375,812,r],[390,844,r]]);
+const queue=(search.get('suite')==='myco'||matrixRooms[search.get('suite')])?viewportQueue.flatMap(c=>[[...c,'original'],[...c,'candidate']]):viewportQueue;
+if(roomPair.length===1)document.querySelector('#start').textContent=roomPair[0]>=8?'3개 해상도 원본·후보 비교':'3개 해상도 실행';
+const scores=[];let current,timeout,active=false;const f=document.querySelector('#game'),p=document.querySelector('#state'),o=document.querySelector('#results');
+function next(){
+ clearTimeout(timeout);current=queue.shift();
+ if(!current){p.textContent='측정 완료: '+scores.length+' 조건';document.body.dataset.done='yes';active=false;return;}
+ const [w,h,r,variant]=current;p.textContent=w+'×'+h+' / '+r+'룸 측정 중';
+ f.width=w;f.height=h;f.hidden=false;f.src='../?ar978=library-sample&ar978qa='+r+'&matrix=1'+(variant==='original'?'&ar978Atlas=previous':'');
+ timeout=setTimeout(()=>{scores.push({expected:current,status:'timeout'});o.textContent=JSON.stringify(scores,null,1);next();},40000);
+}
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==f.contentWindow)return;
+ if(e.data?.type==='ar978-crowd'){p.dataset.crowd='frozen';o.textContent=JSON.stringify(e.data.result,null,1);return;}
+ if(!active||e.data?.type!=='ar978-mobile-matrix')return;
+ const v=e.data.result;
+ if(v.width!==current[0]||v.height!==current[1]||v.room!==current[2])return;
+ scores.push({...v,variant:current[3]??'candidate'});o.textContent=JSON.stringify(scores,null,1);next();
+});
+document.querySelector('#crowd').onclick=()=>{if(active)return;f.width=360;f.height=640;f.hidden=false;const room=roomPair.length===1?7:4;p.textContent='360×640 / '+room+'룸 혼합 무리';f.src='../?ar978=library-sample&ar978qa='+room+'&matrix=1&crowd=1';};
+document.querySelector('#start').onclick=()=>{if(active)return;active=true;document.querySelector('#start').disabled=true;next();};
+</script></html>

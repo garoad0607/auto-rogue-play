@@ -1,0 +1,46 @@
+const AR978Atlas=(()=>{
+ let definition=null,ids=new Map(),state='loading';const images=new Map();
+ const bundled=typeof document!=='undefined'?new URL('./',document.currentScript.src):null;
+ const path=/^atlas\/[a-z][a-z0-9-]*_v[0-9]{3}\.webp$/;
+ function validate(data){
+  const {spec:s,groups}=data;
+  if(s.cell!==128||s.cols!==8||s.rows!==9||s.logical!==64||s.pivot.join(',')!=='64,96'||s.directions.join(',')!=='E,SE,S,SW,W,NW,N,NE')throw Error('unsupported atlas specification');
+  const map=new Map(),groupKeys=new Set(),numbers=new Set();
+  for(const g of groups){
+   if(groupKeys.has(g.key)||numbers.has(g.number))throw Error('duplicate group key/number');
+   groupKeys.add(g.key);numbers.add(g.number);
+   if(g.active&&!Object.hasOwn(g.versions,g.active))throw Error('unknown active version '+g.key);
+   if(Object.values(g.versions).some(v=>!path.test(v)))throw Error('invalid atlas path '+g.key);
+   for(const id of g.ids){if(map.has(id))throw Error('duplicate enemy '+id);map.set(id,g);}
+   if(g.rift.some(id=>!g.ids.includes(id)))throw Error('invalid rift alias '+g.key);
+   for(const [id,roomVersions] of Object.entries(g.appearanceByCampaignRoom??{})){
+    if(!g.ids.includes(id)||Object.entries(roomVersions).some(([room,ver])=>!g.campaign.includes(Number(room))||!Object.hasOwn(g.versions,ver)))throw Error('invalid campaign appearance '+g.key);
+   }
+  }
+  return map;
+ }
+ function configure(data){ids=validate(data);definition=data;state='ready';return data;}
+ const ready=bundled?fetch(new URL('atlas-manifest.json',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
+ const group=id=>ids.get(id);
+ const spec=()=>definition?.spec??null;
+ function selection(run,e,mode,q){
+  if(!run||!e||e.ar90Nest||mode!=='library-sample')return null;
+  const g=group(e.type);if(!g?.active)return null;
+  if(q.get('ar978Atlas')==='previous'||q.get('atlas-'+g.key)==='original')return null;
+  if(g.theme==='폐허 입구'&&q.get('ruins')==='previous')return null;
+  const enabled=run.ar90?q.get('ar978rift')==='1'&&g.rift.includes(e.type):run.mode==='campaign'&&g.campaign.includes(run.room);
+  if(!enabled)return null;
+  const matchesSummon=e.type!=='SPORELING_R7'||e.room09Minion===true;
+  const variant=!run.ar90&&run.mode==='campaign'&&matchesSummon&&g.appearanceByCampaignRoom?.[e.type]?.[run.room];
+  const version=q.get('atlas-'+g.key)||variant||g.active;
+  return Object.hasOwn(g.versions,version)?{group:g,version,path:g.versions[version]}:null;
+ }
+ function file(ref){
+  if(!bundled||!ref)return null;
+  if(!images.has(ref)){const img=new Image();img.decoding='async';img.src=new URL(ref,bundled).href;images.set(ref,img);}
+  return images.get(ref);
+ }
+ function atlas(ref){const a=file(ref),s=spec();return a?.complete&&a.naturalWidth===s?.cell*s.cols&&a.naturalHeight===s?.cell*s.rows?a:null;}
+ return {ready,configure,validate,group,spec,selection,file,atlas,data:()=>definition,status:()=>state};
+})();
+if(typeof module!=='undefined')module.exports=AR978Atlas;

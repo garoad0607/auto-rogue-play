@@ -1,0 +1,156 @@
+const AR978BatPreview=(()=>{
+ const params=new URLSearchParams(location.search),mode=params.get('ar978');
+ const opt=mode==='library-sample';
+ const nests=new WeakSet(),batDeathOrigins=new WeakMap();
+ const group=e=>AR978Atlas.group(e.type??e.unitType);
+ const select=(r,e)=>AR978Atlas.selection(r,e,mode,params);
+ const prefersWraithSize=params.get('wraithScale')!=='previous';
+ const wraithDisplayScale=e=>{const g=group(e);return opt&&prefersWraithSize&&!e.ar90Nest&&!nests.has(e)&&g?.displayWidth?(g.displayWidth/g.baseWidth):1;};
+ const barsOn=opt&&params.get('ar978Bars')!=='previous';
+ const hoverEnabled=opt&&params.get('batHover')!=='previous';
+ const batApplies=e=>hoverEnabled&&group(e)?.airborne===true&&!e.ar90Nest;
+ const batLift=(id,t)=>19+1.5*Math.sin(t*2*Math.PI/1.8+((Number(id)||0)*2.3999632297));
+ function batShadow(ctx,x=0,y=0){
+  ctx.save();
+  ctx.beginPath();ctx.ellipse(x,y+4,11,3.25,0,0,Math.PI*2);
+  ctx.fillStyle='#000b';ctx.fill();ctx.restore();
+ }
+ // The feet/lowest painted pixel on the last death frame lands at the shadow center.
+ function batDeathShift(t,life,impactBottom,id,started,last,currentBottom=impactBottom){
+  const entry=batLift(id,started), end=impactBottom-4;
+  const u=Math.max(0,Math.min(1,(t/life-.4)/.6));
+  const descent=last?1:u*u;
+  return Math.min(4-currentBottom,-entry+(entry-end)*descent);
+ }
+ const cache=new WeakMap(),strikes=new WeakMap(),hits=new WeakMap(),dead=new WeakMap(),afterDeaths=new WeakMap();
+ const eligible=(r,e)=>!!select(r,e);
+ function slimeGround(ctx,r,e,size){
+  if(!group(e)?.groundShadow||!eligible(r,e))return false;
+  ctx.save();ctx.fillStyle='#080c17b0';ctx.beginPath();ctx.ellipse(0,3,size*.43,4.4,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  return true;
+ }
+ const watcherHover=(r,e)=>params.get('watcherHover')!=='previous'&&select(r,e)?.group.hoverProfile==='void-watch';
+ const watcherLift=(id,t)=>36+1.55*Math.sin(t*2*Math.PI/2.15+(Number(id)||0)*2.399963);
+ function watcherShadow(ctx,x=0,y=0){
+  ctx.save();ctx.beginPath();ctx.ellipse(x,y+4,16,4.3,0,0,Math.PI*2);
+  ctx.fillStyle='#030508bc';ctx.fill();ctx.restore();
+ }
+ function watcherGround(ctx,r,e){
+  if(!watcherHover(r,e))return false;
+  watcherShadow(ctx);return true;
+ }
+ function forRun(r){let entries=cache.get(r);if(!entries){entries=new Map();cache.set(r,entries);}return entries;}
+ const n=(a)=>((Math.round(a/(Math.PI/4))%8)+8)%8;
+ const left=(d)=>[3,4,5].includes(d);
+ const horizontal=(d,last)=>left(d)?'L':[0,1,7].includes(d)?'R':last??'R';
+ function draw(ctx,r,e,size,origin){
+  const chosen=select(r,e),spec=AR978Atlas.spec();
+  if(!chosen||!spec)return false;
+  const im=AR978Atlas.atlas(chosen.path);if(!im)return false;
+  const {cell,logical,pivot,directions,rowsByState}=spec,key=chosen.group.key;
+  const entries=forRun(r),o=entries.get(e.id), dx=o?e.x-o.x:0,dy=o?e.y-o.y:0,t=r.playtime;
+  const ogreTell=key==='ogre'?r.hazards?.find(h=>h.t>0&&h.owner===e.id&&['ogreCharge','ogreShock'].includes(h.pattern)):null;
+  const move=!chosen.group.stationary&&Math.hypot(dx,dy)>.05, warn=e.windup>0||!!ogreTell, began=warn&&!o?.warn;
+  const strike=strikes.get(r)?.get(e.id);
+  const continuous=(['rift-breaker','rift-executioner'].includes(key)&&e.r8State==='dash')||(key==='rift-rusher'&&e.r11State==='dash')||(key==='rift-bulwark'&&e.r11State==='charge');
+  const strikeUntil=strike?(continuous?Infinity:strike.t+.16):0;
+  const special=(key==='rift-rusher'&&e.r11State==='dash_warn')?e.r11DashVector:(key==='rift-bulwark'&&e.r11State==='charge_warn')?e.r11Direction:null;
+  const fixedAim=ogreTell?.pattern==='ogreCharge'?Math.atan2(ogreTell.y1-ogreTell.y,ogreTell.x1-ogreTell.x):key==='rift-arcanist'&&e.r11Aim?Math.atan2(e.r11Aim.y-e.y,e.r11Aim.x-e.x):special?Math.atan2(special.y,special.x):key==='root-hunter'?e.r8AttackAngle:['fungal-sentry','void-watcher'].includes(key)&&e.sentryAim?Math.atan2(e.sentryAim.y-e.y,e.sentryAim.x-e.x):['rift-breaker','rift-executioner'].includes(key)&&e.dashVector?Math.atan2(e.dashVector.y||0,e.dashVector.x||1):null;
+  const vk=(began||(!warn&&chosen.group.stationary))?[r.hero.x-e.x,r.hero.y-e.y]:[dx,dy],theta=Math.atan2(vk[1],vk[0]),step=Math.PI/4;
+  let dir=strikeUntil>t&&!warn?strike.dir:o?.dir??2;
+  if((began||(!warn&&strikeUntil<=t))&&Math.hypot(...vk)>.05&&Math.abs(Math.atan2(Math.sin(theta-dir*step),Math.cos(theta-dir*step)))>Math.PI/8+.06)dir=n(theta);
+  if(warn&&Number.isFinite(fixedAim))dir=n(fixedAim);
+  const side=horizontal(dir,o?.side);
+  const hit=hits.get(r)?.get(e.id);
+  if(hit&&t-hit.t>.48)hits.get(r).delete(e.id);
+  const showHit=hit&&t-hit.t<=.48&&(hit.first==null||t-hit.first<=.16);
+  const state=warn?'warn':strikeUntil>t?'strike':showHit||e.hitFlash>0?'hit':move||(o?.t===t&&o?.move)?'move':'idle';
+  if(state==='hit'&&showHit&&hit.first==null)hit.first=t;
+  entries.set(e.id,{x:e.x,y:e.y,dir,side,t,move,warn,strikeUntil});
+  const sx=cell*(state==='hit'?(side==='L'?0:1):dir);
+  const row=state==='move'?rowsByState.move[Math.floor(t*10)%2]:rowsByState[state];
+  const sy=cell*row;
+  const unit=size/logical, extent=unit*cell;
+  const watching=watcherHover(r,e);
+  const hoverLift=watching?watcherLift(e.id,t)+([110,117,115,115,115,111][row]-110)*unit:0;
+  ctx.save();ctx.translate(size/2,size*(origin??.88)-hoverLift);
+  ctx.drawImage(im,sx,sy,cell,cell,-pivot[0]*unit,-pivot[1]*unit,extent,extent);ctx.restore();
+  globalThis.ar978Record?.({state,t,gaitRow:state==='move'?row:null,species:key,flightY:batApplies(e)?-batLift(e.id,t):watching?-hoverLift:null,strikeTime:state==='strike'?strike.t:null,realAim:state==='strike'?strike.actualAngle:null,hitTime:state==='hit'&&showHit?hit.t:null,id:e.id,dir:directions[dir],hp:e.hp,distance:Math.hypot(r.hero.x-e.x,r.hero.y-e.y),x:e.x,y:e.y});
+  return true;
+ }
+ function captureStrike(r,e,actualAngle=null){
+  if(!eligible(r,e))return;
+  let map=strikes.get(r);if(!map){map=new Map();strikes.set(r,map);}
+  const dir=Number.isFinite(actualAngle)?n(actualAngle):forRun(r).get(e.id)?.dir??n(Math.atan2(r.hero.y-e.y,r.hero.x-e.x));
+  map.set(e.id,{t:r.playtime,dir,actualAngle});
+ }
+ function captureHit(r,e,hpBefore){
+  if(!eligible(r,e)||!(e.hp>0&&e.hp<hpBefore))return;
+  let map=hits.get(r);if(!map){map=new Map();hits.set(r,map);}
+  map.set(e.id,{t:r.playtime,first:null});
+ }
+ function captureDeath(r,e,fx){
+  if(e.ar90Nest)nests.add(fx);
+  if(batApplies(e))batDeathOrigins.set(fx,{id:e.id,started:r.playtime});
+  const chosen=select(r,e);if(!chosen)return;
+  const entries=forRun(r),o=entries.get(e.id);entries.delete(e.id);hits.get(r)?.delete(e.id);strikes.get(r)?.delete(e.id);let pending=afterDeaths.get(r);if(!pending){pending=new Set();afterDeaths.set(r,pending);}
+  pending.add(fx);dead.set(fx,{watching:watcherHover(r,e),species:chosen.group.key,chosen,row:-1,lastT:null,started:r.playtime,room:r.room,shadowId:e.id,side:o?.side??horizontal(n(Math.atan2(r.hero.y-e.y,r.hero.x-e.x))),id:e.id});
+ }
+ function legacyBatDeathShift(fx,r,age,frame,size){
+  const q=batDeathOrigins.get(fx),bottom=([45,43,36,33][Math.max(0,Math.min(3,frame-6))]-24)*size/48;
+  return batDeathShift(age,fx.life||.7,(33-24)*size/48,q?.id,q?.started??r.playtime-age,frame>=9,bottom);
+ }
+ function drawDeath(ctx,fx,r,tail=false){
+  const p=dead.get(fx);if(!p)return false;
+  const {cell,logical,pivot,rowsByState}=AR978Atlas.spec(),im=AR978Atlas.atlas(p.chosen.path);
+  if(!im)return false;
+  const g=p.chosen.group,deathWidth=g.deathWidth??g.displayWidth??g.baseWidth??34;
+  const desired=tail?2:Math.min(2,Math.max(0,Math.floor((1-fx.t/(fx.life||.52))*3)));
+  if(p.lastT!==r.playtime){p.row=Math.min(desired,p.row+1);p.lastT=r.playtime;}
+  const row=p.row;
+  const floating=g.airborne===true&&hoverEnabled;
+  const life=fx.life||.52,age=Math.max(0,r.playtime-p.started);
+  const bottom=g.deathBottom??[0,0,0];
+  let flightY=floating?batDeathShift(age,life,bottom[2]*deathWidth/logical,p.shadowId,p.started,row===2,bottom[row]*deathWidth/logical):0;
+  if(p.watching){
+   const unit=deathWidth/logical, paintedBottom=([109,118,116][row]-pivot[1])*unit;
+   const startFoot=(110-pivot[1])*unit-watcherLift(p.shadowId,p.started);
+   const u=row===2?1:Math.max(0,Math.min(1,age/life));
+   flightY=startFoot+(4-startFoot)*u*u-paintedBottom;
+   watcherShadow(ctx,fx.x,fx.y);
+  }
+  if(floating&&row<2)batShadow(ctx,fx.x,fx.y);
+  const unit=deathWidth/logical,ext=unit*cell;ctx.save();ctx.globalAlpha*=tail?.36:Math.min(1,fx.t/.18);
+  ctx.drawImage(im,p.side==='L'?0:cell,rowsByState.death[row]*cell,cell,cell,fx.x-pivot[0]*unit,fx.y-pivot[1]*unit+flightY,ext,ext);ctx.restore();
+  globalThis.ar978Record?.({state:'death'+row,species:p.species,id:p.id,t:r.playtime,x:fx.x,y:fx.y,flightY,side:p.side});
+  return true;
+ }
+ function drawAfterDeaths(ctx,r){
+  const pending=afterDeaths.get(r);if(!pending)return;
+  // Draw only an unfinished visual tail while the original fight still owns the canvas.
+  for(const fx of pending){
+   const p=dead.get(fx);
+   if(!p||p.room!==r.room||r.scene!=='COMBAT'||r.playtime-p.started>.8){pending.delete(fx);continue;}
+   if(r.effects.includes(fx))continue;
+   if(p.row<2)drawDeath(ctx,fx,r,true);
+   if(p.row>=2)pending.delete(fx);
+  }
+ }
+ function drawWarningLayer(ctx,r){
+  if(!opt||r.scene!=='COMBAT')return;
+  for(const e of r.enemies){
+   if(!eligible(r,e)||e.dead||e.hp<=0||!(e.windup>0))continue;
+   ctx.save();
+   ctx.beginPath();ctx.arc(e.x,e.y,20,0,Math.PI*2);
+   ctx.strokeStyle='#210d22';ctx.lineWidth=5;ctx.stroke();
+   ctx.setLineDash([6,3]);ctx.strokeStyle='#ffd0dc';ctx.lineWidth=2.5;ctx.stroke();
+   ctx.setLineDash([]);
+   // A notch at the bottom distinguishes enemy warnings from circular player FX.
+   ctx.beginPath();ctx.moveTo(e.x-5,e.y+20);ctx.lineTo(e.x,e.y+24);ctx.lineTo(e.x+5,e.y+20);
+   ctx.strokeStyle='#210d22';ctx.lineWidth=4;ctx.stroke();
+   ctx.strokeStyle='#ffd0dc';ctx.lineWidth=2;ctx.stroke();
+   ctx.restore();
+  }
+ }
+ return {slimeGround,watcherGround,watcherHover,watcherLift,barsOn,wraithDisplayScale,batApplies,batLift,batShadow,batDeathShift,legacyBatDeathShift,draw,captureStrike,captureHit,captureDeath,drawDeath,drawAfterDeaths,drawWarningLayer,eligible};
+})();

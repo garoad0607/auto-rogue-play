@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오토로그 AR-98 격리본</title>
+<meta name="claude:search" content="오토로그 AR-98 격리본 실행 페이지. 모바일 세로 화면용 로그라이크 전투 게임을 브라우저에서 바로 실행하고, 보스 장면과 스킬을 골라 검수할 수 있는 실행 링크 모음입니다.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#555,#aaa);--red:#e4002b;--line:light-dark(#111,#f2f2f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 16px 48px;border-top:6px solid var(--line)}
+h1{font-size:38px;line-height:1.05;margin:8px 0 6px}
+p{color:var(--mute);margin:0 0 20px}
+h2{font-size:17px;margin:28px 0 8px;border-top:2px solid var(--line);padding-top:10px}
+a.go{display:block;padding:14px 16px;margin:8px 0;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;min-height:44px}
+a.go.main{background:var(--red);border-color:var(--red);color:#fff;font-size:20px}
+a.go small{display:block;font-weight:400;color:inherit;opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.grid a.go{margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>오토로그 AR-98</h1>
+<p>격리본 실행 · 브랜치 review/ar-98-codex-r1 · 운영본과 별개 · 검수용</p>
+<a class="go main" href="./harpy/index.html?tower=bosses&amp;ar978=library-sample&amp;ar978rift=1">게임 실행<small>균열 봉쇄 · 바로 입장으로 하피 보스</small></a>
+<a class="go" href="./harpy/index.html">기본 로비로 실행</a>
+<h2>보스 장면 바로 열기 (검수용, 저장 안 됨)</h2>
+<div class="grid" id="scenes"></div>
+<h2>스킬 고정 (수리 하피 장면)</h2>
+<div class="grid" id="skills"></div>
+<p style="margin-top:20px">검수 화면에서 <b>]</b> 0.25배속, <b>.</b> 한 틱 진행.</p>
+</main>
+<script>
+{
+const sc=[['campaign-10','캠페인 10'],['campaign-12','캠페인 12'],['campaign-15','캠페인 15'],['campaign-18','캠페인 18'],['rift-hall-1','균열 하피 1'],['rift-hall-10','균열 하피 10'],['rift-nest-1','균열 둥지 1'],['rift-altar-1','균열 제단 1'],['rift-gate-1','균열 관문 1'],['rift-gate-10','균열 관문 10']];
+const fam=['원거리','원거리 마법','근거리 마법','하이브리드'],gr=['일반','희귀','전설'];
+const link=(q,t)=>`<a class="go" href="./harpy/index.html?${q}">${t}</a>`;
+document.getElementById('scenes').innerHTML=sc.map(([k,t])=>link('ar98debug=1&ar98scene='+k,t)).join('');
+document.getElementById('skills').innerHTML=fam.flatMap((f,i)=>gr.map((g,j)=>link(`ar98debug=1&ar98scene=rift-hall-1&ar98skill=${i}:${j}`,f+' · '+g))).join('');
+}
+</script>
+</body>
+</html>

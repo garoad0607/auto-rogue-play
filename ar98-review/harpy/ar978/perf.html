@@ -1,0 +1,5 @@
+<!doctype html><html lang="ko" translate="no"><meta charset="utf-8"><meta name="google" content="notranslate"><title>서고 성능 비교</title><style>body{background:#171e2c;color:white}iframe{width:390px;height:844px;float:left;border:0}pre{white-space:pre-wrap}</style><iframe id="game"></iframe><pre id="result">대기</pre><script>
+const f=document.querySelector('#game'),o=document.querySelector('#result'),runs=[false,true,true,false,false,true],results=[];
+function next(){if(!runs.length){document.body.dataset.ready='yes';return;}f.src='../?ar978perf=1'+(runs.shift()?'&ar978=library-sample':'');}
+addEventListener('message',e=>{if(e.origin===location.origin&&e.source===f.contentWindow&&e.data?.type==='ar978-perf'){results.push(e.data.result);o.textContent=JSON.stringify(results,null,2);next();}});next();
+</script>

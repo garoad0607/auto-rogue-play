@@ -1,0 +1,10 @@
+<!doctype html><html lang="ko" translate="no"><meta charset="utf-8"><meta name="google" content="notranslate"><title>검수 화면 모바일 크기</title><style>body{background:#171e2c;color:white}iframe{float:left;border:0}pre{white-space:pre-wrap}</style><iframe id="game" title="검수 화면"></iframe><pre id="results"></pre><script>
+const f=document.querySelector('#game'),o=document.querySelector('#results'),q=[[360,640],[375,812],[390,844]],r=[];
+function next(){const d=q.shift();if(!d){document.body.dataset.done='yes';return;}const [w,h]=d;f.width=w;f.height=h;f.src='./gallery.html?v='+w;}
+f.onload=()=>{const win=f.contentWindow,d=win.document,w=win.innerWidth,h=win.innerHeight;const t=setInterval(()=>{
+ if(d.body.dataset.ready!=='yes')return;
+ const item=d.querySelector('details');if(!item.open){item.open=true;return;}
+ if(item.dataset.assetReady!=='yes')return;
+ clearInterval(t);const b=item.getBoundingClientRect();r.push({w,h,groups:d.querySelectorAll('details').length,canvases:item.querySelectorAll('canvas').length,overflow:d.documentElement.scrollWidth>w,cardFits:b.left>=0&&b.right<=w});o.textContent=JSON.stringify(r);next();
+ },50);};next();
+</script>

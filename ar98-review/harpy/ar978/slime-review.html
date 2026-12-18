@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko" translate="no"><meta charset="utf-8"><meta name="google" content="notranslate"><title>슬라임 원본 복원 비교</title>
+<style>body{margin:0;background:#111827;color:#eff5ff;font:15px system-ui}section{box-sizing:border-box;width:660px;height:265px;padding:14px 16px;background:#131c2b}section+section{height:369px}h1,h2,p{margin:0 0 6px}h1,h2{font-size:23px}p{font-size:13px;color:#bbcbe3}.cards{display:flex;gap:7px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.card{display:flex;flex-direction:column;align-items:center;background:#202a3c;border-radius:10px;flex:1}.card b{padding:8px 0 0}.card canvas{display:block;image-rendering:pixelated}</style>
+<section><h1>폐허 입구 · 슬라임 원본 복원</h1><p>같은 게임 배율 · 정면 대기 · 바닥 기준 동일</p><div id="compare" class="cards"></div></section>
+<section><h2>슬라임 이동 8방향</h2><p>방향별 이동 프레임 2장. 정면은 원래 표정, 옆·뒤는 시선이 닿는 부분만 보입니다.</p><div id="octants" class="grid"></div></section>
+<script src="./slime-original-art.js"></script>
+<script>
+const old=new Image(),draft=new Image();old.src='../../assets/png/2e3734a6a3c3c6878a2059cb0740db813f47c78173ebc70343ad35dadb455ebe.webp';draft.src='./slime-sample.webp';
+function card(root,title,width,height){
+ const d=document.createElement('div');d.className='card';const h=document.createElement('b');h.textContent=title;const c=document.createElement('canvas');c.width=width;c.height=height;root.append(d);d.append(h,c);const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;return ctx;
+}
+function pose(ctx,im,col,row,cell,cx,floor,flip=false,k=2.5){
+ const trueSize=34*cell/48*k;
+ ctx.beginPath();ctx.strokeStyle='#61728d';ctx.moveTo(cx-28,floor);ctx.lineTo(cx+28,floor);ctx.stroke();
+ ctx.fillStyle='#0f1726';ctx.beginPath();ctx.ellipse(cx,floor+4,20,4,0,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.translate(cx,floor);if(flip)ctx.scale(-1,1);
+ ctx.drawImage(im,col*cell,row*cell,cell,cell,Math.round(-trueSize/2),Math.round(-trueSize*.88+(cell===56?2.15*k:0)),Math.round(trueSize),Math.round(trueSize));ctx.restore();
+}
+Promise.all([old.decode(),draft.decode()]).then(()=>{
+ const body=AR978SlimeOriginal.build(old)[0];
+ for(const [title,img,cell] of [['기존 슬라임',old,48],['지난 시안',draft,56],['이번 수정본',body,56]]){
+  pose(card(document.querySelector('#compare'),title,198,155),img,0,0,cell,99,119,false,3);
+ }
+ for(const [di,c,f] of [['북',4,0],['북동',3,0],['동',2,0],['남동',1,0],['남',0,0],['남서',1,1],['서',2,1],['북서',3,1]]){
+  const ctx=card(document.querySelector('#octants'),di+(f?' · 반전':''),147,108);pose(ctx,body,c,1,56,38,83,!!f,2.15);pose(ctx,body,c,2,56,110,83,!!f,2.15);
+ }
+ document.body.dataset.ready='yes';
+});
+</script>
