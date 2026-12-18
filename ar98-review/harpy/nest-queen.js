@@ -78,6 +78,7 @@ const AR97_NEST_QUEEN=(()=>{
  }
  function draw(ctx,e,size,run){
   if(!applies(run,e)||!ready())return false;
+  if(AR98_BOSS_DASH.draw(ctx,run,e,0,gait82?(108-FLOOR)*size/128:0,size,size))return true;
   const f=frame(run,e);
   ctx.save();ctx.imageSmoothingEnabled=false;
   const animate=gait82&&f.moving;

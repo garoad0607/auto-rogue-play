@@ -159,6 +159,7 @@ let camX=clamp(tx-w/(2*z),0,Math.max(0,960-w/z));
 };
 const ar46Arc=(x,y,r,a,b)=>[r*(b-a),d=>[x+Math.cos(a+d/r)*r,y+Math.sin(a+d/r)*r]];
 const ar46Line=(x,y,u,v)=>{const l=Math.hypot(u-x,v-y);return[l,d=>[x+(u-x)*d/l,y+(v-y)*d/l]];};ctx.fillStyle=`rgba(240,107,120,${.16+.17*progress})`;ctx.strokeStyle='#ff7385';ctx.lineWidth=2+progress*2;ctx.setLineDash([10,6]);if(hazard.type==='ring'){ctx.beginPath();ctx.arc(hazard.x,hazard.y,hazard.radius,0,Math.PI*2);ctx.arc(hazard.x,hazard.y,hazard.inner,0,Math.PI*2,true);ctx.fill('evenodd');ctx.stroke();ar46Dots([ar46Arc(hazard.x,hazard.y,hazard.radius,0,Math.PI*2)]);ctx.setLineDash([]);ctx.strokeStyle='#8be8ff';ctx.beginPath();ctx.arc(hazard.x,hazard.y,hazard.inner,0,Math.PI*2);ctx.stroke();}if(hazard.type==='circle'){ctx.beginPath();ctx.arc(hazard.x,hazard.y,hazard.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ar46Dots([ar46Arc(hazard.x,hazard.y,hazard.radius,0,Math.PI*2)])}if(hazard.type==='line'){let a=Math.atan2(hazard.y1-hazard.y,hazard.x1-hazard.x),l=Math.hypot(hazard.x1-hazard.x,hazard.y1-hazard.y);ctx.translate(hazard.x,hazard.y);ctx.rotate(a);ctx.fillRect(0,-hazard.width/2,l,hazard.width);ctx.strokeRect(0,-hazard.width/2,l,hazard.width);const q=hazard.width/2;ar46Dots([ar46Line(0,-q,l,-q),ar46Line(l,-q,l,q),ar46Line(l,q,0,q),ar46Line(0,q,0,-q)])}if(hazard.type==='fan'){ctx.beginPath();ctx.moveTo(hazard.x,hazard.y);ctx.arc(hazard.x,hazard.y,hazard.radius,hazard.angle-hazard.arc/2,hazard.angle+hazard.arc/2);ctx.closePath();ctx.fill();ctx.stroke();const x=hazard.x,y=hazard.y,r=hazard.radius,a=hazard.angle-hazard.arc/2,b=hazard.angle+hazard.arc/2;ar46Dots([ar46Line(x,y,x+r*Math.cos(a),y+r*Math.sin(a)),ar46Arc(x,y,r,a,b),ar46Line(x+r*Math.cos(b),y+r*Math.sin(b),x,y)])}ctx.restore()}
+ if(typeof AR98_BOSS_DASH!=='undefined')AR98_BOSS_DASH.drawTrails(ctx,run);
  if(!FX.original)r7bDrawAfter(ctx,run);
  if(typeof AR98_CAMPAIGN_FX!=='undefined')AR98_CAMPAIGN_FX.draw(ctx,run);
  if(typeof AR98_RIFT_FX!=='undefined')AR98_RIFT_FX.draw(ctx,run);
@@ -226,6 +227,8 @@ const ar46Line=(x,y,u,v)=>{const l=Math.hypot(u-x,v-y);return[l,d=>[x+(u-x)*d/l,
   ctx.restore();}
 
  if(run.room===10)ROOM11_VFX.effects(ctx,run);
+ if(typeof AR98_CAMPAIGN_FX!=='undefined')AR98_CAMPAIGN_FX.draw(ctx,run,true);
+ if(typeof AR98_RIFT_FX!=='undefined')AR98_RIFT_FX.draw(ctx,run,true);
  for(const p of bossVictory?[]:run.projectiles){if(typeof AR98_CAMPAIGN_FX!=='undefined'&&AR98_CAMPAIGN_FX.projectile(ctx,run,p))continue;if(ar10Bolt(ctx,p,room))continue;if(ROOM11_VFX.projectile(ctx,p,run)||ROOM10_VISUAL.projectile(ctx,p,run)||ROOM06.projectile(ctx,run,p)||IMP_REV2_VISUAL.bolt(ctx,p)||ROOM08_VISUAL.bolt(ctx,p,run))continue;ctx.fillStyle='#f8a6df';ctx.beginPath();ctx.arc(p.x,p.y,p.radius||6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff0ff';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill()}
  for(const p of bossVictory?[]:run.projectiles)AR10_R10_VISUAL.bolt(ctx,p,run);
  for(const fx of run.effects)if(fx.type==='c20Split')C20_SPLIT_VFX.draw(ctx,fx,run.settings.lowFx);

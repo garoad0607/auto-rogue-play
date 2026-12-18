@@ -43,6 +43,8 @@ const AR97_CAMPAIGN_ART=(()=>{
  function draw(ctx,e,size,run,originY){
   if(!eligible(run)||!ready()||G37_ROOMS[run.room]!==e.type)return false;
   const i=rooms.indexOf(run.room),unit=run.enemies.find(q=>q.id===e.id&&q.type===e.type)??e;
+  const dash=AR98_BOSS_DASH.pose(run,e);
+  if(dash){const d=heights[run.room]*128/AR97_CAMPAIGN_ART_METRICS[i][dash.dir][0];if(AR98_BOSS_DASH.draw(ctx,run,e,size/2-d/2,originY*size-108*d/128,d,d))return true;}
   const p=facing(run,unit),m=AR97_CAMPAIGN_ART_METRICS[i][p.dir][p.col],width=heights[run.room]*128/m;
   const useWalk=walkReady(),walking=useWalk&&p.walking;
   AR98_BREATH.bounceFlags.campaign=!useWalk;

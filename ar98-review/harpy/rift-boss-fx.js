@@ -183,7 +183,8 @@ const AR98_RIFT_FX = (() => {
   }
   chargeFrames.set(r,{encounter:st,steps:next});
  }
- function draw(c,r) {
+ function draw(c,r,front=false) {
+  if(front){if(scope(r))F.draw(c,r,render,f=>f.kind==='dashEnd'&&f.boss==='rift-'+r.ar90.k);return;}
   if(!scope(r))return;
   const e=boss(r);if(!e){F.state(r);return;}
   const st=r.ar90,col=palettes[st.k];
@@ -193,7 +194,7 @@ const AR98_RIFT_FX = (() => {
   }
   if(st.extra?.kind==='sealTrial')runes(c,{...st.extra,r:48},st.extra.charge/2.25,col);
   livePulse(c,r,e);
-  F.draw(c,r,render,f=>f.boss==='rift-'+st.k);
+  F.draw(c,r,render,f=>f.kind!=='dashEnd'&&f.boss==='rift-'+st.k);
  }
  // Native summon placement is final when the global spawn function returns.
  const nativeSpawn=spawnEnemy;

@@ -108,6 +108,7 @@ const AR97_BOSS_PACK=(()=>{
  function draw(ctx,e,size,run,originY){
   const s=spec(run,e);if(!ready()||!s)return false;
   const actor=actorSize(run,size),{row,left,dir,cast}=pose(run,e,actor),k=actor/128;
+  if(AR98_BOSS_DASH.draw(ctx,run,e,(size-actor)/2,originY*size-108*k+(useTurn(run,s)?(s.cell===0?7:9)*k:0),actor,actor))return true;
   const useDirection=useTurn(run,s);
   AR98_BREATH.mark(e,row===0);
   ctx.save();ctx.imageSmoothingEnabled=false;

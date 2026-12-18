@@ -277,7 +277,8 @@ const AR98_CAMPAIGN_FX = (() => {
    });
   }
  }
- function draw(c,r) {
+ function draw(c,r,front=false) {
+  if(front){if(scope(r))F.draw(c,r,render,f=>f.kind==='dashEnd'&&f.boss.startsWith('C'));return;}
   if(!scope(r))return;
   const e=boss(r),col=palettes[rooms[r.room]];
   if(e) {
@@ -288,7 +289,7 @@ const AR98_CAMPAIGN_FX = (() => {
     F.cloud(c,x,y,3+p*3,[col[1],col[0],col[2]]);
    }
   }
-  F.draw(c,r,render,f=>f.boss.startsWith('C')&&
+  F.draw(c,r,render,f=>f.kind!=='dashEnd'&&f.boss.startsWith('C')&&
    (f.kind!=='room09LinkB'||r.room09State?.cast?.id===f.h.castId));
  }
  // Observe actual successful spawns, including deferred phase summons. No queue prediction.
