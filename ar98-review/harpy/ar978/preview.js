@@ -90,7 +90,7 @@ const AR978BatPreview=(()=>{
   map.set(e.id,{t:r.playtime,first:null});
  }
  function captureDeath(r,e,fx){
-  if(e.ar90Nest)nests.add(fx);
+  if(e.ar90Nest){nests.add(fx);AR98_NEST_ART.capture(r,e,fx);}
   if(batApplies(e))batDeathOrigins.set(fx,{id:e.id,started:r.playtime});
   const chosen=select(r,e);if(!chosen)return;
   const entries=forRun(r),o=entries.get(e.id);entries.delete(e.id);hits.get(r)?.delete(e.id);strikes.get(r)?.delete(e.id);let pending=afterDeaths.get(r);if(!pending){pending=new Set();afterDeaths.set(r,pending);}

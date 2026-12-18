@@ -24,15 +24,15 @@ const AR978Atlas=(()=>{
  const group=id=>ids.get(id);
  const spec=()=>definition?.spec??null;
  function selection(run,e,mode,q){
-  if(!run||!e||e.ar90Nest||mode!=='library-sample')return null;
+  if(!run||!e||e.ar90Nest||(mode!=='library-sample'&&!['BAT_R2','RIFT_SUMMON_R12'].includes(e.type)))return null;
   const g=group(e.type);if(!g?.active)return null;
-  if(q.get('ar978Atlas')==='previous'||q.get('atlas-'+g.key)==='original')return null;
+  if(!['BAT_R2','RIFT_SUMMON_R12'].includes(e.type)&&(q.get('ar978Atlas')==='previous'||q.get('atlas-'+g.key)==='original'))return null;
   if(g.theme==='폐허 입구'&&q.get('ruins')==='previous')return null;
-  const enabled=run.ar90?q.get('ar978rift')==='1'&&g.rift.includes(e.type):run.mode==='campaign'&&g.campaign.includes(run.room);
+  const enabled=['BAT_R2','RIFT_SUMMON_R12'].includes(e.type)|| (run.ar90?q.get('ar978rift')==='1'&&g.rift.includes(e.type):run.mode==='campaign'&&g.campaign.includes(run.room));
   if(!enabled)return null;
   const matchesSummon=e.type!=='SPORELING_R7'||e.room09Minion===true;
   const variant=!run.ar90&&run.mode==='campaign'&&matchesSummon&&g.appearanceByCampaignRoom?.[e.type]?.[run.room];
-  const version=q.get('atlas-'+g.key)||variant||g.active;
+  const version=e.type==='BAT_R2'?'v002':e.type==='RIFT_SUMMON_R12'?'v003':q.get('atlas-'+g.key)||variant||g.active;
   return Object.hasOwn(g.versions,version)?{group:g,version,path:g.versions[version]}:null;
  }
  function file(ref){
