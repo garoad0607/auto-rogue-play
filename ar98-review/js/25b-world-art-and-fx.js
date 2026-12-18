@@ -342,6 +342,7 @@ function drawSkillChoiceShield(ctx,run){
 
 // C23_REGEN8_VFX: Deterministic world-space recovery visual; no simulation RNG or damage logic.
 function drawCombatRegenFx(ctx,run,fx){
+ if(!FX.original&&fx.r9Source){if(fx.life-fx.t<.25){r9RegenFlight(ctx,run,fx);return;}fx={...fx,life:.70};}
  const life=fx.life||.70,age=Math.max(0,life-fx.t),phase=Math.max(0,Math.min(1,age/life));
  const fade=Math.max(0,Math.min(1,age/.09,fx.t/.22));
  if(fade<=0)return;

@@ -401,7 +401,7 @@ function onCardKill(run,e,tag){
  if(run.cards.includes('C23')&&run.playtime+1e-8>=cardState(run).regenReadyAt){
   const value=Math.min(run.hero.maxHp-run.hero.hp,run.hero.maxHp*0.08);
   if(value>0){run.hero.hp+=value;cardState(run).regenReadyAt=run.playtime+REGEN_COOLDOWN;
-   run.effects.push({x:run.hero.x,y:run.hero.y,t:.70,life:.70,type:'regenHeal',healAmount:value,text:'+'+(Math.round(value*10)/10)});}
+   run.effects.push({x:run.hero.x,y:run.hero.y,t:FX.original?.70:.95,life:FX.original?.70:.95,r9Source:{x:e.x,y:e.y},type:'regenHeal',healAmount:value,text:'+'+(Math.round(value*10)/10)});}
  }
  // Burst kills never create another burst. Kills from room-9 summons are unmodified.
  if(run.cards.includes('C22')&&e.dotRemaining>0&&tag!=='burnBurst'){
@@ -461,8 +461,9 @@ function finisherFx(run,kind,data){
  run.effects.push({type:'finisherFx',kind,life,t:life,...data});
 }
 function updateRageFx(run){
+ r9Update(run);
  const active=rageActive(run);
- if(active&&!run.rageVisualActive)finisherFx(run,'rage',{x:run.hero.x,y:run.hero.y});
+ if(FX.original&&active&&!run.rageVisualActive)finisherFx(run,'rage',{x:run.hero.x,y:run.hero.y});
  run.rageVisualActive=active;
 }
 function drawsCritical(run,damage,random=Math.random,rage=rageActive(run)){
@@ -485,7 +486,7 @@ function hurtEnemy(run,e,value,tag,centerImpact=false,modifier=1,strongVisual=fa
  const strong=critical||strongVisual;
  const number=damageNumbersByRun.get(run)?.at(-1);if(number)number.strong=strong;
  e.hitFlash=strong?.10:.08;e.ar98StrongHit=strong;e.ar98HitAngle=Math.atan2(e.y-run.hero.y,e.x-run.hero.x);
- if(e.ar98HitAt!==run.playtime){e.ar98HitAt=run.playtime;ar98AddFx(run,{type:'ar98Hit',unitId:e.id,x:e.x,y:e.y,t:strong?.15:.12,life:strong?.15:.12,strong,tag,family:conversionDevSpec(run)?.index,grade:conversionDevSpec(run)?.grade,angle:e.ar98HitAngle,color:conversionDevSpec(run)?.color||'#c8ecff'});}
+ if(e.ar98HitAt!==run.playtime){e.ar98HitAt=run.playtime;if(rageActive(run))r9Emit(run,'ember',.2,{x:e.x,y:e.y});ar98AddFx(run,{type:'ar98Hit',unitId:e.id,x:e.x,y:e.y,t:strong?.15:.12,life:strong?.15:.12,strong,tag,family:conversionDevSpec(run)?.index,grade:conversionDevSpec(run)?.grade,angle:e.ar98HitAngle,color:conversionDevSpec(run)?.color||'#c8ecff'});}
  else if(strong){const fx=run.effects.find(f=>f.type==='ar98Hit'&&f.unitId===e.id);if(fx){fx.strong=true;fx.t=fx.life=.15;}}
  if(e.hp<=0){e.dead=true;
  ar98AddFx(run,{type:'ar98Dust',x:e.x,y:e.y,t:.25,life:.25});

@@ -233,6 +233,7 @@ function processLevelThresholds(run){
  if(run.combatLevel>=16)run.combatXp=0;
 }
 function applyCardGrowth(run,id){
+ r9CardAcquire(run,id);
  if(id==='F01'||id==='F02'||id==='F03'){
   run.fallbackCardRanks??={F01:0,F02:0,F03:0};run.fallbackCardRanks[id]++;
   if(id==='F02'){run.hero.maxHp+=10;run.hero.hp=Math.min(run.hero.maxHp,run.hero.hp+10)}
