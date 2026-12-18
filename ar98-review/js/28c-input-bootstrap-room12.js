@@ -39,6 +39,8 @@ function wireJoystick(){
 }
 async function initialize(){
  const loaded=await ar87BootCampaign();PROFILE_META=sanitizeMeta(loaded.meta);
+ // AR-98 review route only (storage is namespaced by harpy/isolation.js): every family conversion unlocked.
+ if(typeof HALL_PREVIEW_ART!=='undefined'&&new URLSearchParams(location.search).get('ar98unlock')!=='0'){const c=PROFILE_META.collection;c.owned=c.owned.map(g=>g.map(()=>true));}
  const equipped=collectionEquipped();
  if(equipped){
   const spec=CONVERSION_DEV_GRADES[equipped.key];
