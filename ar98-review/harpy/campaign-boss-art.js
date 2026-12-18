@@ -5,6 +5,10 @@ const AR97_CAMPAIGN_ART=(()=>{
  const atlas=new Image();if(enabled)atlas.src='./harpy/campaign-boss-89.png';
  const newWalk=enabled&&params.get('bossWalk')!=='previous'&&!AR98_BREATH.original;
  const walkAtlas=new Image();if(newWalk)walkAtlas.src='./harpy/campaign-walk-ar98.png?v=ar98-walk2';
+ // R16f: authored melee-attack sheets per campaign boss (8 dirs x windup/impact/recover, same cell/pivot as the boss atlas).
+ const meleeSheets={14:'./harpy/campaign-melee-r16f-golem.png?v=ar98-r16f'},meleeImgs={};
+ if(enabled)for(const [room,src] of Object.entries(meleeSheets)){const im=new Image();im.src=src;meleeImgs[room]=im;}
+ const meleeReady=room=>{const im=meleeImgs[room];return im&&im.complete&&im.naturalWidth===384&&im.naturalHeight===1024?im:null;};
  const walkReady=()=>newWalk&&walkAtlas.complete&&walkAtlas.naturalWidth===3072&&walkAtlas.naturalHeight===640;
  const heights={2:91,5:112.921875,8:84.984375,11:107.25,14:91,17:112.921875};
  const rooms=[2,5,8,11,14,17],stance=new WeakMap(),step=Math.PI/4,margin=Math.PI/30;
@@ -49,6 +53,10 @@ const AR97_CAMPAIGN_ART=(()=>{
   const useWalk=walkReady(),walking=useWalk&&p.walking;
   AR98_BREATH.bounceFlags.campaign=!useWalk;
   AR98_BREATH.mark(e,!walking&&p.col===0);
+  const melee=typeof AR98_BOSS_MELEE_GROGGY!=='undefined'?AR98_BOSS_MELEE_GROGGY.pose?.(run,unit):null,mim=melee&&meleeReady(run.room);
+  if(mim){const md=direct(melee.angle),mw=heights[run.room]*128/AR97_CAMPAIGN_ART_METRICS[i][md][0],mc={windup:0,impact:1,recover:2}[melee.phase];
+   stance.get(unit).dir=md;AR98_BREATH.mark(e,false);
+   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(size/2,originY*size);ctx.drawImage(mim,mc*128,md*128,128,128,-mw/2,-108*mw/128,mw,mw);ctx.restore();return true;}
   ctx.save();ctx.imageSmoothingEnabled=false;
   // Hit flash is already a rendering filter. Never interchange an attack with a hit pose.
   ctx.translate(size/2,originY*size);

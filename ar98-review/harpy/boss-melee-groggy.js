@@ -91,16 +91,24 @@ const AR98_BOSS_MELEE_GROGGY=(()=>{
   updateHazards=function(run,...args){
    const before=run.hazards.filter(h=>h.pattern==='bossMelee');
    const out=nativeHaz.call(this,run,...args);
-   for(const h of before)if(!run.hazards.includes(h)&&(h.t??1)<=1e-9&&run.enemies.some(e=>e.id===h.owner&&!e.dead&&e.hp>0)){const l=swipes.get(run)||[];l.push({x:h.x,y:h.y,angle:h.angle,arc:h.arc,radius:h.radius,t:run.playtime,room:run.room,side:(l.length%2)?1:-1});swipes.set(run,l.slice(-4));}
+   for(const h of before)if(!run.hazards.includes(h)&&(h.t??1)<=1e-9&&run.enemies.some(e=>e.id===h.owner&&!e.dead&&e.hp>0)){const l=swipes.get(run)||[];l.push({owner:h.owner,x:h.x,y:h.y,angle:h.angle,arc:h.arc,radius:h.radius,t:run.playtime,room:run.room,side:(l.length%2)?1:-1});swipes.set(run,l.slice(-4));}
    return out;
   };
  }
  // Drawn in the same world transform paintWorld leaves (camera applied by callers that restore).
  const swipes=new WeakMap(),SWIPE=.30;
+ const SWIPE_BULGE=Math.PI/5;let swipeImg=null;
+ function swipeArt(){if(typeof Image==='undefined')return null;if(!swipeImg){swipeImg=new Image();swipeImg.src='./harpy/boss-swipe-r16e.png?v=ar98-r16e';}return swipeImg.complete&&swipeImg.naturalWidth?swipeImg:null;}
+ swipeArt(); // preload so the first swipe already uses the sprite
  function drawSwipes(ctx,run){
   const l=swipes.get(run);if(!l)return;const live=l.filter(w=>w.room===run.room&&run.playtime-w.t<SWIPE&&run.playtime>=w.t);swipes.set(run,live);
   const low=!!run.settings?.lowFx,C=['#FFF8E6','#FFC36E','#D9503C','#5A1E2A'];
+  const im=swipeArt();
   for(const w of live){const age=run.playtime-w.t,sweep=Math.min(1,age/.14),fade=1-Math.max(0,(age-.12)/(SWIPE-.12));
+   if(im){ // R16e: authored 4-frame slash sprite (bulge of the crescent faces the attack direction).
+    const f=age<.05?0:age<.12?1:age<.2?2:3,size=w.radius*1.9,d=w.radius*.5;
+    ctx.save();ctx.globalAlpha*=f===3?fade*1.4:1;ctx.translate(w.x+Math.cos(w.angle)*d,w.y+Math.sin(w.angle)*d);ctx.rotate(w.angle-SWIPE_BULGE);ctx.scale(1,w.side);
+    const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,f*128,0,128,128,-size/2,-size/2,size,size);ctx.imageSmoothingEnabled=sm;ctx.restore();continue;}
    ctx.save();ctx.globalAlpha*=fade;
    const rows=low?2:3;
    for(let k=0;k<rows;k++){const R=w.radius*(.55+k*.2),a0=w.angle-w.side*w.arc/2,a1=a0+w.side*w.arc*sweep,n=Math.max(6,Math.round(R*w.arc*sweep/4));
@@ -128,5 +136,12 @@ const AR98_BOSS_MELEE_GROGGY=(()=>{
    ctx.restore();
   }
  }
- return {rules:R,isMain,groggy,enabled:!off};
+ // R16f: render-only attack pose for boss art (windup during the telegraph, impact/recover after it resolves).
+ function pose(run,e){
+  if(off||!run||!e)return null;
+  const h=run.hazards?.find(h=>h.pattern==='bossMelee'&&h.owner===e.id&&h.t>0);if(h)return {phase:'windup',angle:h.angle};
+  const w=(swipes.get(run)||[]).find(w=>w.owner===e.id&&w.room===run.room);if(!w)return null;const age=run.playtime-w.t;
+  return age<0||age>=SWIPE?null:{phase:age<.12?'impact':'recover',angle:w.angle};
+ }
+ return {rules:R,isMain,groggy,pose,enabled:!off};
 })();
