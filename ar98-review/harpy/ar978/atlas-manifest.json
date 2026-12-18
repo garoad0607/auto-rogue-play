@@ -436,11 +436,12 @@
         "index": 0,
         "origin": 0.89
       },
-      "active": "v003",
+      "active": "v004",
       "versions": {
         "v001": "atlas/abyss-stalker_v001.webp",
         "v002": "atlas/abyss-stalker_v002.webp",
-        "v003": "atlas/abyss-stalker_v003.webp"
+        "v003": "atlas/abyss-stalker_v003.webp",
+        "v004": "atlas/abyss-stalker_v004.webp"
       },
       "campaign": [
         9
@@ -467,10 +468,11 @@
         "index": 0,
         "origin": 0.89
       },
-      "active": "v002",
+      "active": "v003",
       "versions": {
         "v001": "atlas/void-watcher_v001.webp",
-        "v002": "atlas/void-watcher_v002.webp"
+        "v002": "atlas/void-watcher_v002.webp",
+        "v003": "atlas/void-watcher_v003.webp"
       },
       "campaign": [
         9

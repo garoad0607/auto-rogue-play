@@ -90,6 +90,8 @@ const AR978BatPreview=(()=>{
   map.set(e.id,{t:r.playtime,first:null});
  }
  function captureDeath(r,e,fx){
+  if(typeof AR97_BOSS_DEATH!=='undefined')AR97_BOSS_DEATH.queenDeath?.(r,e);
+  if(typeof AR98_SUMMON_ART!=='undefined')AR98_SUMMON_ART.capture(r,e,fx);
   if(e.ar90Nest){nests.add(fx);AR98_NEST_ART.capture(r,e,fx);}
   if(batApplies(e))batDeathOrigins.set(fx,{id:e.id,started:r.playtime});
   const chosen=select(r,e);if(!chosen)return;
@@ -132,7 +134,7 @@ const AR978BatPreview=(()=>{
    const p=dead.get(fx);
    if(!p||p.room!==r.room||r.scene!=='COMBAT'||r.playtime-p.started>.8){pending.delete(fx);continue;}
    if(r.effects.includes(fx))continue;
-   if(p.row<2)drawDeath(ctx,fx,r,true);
+   if(p.row<2){const end=typeof AR98_SUMMON_ART!=='undefined'?AR98_SUMMON_ART.death(ctx,r,fx):()=>{};try{drawDeath(ctx,fx,r,true);}finally{end();}}
    if(p.row>=2)pending.delete(fx);
   }
  }

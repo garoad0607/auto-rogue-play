@@ -2,7 +2,7 @@
 // the live actor. No damage, bonus, RNG, hazard or victory rules are replaced.
 const AR97_BOSS_DEATH=(()=>{
  const enabled=new URLSearchParams(location.search).get('bossDeath')!=='previous';
- const byRun=new Map(), duration=1.12, origin=108/128, center=192, groundY=288;
+ const byRun=new Map(),pending=new WeakMap(), duration=1.12, origin=108/128, center=192, groundY=288;
  const ease=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
  function capture(run,e){
   const tower=AR97_TOWER_REVIEW.spec(run,e),camp=AR97_CAMPAIGN_ART.eligible(run)&&G37_ROOMS[run.room]===e.type;
@@ -22,7 +22,7 @@ const AR97_BOSS_DEATH=(()=>{
   const row=harpy?HALL_HARPY_MOTION.deathDirection(run,e):null;
   const bodyDrawn=!!(tower&&AR97_TOWER_REVIEW.draw(ctx,pose,size,run,oy))||
     !!(camp&&AR97_CAMPAIGN_ART.draw(ctx,pose,size,run,oy))||
-    !!(rift&&(drawRoom12Unit(ctx,pose,size,run),true))||
+    !!(rift&&((rift==='nest'&&AR97_NEST_QUEEN.draw(ctx,pose,size,run))||(drawRoom12Unit(ctx,pose,size,run),true)))||
     !!(ten&&(AR978BatPreview.draw(ctx,run,pose,size,oy)||(ROOM10_VISUAL.enemy(ctx,pose,run,size),true)));
   finishBreath();
   if(!bodyDrawn)return null;
@@ -47,6 +47,14 @@ const AR97_BOSS_DEATH=(()=>{
   return {im,shadow,hover,wide:rift==='nest'||e.type==='MYCO_WEAVER_R9'||tower?.cell===0,x:e.x,y:e.y,kind:tower?'tower':camp?'campaign':rift,
    type:e.type,room:run.room,id:e.id,color,size,lean:Number.isFinite(run.hero?.x)&&run.hero.x!==e.x?(run.hero.x<e.x?1:-1):(Math.cos(e.facing??0)>=0?1:-1)};
  }
+ function queenDeath(run,e){
+  if(!enabled||run.ar90?.k!=='nest'||run.ar90.stage!==3||e.type!==ROOM12_BOSS)return;
+  const data=pending.get(e)||capture(run,{...e,dead:false,hp:Math.max(1,e.hp)});
+  if(!data)return;
+  // Register at the native spriteDeath event, including callers which retained
+  // an earlier hurtEnemy reference. This record is never serialized into FX.
+  data.started=performance.now();byRun.set(run.runId,data);
+ }
  function mark(run,e,data){if(!data)return;
   let fx=null;
   for(let i=run.effects.length-1;i>=0;i--){
@@ -55,7 +63,8 @@ const AR97_BOSS_DEATH=(()=>{
   if(!fx){fx={x:e.x,y:e.y,type:'spriteDeath',unitType:e.type};run.effects.push(fx);}
   fx.t=fx.life=duration;fx.ar97VisualDeath=true;
   if(byRun.size>=8)byRun.delete(byRun.keys().next().value);
-  data.started=performance.now();byRun.set(run.runId,data);
+  const registered=byRun.get(run.runId);
+  if(registered?.id!==e.id||registered.room!==run.room){data.started=performance.now();byRun.set(run.runId,data);}
  }
  function current(run){
   const d=byRun.get(run.runId);
@@ -65,7 +74,7 @@ const AR97_BOSS_DEATH=(()=>{
   const d=current(run);
   if(!fx.ar97VisualDeath||!d||fx.unitType!==d.type||fx.x!==d.x||fx.y!==d.y)return false;
   const age=Math.max(0,duration-fx.t),s=AR98_DEATH_MOTION.sample(age,{wide:d.wide,hover:d.hover,sign:d.lean});
-  ctx.save();ctx.filter='none';ctx.globalAlpha*=s.alpha;
+  ctx.save();ctx.filter='none';ctx.globalAlpha=s.alpha;
   ctx.drawImage(d.shadow,Math.round(d.x)-center,Math.round(d.y)-groundY);ctx.restore();
   AR98_DEATH_MOTION.body(ctx,d.im,Math.round(d.x),Math.round(d.y),s,{px:center,py:groundY,hover:d.hover});
   return true;
@@ -74,9 +83,12 @@ const AR97_BOSS_DEATH=(()=>{
  hurtEnemy=function(run,e,...args){
   const alive=e&&!e.dead&&e.hp>0;
   const data=alive?capture(run,e):null;
-  const result=hurt(run,e,...args);
-  if(alive&&e.dead&&e.hp<=0)mark(run,e,data);
-  return result;
+  if(data)pending.set(e,data);
+  try{
+   const result=hurt(run,e,...args);
+   if(alive&&e.dead&&e.hp<=0)mark(run,e,data);
+   return result;
+  }finally{pending.delete(e);}
  };
  const ending=startEndSceneTransition;
  startEndSceneTransition=function(now,hint){
@@ -100,5 +112,5 @@ const AR97_BOSS_DEATH=(()=>{
   const d=visual(run,now);if(!d)return;
   draw(ctx,{ar97VisualDeath:true,unitType:d.type,x:d.x,y:d.y,t:duration-(now-d.started)/1000},run);
  }
- return {draw,duration,capture,visual,paint,record:current};
+ return {draw,duration,capture,visual,paint,record:current,queenDeath};
 })();

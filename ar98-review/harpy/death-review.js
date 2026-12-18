@@ -33,6 +33,7 @@ const AR98_DEATH_REVIEW=(()=>{
   r.hero.x=clamp(e.x,100,850);r.hero.y=clamp(e.y+120,140,850);
  }
  const reviewed=new WeakSet(),native=tick;
+ if(AR98_DEBUG.enabled&&new URLSearchParams(location.search).get('ar98scene')==='campaign-10'&&new URLSearchParams(location.search).has('ar98bossdie'))AR60Assets.enter(document.createElement('button'),9,null,()=>{});
  tick=function(r,...args){
   const out=native(r,...args);
   const mode=new URLSearchParams(location.search).get('ar98bossdie');

@@ -20,7 +20,7 @@ const AR978Atlas=(()=>{
   return map;
  }
  function configure(data){ids=validate(data);definition=data;state='ready';return data;}
- const ready=bundled?fetch(new URL('atlas-manifest.json',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
+ const ready=bundled?fetch(new URL('atlas-manifest.json?v=ar98-r14c',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
  const group=id=>ids.get(id);
  const spec=()=>definition?.spec??null;
  function selection(run,e,mode,q){

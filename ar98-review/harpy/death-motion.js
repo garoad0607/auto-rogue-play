@@ -9,7 +9,7 @@ const AR98_DEATH_MOTION=(()=>{
   return {angle:angle*(sign<0?-1:1),alpha,drop:hover*clamp(age/dropTime)**2,done:age>=delay+topple+tail};
  }
  function body(c,im,x,y,s,{px=0,py=0,hover=0}={}){
-  c.save();c.filter='none';c.globalAlpha*=s.alpha;
+  c.save();c.filter='none';c.globalAlpha=s.alpha;
   c.translate(x,y-hover+s.drop);c.rotate(s.angle);
   c.drawImage(im,-px,-py+hover);c.restore();
  }

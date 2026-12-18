@@ -442,6 +442,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('storage',e=>{if(e.key===DB.key)void ar92RefreshKeys(true);});
 const nativeTitle=titleView;
 function page(tag,title,html){
+ if(typeof AR98_DEATH_OVERLAY!=='undefined')AR98_DEATH_OVERLAY.beforePanel();
  $('screen').innerHTML='<main class="ar90-page"><section class="ar90-card"><div class="pretitle">'+tag+'</div><h1>'+title+'</h1>'+html+'</section></main>';
 }
 function showLobby(){
@@ -942,12 +943,14 @@ updateCombatHUD=function(){
  const label=(diveHint??landingSweepHint??chainHint??cutoffHint??featherHint??wingHint??radialHint??gateHint??text)+progress;if(notice.textContent!==label)notice.textContent=label;
 };
 roomClearView=function(){
+ if(typeof AR98_DEATH_OVERLAY!=='undefined')AR98_DEATH_OVERLAY.beforePanel();
  if(!inSeal(RUN))return nativeClearView();
  const next=RUN.ar90.stage+1;
  page('AR-92 · '+RUN.ar90.stage+'/3','방 클리어','<p>'+hints[RUN.ar90.k]+'</p><button class="accent" id="riftNext">'+(next===3?'보스 방 입장':'다음 방')+'</button>');
  act($('riftNext'),()=>loadStage(next,$('riftNext')));
 };
 resultView=function(){
+ if(typeof AR98_DEATH_OVERLAY!=='undefined')AR98_DEATH_OVERLAY.beforePanel();
  if(RUN.ar97BossReview){
   page('챕터 '+RUN.ar97BossReview+'룸 보스 검수',RUN.result?.win?'보스 격파':'검수 전투 종료','<p>이 전투는 원정 기록과 보상을 저장하지 않습니다.</p><button class="accent" id="ar97BossReturn">검수 로비로</button>');
   act($('ar97BossReturn'),showLobby);return;

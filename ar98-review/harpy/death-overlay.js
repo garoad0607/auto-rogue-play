@@ -2,11 +2,44 @@
 // No settlement, retry, persistence, reward, or simulation values are changed.
 const AR98_DEATH_OVERLAY=(()=>{
  const style=document.createElement('style');
- style.textContent='.ar98-death-hold #overlay{visibility:hidden!important}';document.head.appendChild(style);
+ style.textContent='.ar98-death-hold #overlay,.ar98-death-hold #screen{visibility:hidden!important}';document.head.appendChild(style);
  const failed=new WeakSet(),shown=new WeakSet();
  const disposable=r=>AR98_DEBUG.enabled&&r.mode==='tower'&&/^tower-/.test(String(r.ar97BossReview));
  const active=(r,now=performance.now())=>(typeof AR97_BOSS_DEATH!=='undefined'&&!!AR97_BOSS_DEATH.visual?.(r,now))||(typeof AR98_DEATH_REVIEW!=='undefined'&&!!AR98_DEATH_REVIEW.heroVisual?.(r,now));
- function visibility(on){document.documentElement.classList.toggle('ar98-death-hold',on);}
+ let layer=null;
+ function keepArena(){
+  if(layer)return;
+  const screen=$('screen'),source=appEls.canvas||screen?.querySelector('canvas');
+  if(!screen?.cloneNode||!source)return;
+  const box=screen.getBoundingClientRect(),canvasBox=source.getBoundingClientRect();
+  const copy=screen.cloneNode(true),canvas=copy.querySelector('canvas');if(!canvas)return;
+  copy.removeAttribute('id');for(const el of copy.querySelectorAll('[id]'))el.removeAttribute('id');
+  copy.setAttribute('aria-hidden','true');copy.inert=true;
+  Object.assign(copy.style,{position:'fixed',left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px',zIndex:'2147483000',background:'#080f20',pointerEvents:'none',overflow:'hidden'});
+  const w=canvasBox.width||source.clientWidth,h=canvasBox.height||source.clientHeight;
+  if(!(w>0&&h>0))return;
+  canvas.width=source.width;canvas.height=source.height;canvas.style.width=w+'px';canvas.style.height=h+'px';
+  const ctx=canvas.getContext('2d');ctx.drawImage(source,0,0);
+  document.body.appendChild(copy);layer={copy,ctx,w,h,dpr:source.width/w};
+ }
+ function visibility(on){
+  if(on)keepArena();
+  document.documentElement.classList.toggle('ar98-death-hold',on);
+  if(!on&&layer){layer.copy.remove();layer=null;}
+ }
+ function beforePanel(){if(active(RUN))visibility(true);}
+ function paintArena(){
+  if(!layer)return;
+  layer.ctx.setTransform(layer.dpr,0,0,layer.dpr,0,0);paintWorld(layer.ctx,RUN,layer.w,layer.h);
+ }
+ // Entry guards cover direct calls as well as renderScene. Execute each view
+ // immediately so its settlement/bindings run at their original time; only its
+ // DOM is visually covered by the independently painted combat layer.
+ for(const [get,set] of [
+  [()=>resultView,f=>resultView=f],[()=>roomClearView,f=>roomClearView=f],
+  [()=>cardView,f=>cardView=f],[()=>room12ResultView,f=>room12ResultView=f],[()=>ar87TowerClearView,f=>ar87TowerClearView=f],
+  [()=>ar87TowerResultView,f=>ar87TowerResultView=f]
+ ]){const view=get();set(function(...args){beforePanel();return view.apply(this,args);});}
  const terminal=ar87SaveTerminal;
  ar87SaveTerminal=async function(next){
   visibility(active(RUN));
@@ -20,7 +53,7 @@ const AR98_DEATH_OVERLAY=(()=>{
  advanceEndSceneTransition=function(now){
   const held=active(RUN,now),native=advance(now);
   visibility(held);
-  if(held){if(appEls.arena?.isConnected)updateCombatHUD();return true;}
+  if(held){if(appEls.arena?.isConnected)updateCombatHUD();paintArena();return true;}
   // Disposable address previews have no tower ledger to retry. Show only their
   // existing review result view; retain the failed settlement object untouched.
   if(disposable(RUN)&&(failed.has(RUN)||currentDialog==='ar87TerminalSave')){
@@ -29,5 +62,5 @@ const AR98_DEATH_OVERLAY=(()=>{
   }
   return native;
  };
- return {active,disposable};
+ return {active,disposable,beforePanel};
 })();

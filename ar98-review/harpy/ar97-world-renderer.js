@@ -125,7 +125,7 @@ let camX=clamp(tx-w/(2*z),0,Math.max(0,960-w/z));
  }
  if(typeof AR97_PLAYER_MOTION!=='undefined')[camX,camY]=AR97_PLAYER_MOTION.safeCamera(run,w,h,z,camX,camY);
  ctx.save();ctx.fillStyle=pal[0];ctx.fillRect(0,0,w,h);if(run.settings.shake&&run.effects.some(fx=>fx.type==='heroHit'&&fx.t>.15)){ctx.translate(Math.sin(run.playtime*135)*3,Math.cos(run.playtime*103)*2)}if(!FX.original&&run.settings.shake&&run.effects.some(f=>f.type==='r9Stat'&&f.kind==='rageStart'&&f.life-f.t<.1)){ctx.translate(Math.sin(run.playtime*135)*2,Math.cos(run.playtime*103)*2)}ctx.imageSmoothingEnabled=false;ctx.scale(z,z);ctx.translate(-camX,-camY);if(run.room===10&&ROOM11_COMPOSITE.visual.bg())ROOM11_COMPOSITE.visual.background(ctx);else if(artReady('room'+(sourceRoomIndex(room)+1)))ctx.drawImage(ART['room'+(sourceRoomIndex(room)+1)],0,0,960,960);
- const bossVictory=window.__arEndPresentation?.kind==='boss'&&run.effects.some(f=>f.ar97VisualDeath);
+ const bossVictory=(window.__arEndPresentation?.kind==='boss'&&run.effects.some(f=>f.ar97VisualDeath))||!!(run.ar90?.stage===3&&(run.enemies.some(e=>e.type===ROOM12_BOSS&&(e.dead||e.hp<=0))||(typeof AR97_BOSS_DEATH!=='undefined'&&AR97_BOSS_DEATH.record?.(run))));
  const minX=Math.max(0,Math.floor(camX/tile)-1),maxX=Math.min(30,Math.ceil((camX+w/z)/tile)+1),minY=Math.max(0,Math.floor(camY/tile)-1),maxY=Math.min(30,Math.ceil((camY+h/z)/tile)+1);
  if(!(room===10&&ROOM11_COMPOSITE.visual.bg())&&!artReady('room'+(sourceRoomIndex(room)+1)))for(let tx=minX;tx<maxX;tx++)for(let ty=minY;ty<maxY;ty++){let x=tx*tile,y=ty*tile,n=((tx*9187+ty*6121+tx*ty*777)>>>0)%13;ctx.fillStyle=n%4===0?pal[1]:pal[0];ctx.fillRect(x,y,32,32);ctx.fillStyle=pal[2];if(n===1||n===5){ctx.fillRect(x+4,y+25,19,2);ctx.fillRect(x+5,y+8,2,15)}if(n===3){ctx.fillRect(x+18,y+7,8,3);ctx.fillRect(x+9,y+16,3,8)}if(n===9){ctx.fillStyle=pal[3];ctx.fillRect(x+5,y+5,3,3);ctx.fillRect(x+11,y+13,2,2);ctx.fillRect(x+19,y+9,3,3)} }
  // The arena walls are purely outer bounds; no invisible colliding columns.
@@ -162,7 +162,7 @@ const ar46Line=(x,y,u,v)=>{const l=Math.hypot(u-x,v-y);return[l,d=>[x+(u-x)*d/l,
  if(typeof AR98_BOSS_DASH!=='undefined')AR98_BOSS_DASH.drawTrails(ctx,run);
  if(!FX.original)r7bDrawAfter(ctx,run);
  if(typeof AR98_CAMPAIGN_FX!=='undefined')AR98_CAMPAIGN_FX.draw(ctx,run);
- if(typeof AR98_RIFT_FX!=='undefined')AR98_RIFT_FX.draw(ctx,run);
+ if(!bossVictory&&typeof AR98_RIFT_FX!=='undefined')AR98_RIFT_FX.draw(ctx,run);
  // Same world-space columns as combat collisions.
  for(const o of (run.ar90?.k==='hall'&&run.ar90.stage===2?movementBlocks(run):run.room===10&&AR29_FINISH_IMAGES.r11Dedicated.naturalWidth&&AR29_FINISH_IMAGES.r11Supports.naturalWidth?[]:(ROOM_BLOCKS[run.room]||[]))){ctx.fillStyle='#090e1e88';ctx.fillRect(o.x+7,o.y+10,o.w,o.h);ctx.fillStyle=room===2?'#35364a':pal[2];ctx.fillRect(o.x,o.y,o.w,o.h);ctx.fillStyle=room===2?'#404257':'#51647b';ctx.fillRect(o.x+5,o.y+5,o.w-10,10);ctx.fillStyle=room===2?'#201e31':pal[0];ctx.fillRect(o.x+8,o.y+17,o.w-16,o.h-24);ctx.strokeStyle=room===2?'#4b4b63':'#7b8193';ctx.lineWidth=2;ctx.strokeRect(o.x+2,o.y+2,o.w-4,o.h-4);}
  if(typeof AR40!=="undefined")AR40.draw(ctx,run);
@@ -181,7 +181,7 @@ const ar46Line=(x,y,u,v)=>{const l=Math.hypot(u-x,v-y);return[l,d=>[x+(u-x)*d/l,
  // Play the supplied death states for mobs removed from the combat array.
  const ar98Corpse=typeof AR97_BOSS_DEATH!=='undefined'?AR97_BOSS_DEATH.record?.(run):null;
  if(typeof AR97_BOSS_DEATH!=='undefined')AR97_BOSS_DEATH.paint?.(ctx,run);
- for(const fx of run.effects){if(ar98Corpse&&fx.unitType===ar98Corpse.type&&fx.type==='spriteDeath')continue;if(fx.type!=='spriteDeath')continue;ctx.save();try{if(!FX.original&&r7DeathFlashReady(fx)&&fx.unitType!==ROOM12_BOSS&&((fx.life||.25)-fx.t)<.05)ctx.filter='brightness(0) invert(1)';
+ for(const fx of run.effects){if(ar98Corpse&&fx.unitType===ar98Corpse.type&&fx.type==='spriteDeath')continue;if(fx.type!=='spriteDeath')continue;ctx.save();const endSummonDeath=typeof AR98_SUMMON_ART!=='undefined'?AR98_SUMMON_ART.death(ctx,run,fx):()=>{};try{if(!FX.original&&r7DeathFlashReady(fx)&&fx.unitType!==ROOM12_BOSS&&((fx.life||.25)-fx.t)<.05)ctx.filter='brightness(0) invert(1)';
   if(AR98_NEST_ART.death(ctx,fx,run))continue;
   if(typeof AR97_BOSS_DEATH!=='undefined'&&AR97_BOSS_DEATH.draw(ctx,fx,run))continue;
   if(typeof AR978BatPreview!=='undefined'&&AR978BatPreview.drawDeath(ctx,fx,run))continue;
@@ -214,7 +214,7 @@ const ar46Line=(x,y,u,v)=>{const l=Math.hypot(u-x,v-y);return[l,d=>[x+(u-x)*d/l,
   if(floatBat&&frame<9)AR978BatPreview.batShadow(ctx,fx.x,fx.y);
   const deathSize=typeof AR978BatPreview!=='undefined'?size*AR978BatPreview.wraithDisplayScale(fx):size;
   sheetDraw(ctx,key,key,frame,fx.x-deathSize/2,fx.y-deathSize*oy+floatY,deathSize);ctx.restore();
- }finally{ctx.restore();}}
+ }finally{endSummonDeath();ctx.restore();}}
  if(!bossVictory&&typeof AR978BatPreview!=='undefined')AR978BatPreview.drawAfterDeaths(ctx,run);
  if(!bossVictory&&run.room===8)ROOM09_VISUAL.drawWeaves(ctx,run);
  // LV16_CARDS8_DEV: Card effects below are isolated rendering only, no combat RNG.
@@ -232,7 +232,7 @@ const ar46Line=(x,y,u,v)=>{const l=Math.hypot(u-x,v-y);return[l,d=>[x+(u-x)*d/l,
 
  if(run.room===10)ROOM11_VFX.effects(ctx,run);
  if(typeof AR98_CAMPAIGN_FX!=='undefined')AR98_CAMPAIGN_FX.draw(ctx,run,true);
- if(typeof AR98_RIFT_FX!=='undefined')AR98_RIFT_FX.draw(ctx,run,true);
+ if(!bossVictory&&typeof AR98_RIFT_FX!=='undefined')AR98_RIFT_FX.draw(ctx,run,true);
  for(const p of bossVictory?[]:run.projectiles){if(typeof AR98_CAMPAIGN_FX!=='undefined'&&AR98_CAMPAIGN_FX.projectile(ctx,run,p))continue;if(ar10Bolt(ctx,p,room))continue;if(ROOM11_VFX.projectile(ctx,p,run)||ROOM10_VISUAL.projectile(ctx,p,run)||ROOM06.projectile(ctx,run,p)||IMP_REV2_VISUAL.bolt(ctx,p)||ROOM08_VISUAL.bolt(ctx,p,run))continue;ctx.fillStyle='#f8a6df';ctx.beginPath();ctx.arc(p.x,p.y,p.radius||6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff0ff';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill()}
  for(const p of bossVictory?[]:run.projectiles)AR10_R10_VISUAL.bolt(ctx,p,run);
  for(const fx of run.effects)if(fx.type==='c20Split')C20_SPLIT_VFX.draw(ctx,fx,run.settings.lowFx);
@@ -284,6 +284,7 @@ const ar46Line=(x,y,u,v)=>{const l=Math.hypot(u-x,v-y);return[l,d=>[x+(u-x)*d/l,
  const tint=!isHero&&isChapter3Room(run.room)&&!(typeof AR97_BOSS_PACK!=='undefined'&&AR97_BOSS_PACK.ready()&&AR97_BOSS_PACK.spec(run,e))?'hue-rotate(95deg) saturate(1.35)':'';
  const ar98EndBreath=isHero?()=>{}:AR98_BREATH.begin(ctx,run,e,ar98BreathFoot);
  const ar98EndPicture=AR98_HERO_OCCLUSION.unit(ar98Occlusion,isHero);
+ const endSummonArt=typeof AR98_SUMMON_ART!=='undefined'&&!isHero?AR98_SUMMON_ART.begin(ctx,run,e):()=>{};
  if(hit||tint)ctx.filter=[tint,hit?(!isHero&&e.ar98StrongHit&&e.hitFlash<.065?((run.mode==='tower'||run.mode==='campaign'&&run.room===14&&e.type===G37_ROOMS[14])?'brightness(1.35) saturate(1.15)':'brightness(1.85) sepia(1) saturate(3)'):(!FX.original&&(isHero?.08-run.hero.hitFlash:run.playtime-(e.ar98HitAt??-10))<2/60?'brightness(0) invert(1)':'brightness(1.85) saturate(1.1)')):''].filter(Boolean).join(' ');
  if(!isHero&&typeof AR978BatPreview!=='undefined'&&AR978BatPreview.draw(ctx,run,e,size,originY)){if(run.room===9&&ROOM10_VISUAL.has(e.type))ROOM10_VISUAL.drawMonsterCues(ctx,e,run,size);}else if(!isHero&&typeof AR97_TOWER_REVIEW!=='undefined'&&AR97_TOWER_REVIEW.draw(ctx,e,size,run,originY)){}else if(!isHero&&e.type==='BAT_R2'){if(!drawAtlas(ctx,'bat',frameForSprite('bat',e,run),0,0,0,size))spritePixels(ctx,'bat',PALETTES.BAT_R1,unit,t%6,hit,dir);}else if(run.room===11&&!isHero)drawRoom12Unit(ctx,e,size,run);else if(!isHero&&typeof AR97_CAMPAIGN_ART!=='undefined'&&AR97_CAMPAIGN_ART.draw(ctx,e,size,run,originY)){}else if(!isHero&&typeof AR97_BOSS_PACK!=='undefined'&&AR97_BOSS_PACK.draw(ctx,e,size,run,originY)){}else if(run.room===10&&!isHero&&ROOM11_COMPOSITE.visual.has(e.type)){ROOM11_COMPOSITE.visual.enemy(ctx,e,run,size)}else if(run.room===9&&!isHero&&ROOM10_VISUAL.has(e.type)){ROOM10_VISUAL.enemy(ctx,e,run,size)}else if((run.room===6||(run.room===8&&e.room09Minion))&&!isHero&&(e.type==='SPORELING_R7'||e.type==='FUNGAL_GUARD_R7')){
   if(!ROOM07_GRAPHICS.drawEnemy(ctx,e,run,size))spritePixels(ctx,'slime',PALETTES.SLIME_R1,unit,t%6,hit,dir);
@@ -292,6 +293,7 @@ const ar46Line=(x,y,u,v)=>{const l=Math.hypot(u-x,v-y);return[l,d=>[x+(u-x)*d/l,
  }else if(run.room===8&&!isHero&&e.type==='MYCO_WEAVER_R9'){
   ROOM09_VISUAL.drawBoss(ctx,e,run,size);
  }else if(!(isHero?drawHeroRev2(ctx,run.hero,run,size):(ROOM06.isBoss(run,e)?ROOM06.bossRect(ctx,run,e,size):drawAtlas(ctx,atlasKey,frameForSprite(atlasKey,e,run),facingIndex,0,0,size))))spritePixels(ctx,glyph,palE||(IMP_REV2_VISUAL.impType(e.type)?PALETTES.BAT_R1:null)||(e.type.startsWith('SKELETON')?PALETTES.SKELETON_R2:e.type.startsWith('BAT')?PALETTES.BAT_R1:e.type.startsWith('ELITE')?PALETTES.ELITE_OGRE:PALETTES.SLIME_R1),unit,t%6,hit,dir);
+ endSummonArt();
  ar98EndPicture();
  ar98EndBreath();
  ctx.filter='none';
@@ -322,6 +324,7 @@ const ar46Line=(x,y,u,v)=>{const l=Math.hypot(u-x,v-y);return[l,d=>[x+(u-x)*d/l,
  drawEnemyDamageNumbers(ctx,run,camX,camY,w,h,z);
  if(!bossVictory)ar98DrawWarningEdges(ctx,run);
  ctx.restore();
+ if(typeof AR98_SUMMON_ART!=='undefined')AR98_SUMMON_ART.demo(ctx,run,w,h);
  if(!run.settings.lowFx&&run.effects.some(f=>f.type==='ar98HurtBorder'&&f.t>0)){ctx.save();ctx.globalAlpha=.25;ctx.strokeStyle='#b82020';ctx.lineWidth=12;ctx.strokeRect(6,6,w-12,h-12);ctx.restore();}
  // Off-screen enemy radar. Draw grouped direction signals, not one marker per mob.
  const groups=new Map();
