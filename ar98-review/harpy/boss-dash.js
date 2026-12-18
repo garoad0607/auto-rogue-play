@@ -14,6 +14,7 @@ const AR98_BOSS_DASH=(()=>{
   const e=r.enemies.find(x=>x.id===copy.id)??copy,col=column(r,e);
   // R12e: C3/C15 snap at the hit tick, so their dash cell keeps through hit flashes and holds longer around the snap (render-only).
   const snap=col===0||col===2;
+  if(e.dead||e.hp<=0){memory.delete(e);return null;}
   if(!enabled||col<0||r.scene!=='COMBAT'||e.dead||e.hp<=0||e.hitFlash>0&&!snap)return null;
   const s=r.room12;
   let a,arrival=null;
@@ -47,7 +48,7 @@ const AR98_BOSS_DASH=(()=>{
  room12BossAI=function(r,e){
   const s=r.room12,active=s?.kind==='dash'&&s.phase==='dash',a=active&&s.origin&&s.end?Math.atan2(s.end.y-s.origin.y,s.end.x-s.origin.x):0;
   const out=native.apply(this,arguments);
-  if(enabled&&column(r,e)>=0&&active)remember(r,e,a,s.phase==='recover'?r.playtime:Infinity);
+  if(enabled&&!e.dead&&e.hp>0&&column(r,e)>=0&&active)remember(r,e,a,s.phase==='recover'?r.playtime:Infinity);
   return out;
  };
  function draw(ctx,r,e,x,y,w,h){

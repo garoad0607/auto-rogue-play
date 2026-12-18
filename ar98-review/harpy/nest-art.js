@@ -28,5 +28,15 @@ const AR98_NEST_ART=(()=>{
   const progress=Math.max(0,Math.min(1,1-fx.t/(fx.life||.7)));
   for(let i=0;i<4;i++){c.save();c.globalAlpha*=1-progress;c.translate(fx.x+(i%2?1:-1)*progress*24,fx.y+progress*14);c.rotate((i%2?1:-1)*progress*.45);c.beginPath();c.rect(i%2?0:-32,i<2?-52:-22,32,30);c.clip();shell(c,v);c.restore();}return true;
  }
- return {draw,capture,death,variant};
+ function demo(c,r){
+  if(typeof AR98_DEBUG==='undefined'||!AR98_DEBUG.enabled)return;
+  const mode=new URLSearchParams(location.search).get('ar98nestdemo');if(!mode)return;
+  const phase=r.playtime%3;
+  const list=mode==='queen'?['brood','queen','gate']: [variant(r)];
+  list.forEach((v,i)=>{const e={x:r.hero.x+(i-(list.length-1)/2)*80,y:r.hero.y-85};
+   if(phase<2){c.save();c.translate(e.x,e.y);shell(c,v,Math.max(0,1-(phase-1.3)/.5)*(phase>1.3));c.restore();}
+   else {const fx={...e,t:3-phase,life:1};deaths.set(fx,v);death(c,fx,r);}
+  });
+ }
+ return {draw,capture,death,variant,demo};
 })();

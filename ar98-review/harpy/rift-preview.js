@@ -623,7 +623,7 @@ function launchCampaignBoss(room){
  run.hero.maxHp=AutoRogueRules.growthStats(run.metaAtRunStart).maxHp;
  run.hero.hp=run.hero.maxHp;refreshRunStats(run);
  startRoom(run,room);
- const boss=G37_ROOMS[room];
+ const boss=G37_ROOMS[room]||(room===9&&AR98_DEBUG.enabled&&new URLSearchParams(location.search).has('ar98bossdie')?'RIFT_EXECUTIONER_R10':null);
  if(boss){run.roomPlan={...run.roomPlan,waves:[{at:0,[boss]:1}],scheduled:1};run.waveSpawnFlags=[false];}
  RUN=run;accumulator=0;lastFrame=0;endSceneTransition=null;renderScene(true);
 }
@@ -1022,8 +1022,9 @@ spawnEnemy=function(run,type,opts){
 };
 hurtEnemy=function(run,e,...args){
  const alive=e&&!e.dead&&e.hp>0;
- if(inSeal(run)&&e.type===ROOM12_BOSS&&run.ar90.extra?.kind==='sealTrial')return false;
- if(inSeal(run)&&e.type===ROOM12_BOSS&&run.ar90.k==='altar'&&run.ar90.mode==='dungeon'&&!(run.ar90.shield>0))return false;
+ const deathQA=AR98_DEBUG.enabled&&run.ar90?.visualPreview&&new URLSearchParams(location.search).get('ar98bossdie')==='1';
+ if(!deathQA&&inSeal(run)&&e.type===ROOM12_BOSS&&run.ar90.extra?.kind==='sealTrial')return false;
+ if(!deathQA&&inSeal(run)&&e.type===ROOM12_BOSS&&run.ar90.k==='altar'&&run.ar90.mode==='dungeon'&&!(run.ar90.shield>0))return false;
  const result=nativeHurtEnemy(run,e,...args);
  if(alive&&e.dead&&inSeal(run)&&run.ar90.stage===1&&e.ar90Mutation==='blast')
   run.ar90.blastQueue.push({x:e.x,y:e.y});
