@@ -51,6 +51,12 @@ const AR98_BOSS_DASH=(()=>{
   AR98_BREATH.mark(e,false);
   const queen=p.col===3,k=p.amount,angle=(queen||p.col===2?8:6)*Math.PI/180*Math.cos(p.angle)*k;
   ctx.save();ctx.translate(x+w/2,y+108*h/128);
+  if(!queen){
+   // R12c: render-only running gait so straight up/down dashes (no lean) still read as running.
+   const step=r.playtime*2*Math.PI*7,vertical=Math.abs(Math.sin(p.angle));
+   ctx.translate(0,-Math.round(Math.abs(Math.sin(step))*(2+2*vertical)*h/128*k));
+   ctx.rotate(Math.sin(step)*(2+2*vertical)*Math.PI/180*k);
+  }
   ctx.rotate(angle);ctx.rotate(p.angle);ctx.scale(1+(queen?.10:.06)*k,1-(queen?.06:.04)*k);ctx.rotate(-p.angle);
   if(p.flip)ctx.scale(-1,1);
   if(queen){
