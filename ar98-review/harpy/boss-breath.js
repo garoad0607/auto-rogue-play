@@ -47,5 +47,24 @@ const AR98_BREATH=(()=>{
   };
   return ()=>{ctx.drawImage=draw;};
  }
- return {original,airborne,idle,amount,begin};
+ const motion=!original&&q.get('harpyMotion')!=='previous';
+ const centres=new WeakMap();
+ // Cache opaque-pixel horizontal means once per atlas, like R8b walkShift.
+ function centre(atlas,x,y){
+  let cache=centres.get(atlas);
+  if(!cache){cache=new Map();centres.set(atlas,cache);}
+  const key=x+':'+y;if(cache.has(key))return cache.get(key);
+  let value=64;
+  try{const c=document.createElement('canvas');c.width=c.height=128;
+   const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(atlas,x,y,128,128,0,0,128,128);
+   const d=g.getImageData(0,0,128,128).data;let n=0,sum=0;
+   for(let i=0;i<128*128;i++)if(d[i*4+3]){sum+=i%128;n++;}
+   if(n)value=sum/n;
+  }catch(_){}
+  cache.set(key,value);return value;
+ }
+ function shift(atlas,x,y,idleX,width,idleWidth=width){
+  return (centre(atlas,idleX,y)-64)*idleWidth/128-(centre(atlas,x,y)-64)*width/128;
+ }
+ return {original,airborne,idle,amount,begin,motion,shift};
 })();

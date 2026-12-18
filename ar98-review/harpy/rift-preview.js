@@ -1591,6 +1591,16 @@ tick=function(run,dt=CONFIG.tick){
 window.ar98OpenScene=function(scene){
  if(!AR98_DEBUG.enabled)return false;
  const c=/^campaign-(3|6|9|10|12|15|18)$/.exec(scene),r=/^rift-(hall|nest|altar|gate)-(1|5|10)$/.exec(scene);
+ const t=/^tower-(3|6|9|12)$/.exec(scene);
+ if(t){
+  if(!AR97_TOWER_REVIEW.enabled)return false;
+  if(!campaignBefore)campaignBefore={run:RUN,saved:SAVED_RUN};
+  const floor=Number(t[1])/3*5,seed=1797487213+floor,b=createRun(seed);
+  startExpedition(b,0);b.ar97BossReview='tower-'+t[1];
+  b.settings={...RUN.settings,sound:false};
+  ar87EnterTowerFloor(b,AR87TowerFloor.floorPlan(floor,seed,ar87TowerCatalog));
+  RUN=b;accumulator=0;lastFrame=0;endSceneTransition=null;renderScene(true);return true;
+ }
  if(c){if(!campaignBefore)campaignBefore={run:RUN,saved:SAVED_RUN};launchCampaignBoss(Number(c[1])-1);return true;}
  if(r){
   riftReviewLaunch(r[1],Number(r[2]),true);

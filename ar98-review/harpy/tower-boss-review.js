@@ -1,7 +1,7 @@
 // AR-97 only: pocket preview route. Production and the previous review save slots are untouched.
 const AR97_TOWER_REVIEW=(()=>{
  const params=new URLSearchParams(location.search);
- const enabled=params.get('tower')==='bosses';
+ const enabled=params.get('tower')==='bosses'||/^tower-(3|6|9|12)$/.test(params.get('ar98scene')||'');
  const wardenGait=enabled&&params.get('wardenGait')!=='previous';
  const roster={
   R03:{room:2,type:'BOSS_WATCHER',name:'분광의 눈',cell:0,height:91,color:'#c486f9'},
@@ -49,7 +49,7 @@ const AR97_TOWER_REVIEW=(()=>{
   }
   pose.set(e,o);
   const moving=delta>.015&&data?.kind==='wait';
-  const column=freshImpact?2:moving?Math.floor(o.distance/10)%2:0;
+  const column=freshImpact?2:moving?(AR98_BREATH.motion&&run.towerPlan?.templateId!=='R03'&&!(e.hitFlash>0)&&!e.dead&&e.hp>0?[0,1,1,1,1,0][Math.floor(o.distance/8)%6]:Math.floor(o.distance/10)%2):0;
   const idle=!freshImpact&&!moving&&data?.kind==='wait';
   o.at=run.playtime;
   o.phaseKey=phaseKey;
@@ -74,12 +74,15 @@ const AR97_TOWER_REVIEW=(()=>{
    ctx.scale(1,1+breath*.02);
   }
   if(s.cell===3&&walkReady()&&(state.moving||state.idle)){
-   const frame=state.moving?Math.floor(state.distance/10)%4:0;
+   const frame=state.moving?AR98_BREATH.motion?[0,1,2,3,2,1][Math.floor(state.distance/8)%6]:Math.floor(state.distance/10)%4:0;
    const view=Math.min(state.direction,8-state.direction),width=s.height/98*128;
    if(state.direction>4)ctx.scale(-1,1);
-   ctx.drawImage(walkAtlas,frame*128,view*128,128,128,-width/2,-108/128*width,width,width);
+   const shift=AR98_BREATH.motion?AR98_BREATH.shift(walkAtlas,frame*128,view*128,0,width):0;
+   ctx.drawImage(walkAtlas,frame*128,view*128,128,128,-width/2+shift,-108/128*width,width,width);
   }else{
-   ctx.drawImage(atlas,(s.cell*3+col)*128,state.direction*128,128,128,-d/2,-108/128*d,d,d);
+   const idleD=s.height/(measure.heightByFrame?.[state.direction]?.[0]??measure.height)*128;
+   const shift=AR98_BREATH.motion&&state.moving&&s.cell!==0?AR98_BREATH.shift(atlas,(s.cell*3+col)*128,state.direction*128,s.cell*3*128,d,idleD):0;
+   ctx.drawImage(atlas,(s.cell*3+col)*128,state.direction*128,128,128,-d/2+shift,-108/128*d,d,d);
   }
   ctx.restore();return true;
  }

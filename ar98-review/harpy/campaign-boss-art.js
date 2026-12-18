@@ -13,6 +13,7 @@ const AR97_CAMPAIGN_ART=(()=>{
  function facing(run,e){
   let p=stance.get(e);
   if(!p){p={x:e.x,y:e.y,dir:direct(Math.atan2(run.hero.y-e.y,run.hero.x-e.x)),dist:0};stance.set(e,p);}
+  if(AR98_BREATH.motion&&p.at===run.playtime&&p.x===e.x&&p.y===e.y&&p.state)return p.state;
   const dx=e.x-p.x,dy=e.y-p.y,moved=Math.hypot(dx,dy);
   p.x=e.x;p.y=e.y;
   const timed=typeof AR97_CAMPAIGN_BOSS_TIMING==='undefined'?null:AR97_CAMPAIGN_BOSS_TIMING.visual(run,e);
@@ -22,12 +23,15 @@ const AR97_CAMPAIGN_ART=(()=>{
   if(locked)p.dir=direct(timed.angle);
   else if(moved>.02&&moved<150){
    const a=Math.atan2(dy,dx);
-   if(Math.abs(deltaAngle(a,Math.PI/2-p.dir*step))>step/2+margin)p.dir=direct(a);
+   if(Math.abs(deltaAngle(a,Math.PI/2-p.dir*step))>step/2+(AR98_BREATH.motion?Math.PI/30:margin))p.dir=direct(a);
    p.dist+=moved;
   }
   const moving=moved>.02&&moved<150;
   const idle=!moving&&!contact&&!e.dead&&e.hp>0&&!(e.windup>0)&&!['warn','active','recover'].includes(timed?.phase);
-  return {dir:p.dir,col:contact?2:!locked&&moving?Math.floor(p.dist/9)%2:0,idle,contact,phase:timed?.phase};
+  const locomotion=AR98_BREATH.motion&&!e.dead&&e.hp>0&&!(e.hitFlash>0)&&!(e.windup>0)&&!(e.charge>0);
+  const col=contact?2:!locked&&moving?Math.floor(p.dist/9)%2:0;
+  p.at=run.playtime;p.state={dir:p.dir,col:AR98_BREATH.motion&&locomotion&&!locked&&moving?[0,1,1,1,1,0][Math.floor(p.dist/8)%6]:col,idle,contact,phase:timed?.phase,walking:locomotion&&!locked&&moving};
+  return p.state;
  }
  function ground(ctx,e,size,run){
   if(!eligible(run)||!ready()||G37_ROOMS[run.room]!==e.type)return false;
@@ -45,7 +49,9 @@ const AR97_CAMPAIGN_ART=(()=>{
    ctx.scale(1,1+breath*.02);
   }
   if(p.contact&&!run.settings?.lowFx){ctx.shadowColor=AR97_BOSS_PACK.campaign[run.room].color;ctx.shadowBlur=4;}
-  ctx.drawImage(atlas,(i*3+p.col)*128,p.dir*128,128,128,-width/2,-108*width/128,width,width);
+  const idleWidth=heights[run.room]*128/AR97_CAMPAIGN_ART_METRICS[i][p.dir][0];
+  const shift=AR98_BREATH.motion&&p.walking?AR98_BREATH.shift(atlas,(i*3+p.col)*128,p.dir*128,i*3*128,width,idleWidth):0;
+  ctx.drawImage(atlas,(i*3+p.col)*128,p.dir*128,128,128,-width/2+shift,-108*width/128,width,width);
   ctx.restore();return true;
  }
  return {ready,prepare,eligible,draw,ground,facing,heights};
