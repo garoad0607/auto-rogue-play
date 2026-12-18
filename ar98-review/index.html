@@ -28,6 +28,11 @@ a.go small{display:block;font-weight:400;color:inherit;opacity:.75}
 <a class="go main" href="./harpy/index.html?tower=bosses&amp;ar978=library-sample&amp;ar978rift=1">게임 실행<small>균열 봉쇄 · 바로 입장으로 하피 보스</small></a>
 <a class="go" href="./harpy/index.html">기본 로비로 실행</a>
 <p><a class="go" href="./r11/">R11 보스 공격 이펙트 GIF 모음</a></p>
+<h2>R13 주인공 공격 이펙트 (신규)</h2>
+<p>0.5배속 · 적은 죽지 않음 · 오른쪽 위 '공격 효과 검수' 버튼으로 종류·등급·카드·속도 변경</p>
+<div class="grid" id="herofx"></div>
+<h2>R13 같은 장면 · 기존 효과로 비교</h2>
+<div class="grid" id="herofxold"></div>
 <h2>보스 장면 바로 열기 (검수용, 저장 안 됨)</h2>
 <div class="grid" id="scenes"></div>
 <h2>스킬 고정 (수리 하피 장면)</h2>
@@ -39,6 +44,12 @@ a.go small{display:block;font-weight:400;color:inherit;opacity:.75}
 const sc=[['campaign-3','챕터 3'],['campaign-6','챕터 6'],['campaign-9','챕터 9'],['campaign-10','캠페인 10'],['campaign-12','캠페인 12'],['campaign-15','캠페인 15'],['campaign-18','캠페인 18'],['tower-3','무한탑 3'],['tower-6','무한탑 6'],['tower-9','무한탑 9'],['tower-12','무한탑 12'],['rift-hall-1','균열 하피 1'],['rift-hall-10','균열 하피 10'],['rift-nest-1','균열 둥지 1'],['rift-altar-1','균열 제단 1'],['rift-gate-1','균열 관문 1'],['rift-gate-10','균열 관문 10']];
 const fam=['원거리','원거리 마법','근거리 마법','하이브리드'],gr=['일반','희귀','전설'];
 const link=(q,t)=>`<a class="go" href="./harpy/index.html?${q}">${t}</a>`;
+const hb='ar98debug=1&ar98herofx=1&ar98herospeed=0.5&ar98herocount=3';
+const hx=[['ar98heroattack=sword&ar98herocards=C01,C03','회전검 (C01·C03)'],['ar98heroattack=sword&ar98herocards=C17','검풍 C17'],['ar98heroattack=lightning&ar98herocards=C04,C06,C20&ar98herodist=90&ar98herocount=4','번개 연쇄·분열'],['ar98heroattack=lightning&ar98herocards=C04,C19','잔류 전하 C19'],['ar98heroattack=flame&ar98herocards=C07,C08,C09','화염 파동·연소'],['ar98heroattack=flame&ar98herocards=C07,C21&ar98herodist=70','화염 장벽 C21'],['ar98heroattack=flame&ar98herocards=C07,C09,C22&ar98herokill=1&ar98heroenemy=elite','폭연 C22'],
+...fam.flatMap((f,i)=>gr.map((g,j)=>[`ar98heroattack=${i}&ar98herograde=${j}&ar98herodist=${[110,110,60,50][i]}`,f+' · '+g])),
+['ar98heroattack=sword&ar98herofinisher=storm&ar98herodist=60','필살 · 폭풍참'],['ar98heroattack=0&ar98herofinisher=flash&ar98herodist=110','필살 · 섬광 일직선'],['ar98heroattack=1&ar98herofinisher=meteor&ar98herodist=110','필살 · 유성 낙하'],['ar98heroattack=2&ar98herofinisher=quake&ar98herodist=60','필살 · 대지 붕괴'],['ar98heroattack=3&ar98herograde=2&ar98herofinisher=execute&ar98herodist=50','필살 · 각인 처형'],['ar98heroattack=lightning&ar98herocards=C04&ar98herofinisher=thunder&ar98herodist=110','필살 · 천둥 일격'],['ar98heroattack=flame&ar98herocards=C07&ar98herofinisher=eruption&ar98herodist=60','필살 · 화염 분출'],['ar98heroattack=sword&ar98herorage=1','불굴의 분노 C28']];
+document.getElementById('herofx').innerHTML=hx.map(([q,t])=>link(hb+'&'+q,t)).join('');
+document.getElementById('herofxold').innerHTML=hx.map(([q,t])=>link(hb+'&'+q+'&heroFx=previous',t)).join('');
 document.getElementById('scenes').innerHTML=sc.map(([k,t])=>link('ar98debug=1&ar98scene='+k,t)).join('');
 document.getElementById('skills').innerHTML=fam.flatMap((f,i)=>gr.map((g,j)=>link(`ar98debug=1&ar98scene=rift-hall-1&ar98skill=${i}:${j}`,f+' · '+g))).join('');
 }

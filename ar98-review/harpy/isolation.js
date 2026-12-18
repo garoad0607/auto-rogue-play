@@ -10,14 +10,17 @@ const HALL_POLISH_FX = new URLSearchParams(location.search).get('fx')!=='origina
 const HALL_FEATHER_TEST = HALL_PREVIEW_ART==='harpy'&&!HALL_PREVIEW_STILL&&new URLSearchParams(location.search).get('pattern')!=='original';
 (()=>{
  const ns=(new URLSearchParams(location.search).get('tower')==='bosses'||/^tower-(3|6|9|12)$/.test(new URLSearchParams(location.search).get('ar98scene')||''))?'auto_rogue_ar97_tower_review_v1:':'auto_rogue_hall_harpy_review_v1:';
- const store=window.localStorage;
+ const laboratory=new URLSearchParams(location.search).get('ar98debug')==='1'&&new URLSearchParams(location.search).get('ar98herofx')==='1';
+ const memory=new Map();
+ const store=laboratory?{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)}:window.localStorage;
  const local={
   getItem:key=>store.getItem(ns+key),
   setItem:(key,value)=>store.setItem(ns+key,value),
   removeItem:key=>store.removeItem(ns+key)
  };
  Object.defineProperty(window,'localStorage',{configurable:true,value:Object.freeze(local)});
- const idb=window.indexedDB;
+ const idb=laboratory?null:window.indexedDB;
+ if(laboratory)Object.defineProperty(window,'indexedDB',{configurable:true,value:undefined});
  if(idb) Object.defineProperty(window,'indexedDB',{configurable:true,value:Object.freeze({
   open:(name,...args)=>idb.open(ns+name,...args),
   deleteDatabase:name=>idb.deleteDatabase(ns+name)
