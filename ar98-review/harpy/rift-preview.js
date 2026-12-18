@@ -1353,6 +1353,7 @@ drawRoom12Warnings=function(ctx,run){
   return;
  }
  const warn=p.elapsed<PULSE.warn;
+ if(!warn&&typeof AR98_RIFT_FX!=='undefined'&&AR98_RIFT_FX.scope(run))return;
  const f=warn?0:clamp((p.elapsed-PULSE.warn)/PULSE.travel,0,1);
  const radius=PULSE.min+(PULSE.max-PULSE.min)*f;
  const orbital=HALL_ORBIT_FX&&HALL_STEEL_FX&&HALL_FEATHER_RAIN.isHarpy(run)&&!p.push;
@@ -1432,6 +1433,7 @@ function addNest(run,x,y,boss=false){
  const hp=(s.tier>=2?120:95)*NEST_HP_MULT;
  Object.assign(e,{x,y,hp,maxHp:hp,ar90Nest:true});
  s.nestWaves??=[];
+ if(typeof AR98_RIFT_FX!=='undefined')AR98_RIFT_FX.nest(run,e,boss);
  s.nestWaves.push({e,boss,left:4,next:t+(s.tier>=3?2.5:4)+(s.tier>=6&&!boss&&s.tier<10?s.nestWaves.length*.45:0)});
  return e;
 }
@@ -1451,7 +1453,7 @@ function nestTick(run){
  for(const w of s.nestWaves){
   if(w.e.dead||w.left<1||w.next>t||run.enemies.filter(e=>e.ar90Summon&&!e.dead).length>=(s.tier>=8?10:8))continue;
   if(w.boss&&(s.extra||run.room12?.phase!=='wait'))continue;
-  const e=spawnEnemy(run,'BAT_R2',w.boss?{room12Position:{x:w.e.x+36,y:w.e.y+20}}:{x:w.e.x+36,y:w.e.y+20});if(e)e.ar90Summon=true;
+  const e=spawnEnemy(run,'BAT_R2',w.boss?{room12Position:{x:w.e.x+36,y:w.e.y+20}}:{x:w.e.x+36,y:w.e.y+20});if(e){e.ar90Summon=true;if(typeof AR98_RIFT_FX!=='undefined')AR98_RIFT_FX.summon(run,e);}
   if(e&&s.tier>=5&&w.left===3)e.ar90Split=true;w.left--;w.next=t+(s.tier>=9&&s.nestWaves.some(a=>a.e.dead)?3.1:4);
  }
 }
@@ -1611,6 +1613,7 @@ window.ar98OpenScene=function(scene){
  }
  return false;
 };
+window.AR98_RIFT_NATIVE=Object.freeze({pulse:Object.freeze({...PULSE}),pull:Object.freeze({...PULL}),deck:run=>patternOrder(run,run.room12||{}).slice()});
 void initialize();
 })();
 

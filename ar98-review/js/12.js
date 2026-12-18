@@ -21,15 +21,16 @@ function draw(ctx,fx,assets,lowFx=false){
   const dx=fx.x1-fx.x,dy=fx.y1-fx.y, length=Math.hypot(dx,dy);
   if(length<1) return true;
   const angle=Math.atan2(dy,dx), outer=lowFx?13:19,mid=lowFx?7:10;
+  const colors=assets.colors||['#7334be','#c66aff','#f5d7ff','#d66aff'];
   ctx.save();ctx.translate(fx.x,fx.y);ctx.rotate(angle);
   ctx.globalAlpha*=.85*fade;
   ctx.lineCap='butt';
   // Thin multi-layer lightning/crystal beam, entirely INSIDE the current 70px attack lane.
-  ctx.strokeStyle='#7334be';ctx.lineWidth=outer;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,0);ctx.stroke();
-  ctx.strokeStyle='#c66aff';ctx.lineWidth=mid;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,0);ctx.stroke();
-  ctx.strokeStyle='#f5d7ff';ctx.lineWidth=lowFx?2:4;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,0);ctx.stroke();
+  ctx.strokeStyle=colors[0];ctx.lineWidth=outer;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,0);ctx.stroke();
+  ctx.strokeStyle=colors[1];ctx.lineWidth=mid;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,0);ctx.stroke();
+  ctx.strokeStyle=colors[2];ctx.lineWidth=lowFx?2:4;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,0);ctx.stroke();
   if(!lowFx){
-    ctx.fillStyle='#d66aff';
+    ctx.fillStyle=colors[3];
     for(const f of [.12,.31,.53,.75,.91]){
       const x=length*f,dir=Math.sin(f*21)>0?1:-1;
       ctx.beginPath();ctx.moveTo(x-5,0);ctx.lineTo(x+3,dir*15);ctx.lineTo(x+10,0);ctx.closePath();ctx.fill();
@@ -133,6 +134,7 @@ const ROOM06 = (() => {
     if (sourceRoomIndex(run.room)!==5) return false;
     if (fx.type==='vfx' && fx.name==='boss_void_pierce_trace') {
       return Room06PierceVisual.draw(ctx,fx,{
+        colors:run.mode==='campaign'&&!run.ar90&&run.room===5?['#A52D20','#FF7938','#FFE596','#D85025']:null,
         projectile:imageMap.vfx_room06_projectile,
         impact:imageMap.vfx_room06_impact
       },!!run.settings?.lowFx);

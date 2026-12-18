@@ -146,7 +146,7 @@ function r7bDraw(ctx,q,low,edgeOnly=false){
 function r7bDrawAfter(ctx,run){
  if(FX.original)return;
  for(const f of r7bState.get(run)?.after||[]){
-  const q=f.q;ctx.save();ctx.setLineDash([]);
+  const q=f.q;if(typeof AR98_RIFT_FX!=='undefined'&&AR98_RIFT_FX.handles(run,q))continue;if(typeof AR98_CAMPAIGN_FX!=='undefined'&&AR98_CAMPAIGN_FX.handles(run,q))continue;if(typeof AR98_TOWER_FX!=='undefined'&&AR98_TOWER_FX.handles(run,q))continue;ctx.save();ctx.setLineDash([]);
   if(f.cancel){ctx.globalAlpha*=Math.max(0,1-f.age/.1)*.35;ctx.strokeStyle=q.color||'#ff7385';ctx.lineWidth=2;ctx.beginPath();r7bPath(ctx,q);ctx.stroke();}
   else if(f.age<.06){ctx.globalAlpha*=.5*(1-f.age/.06)*(run.settings.lowFx?.5:1);ctx.fillStyle='#ffffff';ctx.beginPath();r7bPath(ctx,q);ctx.fill('evenodd');}
   else if(!run.settings.lowFx){const phase=FX.phase({t:.2-f.age},.2, .25,.3);ctx.globalAlpha*=phase.alpha*.45;ctx.strokeStyle='#aeb4bb';ctx.lineWidth=1;ctx.beginPath();r7bPath(ctx,q);ctx.clip('evenodd');for(let i=0;i<3;i++){const a=i*2.1,x=q.x+Math.cos(a)*12,y=q.y+Math.sin(a)*12;ctx.moveTo(q.x,q.y);ctx.lineTo(x,y);ctx.lineTo(x+Math.cos(a+.6)*14,y+Math.sin(a+.6)*14);}ctx.stroke();}

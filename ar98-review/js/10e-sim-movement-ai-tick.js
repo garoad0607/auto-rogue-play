@@ -160,16 +160,20 @@ function updateHazards(run,dt){
  for(const h of run.hazards)if(!paralyzedOwners.has(h.owner??h.unitId))h.t-=dt;
  const completed=run.hazards.filter(h=>h.t<=0);run.hazards=run.hazards.filter(h=>h.t>0);
  for(const h of completed){const e=run.enemies.find(x=>x.id===h.unitId);if(h.unitId&&(!e||e.dead))continue;
+ const campaignFX=typeof AR98_CAMPAIGN_FX!=='undefined'&&AR98_CAMPAIGN_FX.handles(run,h);
+ const riftFX=typeof AR98_RIFT_FX!=='undefined'&&AR98_RIFT_FX.handles(run,h);
+ const fxFrom=e?{x:e.x,y:e.y}:null;
  if(typeof AR978BatPreview!=='undefined'&&(h.pattern==='ogreCharge'||h.pattern==='ogreShock')){
   const actor=e??run.enemies.find(x=>x.id===h.owner);
   if(actor&&!actor.dead)AR978BatPreview.captureStrike(run,actor,h.pattern==='ogreCharge'?Math.atan2(h.y1-h.y,h.x1-h.x):null);
  }
- if(h.pattern==='bossVolley'||h.pattern==='voidVolley'){for(let i=-2;i<=2;i++){let a=h.angle+i*.16;run.projectiles.push({x:h.x,y:h.y,vx:155*Math.cos(a),vy:155*Math.sin(a),radius:8,damage:(h.pattern==='voidVolley'?8:7)*(isChapter3Room(run.room)?CHAPTER3_STATS.damage:1),t:3,type:h.pattern==='voidVolley'?'voidBolt':'bossBolt'});}run.effects.push({x:h.x,y:h.y,t:.26,type:'darkBurst'});run.effects.push({x:h.x,y:h.y,t:.5,life:.5,type:'vfx',name:h.pattern==='voidVolley'?'boss_void_orb':'boss_void_bolt'});continue;}
- if(h.pattern==='voidRing'||h.pattern==='bossAOE')run.effects.push({x:h.x,y:h.y,t:.5,life:.5,type:'vfx',name:'boss_abyss_aoe'});if(h.pattern==='voidPierce')run.effects.push(Room06PierceVisual.makeEffect(h));if(isInHazard(run.hero,h,11))hurtHero(run,h.damage,h.pattern,h.g37Id,e?.type??run.enemies.find(x=>x.id===h.owner)?.type??null);
+ if(h.pattern==='bossVolley'||h.pattern==='voidVolley'){for(let i=-2;i<=2;i++){let a=h.angle+i*.16;run.projectiles.push({x:h.x,y:h.y,vx:155*Math.cos(a),vy:155*Math.sin(a),radius:8,damage:(h.pattern==='voidVolley'?8:7)*(isChapter3Room(run.room)?CHAPTER3_STATS.damage:1),t:3,type:h.pattern==='voidVolley'?'voidBolt':'bossBolt'});if(campaignFX)AR98_CAMPAIGN_FX.tagProjectile(run,run.projectiles.at(-1),h);}
+ if(campaignFX){AR98_CAMPAIGN_FX.impact(run,h);continue;}run.effects.push({x:h.x,y:h.y,t:.26,type:'darkBurst'});run.effects.push({x:h.x,y:h.y,t:.5,life:.5,type:'vfx',name:h.pattern==='voidVolley'?'boss_void_orb':'boss_void_bolt'});continue;}
+ if((!campaignFX||run.room===5)&&(h.pattern==='voidRing'||h.pattern==='bossAOE'))run.effects.push({x:h.x,y:h.y,t:.5,life:.5,type:'vfx',name:'boss_abyss_aoe'});if(h.pattern==='voidPierce'&&(!campaignFX||run.room===5))run.effects.push(Room06PierceVisual.makeEffect(h));if(isInHazard(run.hero,h,11))hurtHero(run,h.damage,h.pattern,h.g37Id,e?.type??run.enemies.find(x=>x.id===h.owner)?.type??null);
  else if(run.evadeState)run.heroDodges++;
  if(sourceRoomIndex(run.room)===4&&e&&h.owner===e.id&&['ogreCharge','ogreShock'].includes(h.pattern))e.ogreRest=1;
  if((h.pattern==='ogreCharge'||h.pattern==='bossCharge')&&e){if(!lineBlocked(run,e,{x:h.x1,y:h.y1},e.type==='BOSS_WATCHER'?28:22)){e.x=clamp(h.x1,64,896);e.y=clamp(h.y1,64,896)}}
- g37End(run,h.g37Id);run.effects.push({x:h.x,y:h.y,t:.28,type:'burst',radius:h.radius||60});}
+ g37End(run,h.g37Id);if(!(campaignFX?AR98_CAMPAIGN_FX.impact(run,h,fxFrom):riftFX?AR98_RIFT_FX.impact(run,h):typeof AR98_TOWER_FX!=='undefined'&&AR98_TOWER_FX.impact(run,h)))run.effects.push({x:h.x,y:h.y,t:.28,type:'burst',radius:h.radius||60});}
 }
 function updateProjectiles(run,dt){for(const p of run.projectiles){if(typeof AR40!=="undefined"&&AR40.active(run)&&AR40.stepImp(run,p,dt))continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt;if(dist(run.hero,p)<=p.radius+12){const landed=hurtHero(run,p.damage,p.type||'bossBolt',null,p.type?null:false);if(landed&&run.room===10&&p.type==='r11ArcaneBolt')ROOM11_VFX.emit(run,'RIFT_ARCANIST_R11',p.x,p.y,'impact');if(landed&&p.type==='impBolt')run.effects.push({x:p.x,y:p.y,t:.5,life:.5,type:'impImpact'});if(landed&&p.type==='r8SentryBolt')run.effects.push({x:p.x,y:p.y,t:.36,life:.36,type:'room08Vfx',name:'vfx_r8_impact'});p.t=0;}}
  run.projectiles=run.projectiles.filter(p=>p.t>0&&p.x>=64&&p.x<=896&&p.y>=64&&p.y<=896);}

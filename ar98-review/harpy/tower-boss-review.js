@@ -103,7 +103,9 @@ const AR97_TOWER_REVIEW=(()=>{
  }
  function impactFX(ctx,run){
   const boss=known(run);if(!boss||typeof AR97_TOWER_BOSS==='undefined')return;
+  if(typeof AR98_TOWER_FX!=='undefined')AR98_TOWER_FX.draw(ctx,run);
   for(const h of AR97_TOWER_BOSS.recent(run)){
+   if(typeof AR98_TOWER_FX!=='undefined'&&AR98_TOWER_FX.handles(run,h))continue;
    const fade=1-(run.playtime-h.at)/.28;if(fade<=0||fade>1)continue;
    ctx.save();ctx.globalAlpha=fade*.83;ctx.strokeStyle=boss.color;ctx.lineWidth=h.type==='line'?Math.min(12,h.width*.24):4;ctx.lineCap='round';
    ctx.beginPath();

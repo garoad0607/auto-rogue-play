@@ -52,7 +52,7 @@ const ROOM09_VISUAL=(()=>{
    }
    ctx.restore();
   }
-  if(c.type==='B'&&c.elapsed>=.9&&c.elapsed<1.25)segment(ctx,c.lines[0],c.lines[0].width,'#d9b9ff',run.settings.lowFx?.32:.55);
+  if(!(typeof AR98_CAMPAIGN_FX!=='undefined'&&AR98_CAMPAIGN_FX.scope(run))&&c.type==='B'&&c.elapsed>=.9&&c.elapsed<1.25)segment(ctx,c.lines[0],c.lines[0].width,'#d9b9ff',run.settings.lowFx?.32:.55);
  }
  // STAGE6: supplied 256×176 cells; render only. Timing/damage remain in room09_logic.js.
  const BOSS_MOTIONS=Object.freeze({idle:{image:'room9Idle',frames:6,fps:6},phase2_idle:{image:'room9Phase2Idle',frames:6,fps:6},attack_a:{image:'room9AttackA',frames:6,fps:9},attack_b:{image:'room9AttackB',frames:6,fps:9},hit:{image:'room9Hit',frames:4,fps:12},death:{image:'room9Death',frames:8,fps:8}});

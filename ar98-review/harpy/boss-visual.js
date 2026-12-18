@@ -1,6 +1,8 @@
 // Only decorate the active part of the native sweep. Keep its original red telegraph.
 const HALL_NATIVE_IMPACT=drawRoom12Impact;
 drawRoom12Impact=function(ctx,run,e,s){
+ if(typeof AR98_RIFT_FX!=='undefined'&&AR98_RIFT_FX.scope(run))return;
+ if(typeof AR98_CAMPAIGN_FX!=='undefined'&&AR98_CAMPAIGN_FX.scope(run)&&run.room===11&&['sweep','dash'].includes(s.kind))return;
  if(HALL_FEATHER_RAIN.isHarpy(run)&&HALL_FEATHER_RAIN.modern()&&s.kind!=='sweep')return;
  if(!HALL_POLISH_FX||HALL_PREVIEW_ART!=='harpy'||HALL_PREVIEW_STILL||run.ar90?.k!=='hall'||run.ar90.stage!==3||s.kind!=='sweep')
   return HALL_NATIVE_IMPACT(ctx,run,e,s);
@@ -36,6 +38,7 @@ drawRoom12Impact=function(ctx,run,e,s){
  ctx.restore();
 };
 function drawRoom12SkillEffects(ctx,run,ground=false){
+ if(typeof AR98_RIFT_FX!=='undefined'&&AR98_RIFT_FX.scope(run))return;
  const s=run.room12;
  if(!s)return;
  const low=run.settings?.lowFx;
