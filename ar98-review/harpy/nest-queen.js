@@ -2,10 +2,11 @@
 const AR97_NEST_QUEEN=(()=>{
  const params=new URLSearchParams(location.search),enabled=params.get('nestArt')!=='previous';
  const gait82=params.get('nestGait')!=='previous';
- const atlas=new Image(),stride=new Image();
+ const atlas=new Image(),stride=new Image(),bite=new Image();
  atlas.decoding='async';
  if(enabled){
   atlas.src='./harpy/nest-queen-walk8.png?v=81';
+  bite.src='./harpy/nest-queen-bite-r16h.png?v=ar98-r16h';
   if(gait82)stride.src='./harpy/nest-queen-gait82.png';
  }
  const ready=()=>atlas.complete&&atlas.naturalWidth===1024&&atlas.naturalHeight===512&&(!gait82||stride.complete&&stride.naturalWidth===1024&&stride.naturalHeight===2048);
@@ -79,6 +80,14 @@ const AR97_NEST_QUEEN=(()=>{
  function draw(ctx,e,size,run){
   if(!applies(run,e)||!ready())return false;
   if(AR98_BOSS_DASH.draw(ctx,run,e,0,gait82?(108-FLOOR)*size/128:0,size,size))return true;
+  // R16h: pincer-bite melee sheet (cols windup/impact/recover, rows S,SE,E,NE,N,NW,W,SW).
+  const melee=typeof AR98_BOSS_MELEE_GROGGY!=='undefined'?AR98_BOSS_MELEE_GROGGY.pose?.(run,e):null;
+  if(melee&&bite.complete&&bite.naturalWidth===384&&bite.naturalHeight===1024){
+   const v=visual(run);v.dir=((Math.round(melee.angle/STEP)%8)+8)%8;
+   AR98_BREATH.mark(e,false);ctx.save();ctx.imageSmoothingEnabled=false;
+   ctx.drawImage(bite,{windup:0,impact:1,recover:2}[melee.phase]*128,((Math.round((Math.PI/2-melee.angle)/(Math.PI/4))+8)%8)*128,128,128,0,gait82?(108-FLOOR)*size/128:0,size,size);
+   ctx.restore();return true;
+  }
   const f=frame(run,e);
   ctx.save();ctx.imageSmoothingEnabled=false;
   const animate=gait82&&f.moving;

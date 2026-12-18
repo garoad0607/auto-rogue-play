@@ -209,6 +209,12 @@ const HALL_HARPY_MOTION=(()=>{
   AR98_BREATH.mark(e,false);
   if(typeof HALL_DIVE_ART!=='undefined'&&HALL_DIVE_ART.drawPose(ctx,row,run.ar90?.dive,size))return true;
   const pose=HALL_PREVIEW_STILL?null:HALL_EAGLE_ATLAS.sweepPose(run.room12);
+  // R16h: boss melee reuses the wing-sweep poses (windup 1, impact 2, recover 3).
+  const melee=!HALL_PREVIEW_STILL&&typeof AR98_BOSS_MELEE_GROGGY!=='undefined'?AR98_BOSS_MELEE_GROGGY.pose?.(run,e):null;
+  if(melee){
+   const mrow=((Math.round(melee.angle/sectorWidth)%8)+8)%8;
+   if(HALL_EAGLE_ATLAS.paintSweep(ctx,mrow,{windup:1,impact:2,recover:3}[melee.phase],size)){lastFacing.set(run,{id:e.id,row:mrow});return true;}
+  }
   AR98_BREATH.mark(e,col===0&&pose===null);
   if(HALL_EAGLE_ATLAS.stableMotion&&pose===null&&e.hitFlash>0&&!attackActive(run,e)&&!HALL_PREVIEW_STILL){
    // Brief, fading tint on the existing pose instead of a different hit silhouette.

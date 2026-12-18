@@ -6,7 +6,7 @@ const AR97_CAMPAIGN_ART=(()=>{
  const newWalk=enabled&&params.get('bossWalk')!=='previous'&&!AR98_BREATH.original;
  const walkAtlas=new Image();if(newWalk)walkAtlas.src='./harpy/campaign-walk-ar98.png?v=ar98-walk2';
  // R16f: authored melee-attack sheets per campaign boss (8 dirs x windup/impact/recover, same cell/pivot as the boss atlas).
- const meleeSheets={14:'./harpy/campaign-melee-r16f-golem.png?v=ar98-r16f'},meleeImgs={};
+ const meleeSheets={2:'./harpy/campaign-melee-r16f-skeleton.png?v=ar98-r16h',5:'./harpy/campaign-melee-r16f-demon.png?v=ar98-r16h',8:'./harpy/campaign-melee-r16f-mushroom.png?v=ar98-r16h',11:'./harpy/campaign-melee-r16f-knight.png?v=ar98-r16h',14:'./harpy/campaign-melee-r16f-golem.png?v=ar98-r16f',17:'./harpy/campaign-melee-r16f-darkknight.png?v=ar98-r16h'},meleeImgs={};
  if(enabled)for(const [room,src] of Object.entries(meleeSheets)){const im=new Image();im.src=src;meleeImgs[room]=im;}
  const meleeReady=room=>{const im=meleeImgs[room];return im&&im.complete&&im.naturalWidth===384&&im.naturalHeight===1024?im:null;};
  const walkReady=()=>newWalk&&walkAtlas.complete&&walkAtlas.naturalWidth===3072&&walkAtlas.naturalHeight===640;

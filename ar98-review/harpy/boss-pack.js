@@ -9,6 +9,9 @@ const AR97_BOSS_PACK=(()=>{
   turnAtlases[0].src='./harpy/rift-golem-walk-final.png';
   turnAtlases[1].src='./harpy/rift-knight-walk-final.png';
  }
+ const meleeAtlases=[new Image(),new Image()];
+ if(directionQA){meleeAtlases[0].src='./harpy/rift-melee-r16h-altar.png?v=ar98-r16h';meleeAtlases[1].src='./harpy/rift-melee-r16h-gate.png?v=ar98-r16h';}
+ const meleeReady=c=>{const im=meleeAtlases[c];return im&&im.complete&&im.naturalWidth===384&&im.naturalHeight===1024?im:null;};
  const useTurn=(run,s)=>!!run.ar90&&s.cell<2&&directionQA&&turnAtlases[s.cell].complete&&turnAtlases[s.cell].naturalWidth===512&&turnAtlases[s.cell].naturalHeight===640;
  const sector=a=>(Math.round((Math.PI/2-a)/(Math.PI/4))+8)%8;
  const rift={
@@ -110,6 +113,13 @@ const AR97_BOSS_PACK=(()=>{
   const actor=actorSize(run,size),{row,left,dir,cast}=pose(run,e,actor),k=actor/128;
   if(AR98_BOSS_DASH.draw(ctx,run,e,(size-actor)/2,originY*size-108*k+(useTurn(run,s)?(s.cell===0?7:9)*k:0),actor,actor))return true;
   const useDirection=useTurn(run,s);
+  const melee=useDirection&&typeof AR98_BOSS_MELEE_GROGGY!=='undefined'?AR98_BOSS_MELEE_GROGGY.pose?.(run,e):null,mim=melee&&meleeReady(s.cell);
+  if(mim){
+   const unit=run.enemies.find(x=>x.id===e.id&&x.type===e.type),pm=unit&&poseMap.get(unit);if(pm)pm.dir=sector(melee.angle);
+   AR98_BREATH.mark(e,false);ctx.save();ctx.imageSmoothingEnabled=false;
+   ctx.drawImage(mim,{windup:0,impact:1,recover:2}[melee.phase]*128,sector(melee.angle)*128,128,128,(size-actor)/2,originY*size-108*k+(s.cell===0?7:9)*k,actor,actor);
+   ctx.restore();return true;
+  }
   AR98_BREATH.mark(e,row===0);
   ctx.save();ctx.imageSmoothingEnabled=false;
   const rage=rageAge(run);if(rage>=0&&run.room!==11)drawRoom12RageAura(ctx,size,rage,run.settings?.lowFx);
