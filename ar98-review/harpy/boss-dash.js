@@ -23,7 +23,9 @@ const AR98_BOSS_DASH=(()=>{
   const m=memory.get(e);
   if(a===undefined&&m?.run===r&&m.room===r.room&&m.encounter===r.ar90&&r.playtime>=m.end&&r.playtime-m.end<=.12){a=m.angle;arrival=r.playtime-m.end;}
   if(a===undefined)return null;
-  const dir=(Math.round((Math.PI/2-a)/(Math.PI/4))+8)%8;
+  let dir=(Math.round((Math.PI/2-a)/(Math.PI/4))+8)%8;
+  // R12d: straight up/down front/back dash cells read as standing; show the diagonal running cell toward the hero side.
+  if(dir===0||dir===4){const right=(r.hero?.x??e.x)>=e.x;dir=dir===0?(right?1:7):(right?3:5);}
   return {col,dir,view:dir>4?8-dir:dir,flip:dir>4,angle:a,amount:arrival===null?1:Math.max(0,1-arrival/.1)};
  }
  const update=updateHazards;
