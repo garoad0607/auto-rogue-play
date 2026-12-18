@@ -13,6 +13,10 @@ const AR97_TOWER_REVIEW=(()=>{
  const atlas=new Image();if(enabled)atlas.src='./harpy/tower-boss-runway.png?v=87';
  const walkAtlas=new Image();
  if(wardenGait)walkAtlas.src='./harpy/warden-walk-final.png';
+ const newWalk=enabled&&params.get('bossWalk')!=='previous'&&!AR98_BREATH.original;
+ const pairAtlas=new Image();if(newWalk)pairAtlas.src='./harpy/tower-walk-ar98.png?v=ar98-walk1';
+ const pairReady=()=>newWalk&&pairAtlas.complete&&pairAtlas.naturalWidth===1024&&pairAtlas.naturalHeight===640;
+ const prepare=()=>newWalk?Promise.allSettled([pairAtlas.decode()]):Promise.resolve();
  const walkReady=()=>wardenGait&&walkAtlas.complete&&walkAtlas.naturalWidth===512&&walkAtlas.naturalHeight===640;
  const ready=()=>atlas.complete&&atlas.naturalWidth===1536&&atlas.naturalHeight===1024;
  const known=run=>enabled&&run?.mode==='tower'&&run.towerPlan?.boss?roster[run.towerPlan.templateId]:null;
@@ -45,12 +49,13 @@ const AR97_TOWER_REVIEW=(()=>{
    const angle=Math.atan2(dy,dx);
    // Same six-degree overlap as the harpy. Retain the painted row while stopped.
    if(turnDistance(angle,o.dir)>sectorWidth/2+turnMargin)o.dir=sector(angle);
-   o.distance+=delta;
+
   }
+  if(delta>.015&&delta<40)o.distance+=delta;
   pose.set(e,o);
-  const moving=delta>.015&&data?.kind==='wait';
+  const moving=delta>.015&&delta<40&&!freshImpact&&!(e.windup>0)&&!(e.charge>0);
   const column=freshImpact?2:moving?(AR98_BREATH.motion&&run.towerPlan?.templateId!=='R03'&&!(e.hitFlash>0)&&!e.dead&&e.hp>0?[0,1,1,1,1,0][Math.floor(o.distance/8)%6]:Math.floor(o.distance/10)%2):0;
-  const idle=!freshImpact&&!moving&&data?.kind==='wait';
+  const idle=!freshImpact&&!moving;
   o.at=run.playtime;
   o.phaseKey=phaseKey;
   o.state={direction:o.dir,column,idle,moving,distance:o.distance,impact:!!freshImpact,warn:data?.kind==='warn'&&!freshImpact,rage:!!data?.rage};
@@ -64,8 +69,13 @@ const AR97_TOWER_REVIEW=(()=>{
   const blocked=measure.castFallback??[];
   const col=state.column===2&&blocked.includes(state.direction)?0:state.column;
   const d=s.height/(measure.heightByFrame?.[state.direction]?.[col]??measure.height)*128;
+  const paired=(s.cell===1||s.cell===2)&&pairReady();
+  const walking=paired&&state.moving&&!state.impact&&!e.dead&&e.hp>0&&!(e.hitFlash>0)&&!(e.windup>0)&&!(e.charge>0);
+  if(s.cell===1||s.cell===2)AR98_BREATH.bounceFlags[run.towerPlan.templateId]=!paired;
+  AR98_BREATH.mark(e,!walking&&col===0);
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.translate(size/2,oy*size);
+  AR98_BREATH.bounce(ctx,run,unit,state.moving,state.distance,s.height,state.direction,run.towerPlan.templateId);
   if(state.rage&&!run.settings?.lowFx){ctx.shadowColor=s.color;ctx.shadowBlur=7;}
   if(state.warn&&!run.settings?.lowFx){ctx.shadowColor=s.color;ctx.shadowBlur=4;}
   if(state.impact&&!run.settings?.lowFx){ctx.shadowColor=s.color;ctx.shadowBlur=9;}
@@ -73,7 +83,12 @@ const AR97_TOWER_REVIEW=(()=>{
    const breath=(1-Math.cos(run.playtime*Math.PI*2/2.4))/2;
    ctx.scale(1,1+breath*.02);
   }
-  if(s.cell===3&&walkReady()&&(state.moving||state.idle)){
+  if(walking){
+   const width=s.height/(measure.heightByFrame?.[state.direction]?.[0]??measure.height)*128;
+   const frame=AR98_BREATH.walkFrame(state.distance,width),view=Math.min(state.direction,8-state.direction);
+   if(state.direction>4)ctx.scale(-1,1);
+   ctx.drawImage(pairAtlas,(s.cell-1)*512+frame*128,view*128,128,128,-width/2,-108/128*width,width,width);
+  }else if(s.cell===3&&walkReady()&&(state.moving||state.idle)){
    const frame=state.moving?AR98_BREATH.motion?[0,1,2,3,2,1][Math.floor(state.distance/8)%6]:Math.floor(state.distance/10)%4:0;
    const view=Math.min(state.direction,8-state.direction),width=s.height/98*128;
    if(state.direction>4)ctx.scale(-1,1);
@@ -138,7 +153,7 @@ const AR97_TOWER_REVIEW=(()=>{
    try{
     const plan=AR87TowerFloor.floorPlan(floor,1797487213+floor,ar87TowerCatalog);
     const gaitAssets=wardenGait?[walkAtlas.decode()]:[];
-    await Promise.all([atlas.decode(),AR97_PLAYER_MOTION.prepareRunway(),Promise.allSettled(gaitAssets)]);
+    await Promise.all([atlas.decode(),prepare(),AR97_PLAYER_MOTION.prepareRunway(),Promise.allSettled(gaitAssets)]);
     if(!button.isConnected||RUN.scene!=='TITLE')return;
     button.disabled=false;
     AR60Assets.enter(button,plan.room,null,()=>{void startAt(floor);});
@@ -178,5 +193,5 @@ const AR97_TOWER_REVIEW=(()=>{
   };
  }
  if(enabled)attachUI();
- return {enabled,roster,known,spec,ground,draw,frameFor,impactFX,actorSize:run=>known(run)?.height??null,startAt};
+ return {enabled,prepare,pairReady,roster,known,spec,ground,draw,frameFor,impactFX,actorSize:run=>known(run)?.height??null,startAt};
 })();

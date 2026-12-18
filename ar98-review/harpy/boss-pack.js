@@ -109,6 +109,7 @@ const AR97_BOSS_PACK=(()=>{
   const s=spec(run,e);if(!ready()||!s)return false;
   const actor=actorSize(run,size),{row,left,dir,cast}=pose(run,e,actor),k=actor/128;
   const useDirection=useTurn(run,s);
+  AR98_BREATH.mark(e,row===0);
   ctx.save();ctx.imageSmoothingEnabled=false;
   const rage=rageAge(run);if(rage>=0&&run.room!==11)drawRoom12RageAura(ctx,size,rage,run.settings?.lowFx);
   if(useDirection?dir>4:left){ctx.translate(size,0);ctx.scale(-1,1);}

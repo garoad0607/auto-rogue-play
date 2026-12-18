@@ -205,6 +205,7 @@ function drawRoom12UnitBody(ctx,e,size,run){
  if(HALL_PREVIEW_ART==='harpy' && e.type===ROOM12_BOSS && run.ar90?.k==='hall' && run.ar90.stage===3 && HALL_HARPY_ART.naturalWidth){
   if(HALL_PREVIEW_STILL){
    ctx.save();ctx.imageSmoothingEnabled=false;
+   AR98_BREATH.mark(e,true);
    ctx.drawImage(HALL_HARPY_ART,0,0,128,128,(HALL_SILVER?1.5:-13)*size/128,0,size,size);
    ctx.restore();
   }else HALL_HARPY_MOTION.draw(ctx,HALL_HARPY_ART,e,size,run,{
@@ -256,6 +257,7 @@ function drawRoom12UnitBody(ctx,e,size,run){
  if(e.type===ROOM12_BOSS&&ROOM12_WARDEN_IDLE.naturalWidth){
   const idle = !run.room12 || run.room12.phase === 'wait' || run.room12.phase === 'recover';
   const frame = idle ? Math.floor(run.playtime * 4) % 4 : 0;
+  AR98_BREATH.mark(e,true);
   ctx.drawImage(ROOM12_WARDEN_IDLE,frame*128,0,128,128,(64-77)*size/128,0,size,size);
   return;
  }

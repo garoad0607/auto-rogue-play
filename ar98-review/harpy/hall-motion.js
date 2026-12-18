@@ -143,6 +143,7 @@ const HALL_HARPY_MOTION=(()=>{
   ctx.save();ctx.imageSmoothingEnabled=false;
   const resting=HALL_DIRECTIONS&&(featherPhase==='recover'||state?.phase==='recover'&&sweepCol===null);
   const walking=HALL_WALK48&&walkReady()&&state?.phase==='wait'&&state.walking&&/^walk[0-5]$/.test(p.name);
+  AR98_BREATH.mark(e,!walking&&(resting||/^idle[0-3]$/.test(p.name)&&sweepCol===null&&frameCol==null));
   if(walking){
    const row=drift.get(run)?.get(e.id)?.row??sectors.indexOf(heading);
    const col=Number(p.name.at(-1));
@@ -205,8 +206,10 @@ const HALL_HARPY_MOTION=(()=>{
  }
  function drawEagle(ctx,e,size,run){
   const {row,col}=eagleSelection(run,e);
+  AR98_BREATH.mark(e,false);
   if(typeof HALL_DIVE_ART!=='undefined'&&HALL_DIVE_ART.drawPose(ctx,row,run.ar90?.dive,size))return true;
   const pose=HALL_PREVIEW_STILL?null:HALL_EAGLE_ATLAS.sweepPose(run.room12);
+  AR98_BREATH.mark(e,col===0&&pose===null);
   if(HALL_EAGLE_ATLAS.stableMotion&&pose===null&&e.hitFlash>0&&!attackActive(run,e)&&!HALL_PREVIEW_STILL){
    // Brief, fading tint on the existing pose instead of a different hit silhouette.
    const strength=.24*Math.min(1,e.hitFlash/.08);

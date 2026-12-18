@@ -82,6 +82,7 @@ const AR97_NEST_QUEEN=(()=>{
   ctx.save();ctx.imageSmoothingEnabled=false;
   const animate=gait82&&f.moving;
   const row=animate?strideIndex(f.distance,size):gait82&&f.row!==3?0:f.row;
+  AR98_BREATH.mark(e,!animate&&row===0);
   if(AR98_BREATH.original&&f.idle&&!run.settings?.lowFx){
    const footY=(gait82?108:FLOOR)*size/128;
    const breath=(1-Math.cos(run.playtime*Math.PI*2/2.4))/2;

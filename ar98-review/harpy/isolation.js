@@ -9,7 +9,7 @@ const HALL_DIRECTIONS = new URLSearchParams(location.search).get('look')!=='orig
 const HALL_POLISH_FX = new URLSearchParams(location.search).get('fx')!=='original';
 const HALL_FEATHER_TEST = HALL_PREVIEW_ART==='harpy'&&!HALL_PREVIEW_STILL&&new URLSearchParams(location.search).get('pattern')!=='original';
 (()=>{
- const ns=new URLSearchParams(location.search).get('tower')==='bosses'?'auto_rogue_ar97_tower_review_v1:':'auto_rogue_hall_harpy_review_v1:';
+ const ns=(new URLSearchParams(location.search).get('tower')==='bosses'||/^tower-(3|6|9|12)$/.test(new URLSearchParams(location.search).get('ar98scene')||''))?'auto_rogue_ar97_tower_review_v1:':'auto_rogue_hall_harpy_review_v1:';
  const store=window.localStorage;
  const local={
   getItem:key=>store.getItem(ns+key),

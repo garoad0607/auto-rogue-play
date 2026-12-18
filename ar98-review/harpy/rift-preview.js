@@ -661,7 +661,7 @@ function bossReviewMenu(wrap,badge){
   try{
    const extra=k==='hall'?(HALL_EAGLE?Promise.all([HALL_EAGLE_ATLAS.prepare(),HALL_DIVE_TEST&&tier>=3?HALL_DIVE_ART.prepare():null]):HALL_PREVIEW_ART==='harpy'?Promise.all([HALL_HARPY_ART.decode(),HALL_HARPY_MOTION.ready()]):null)
     :k==='nest'?AR97_NEST_QUEEN.prepare():AR97_BOSS_PACK.prepare();
-   await Promise.all([AR97_PLAYER_MOTION.prepareRunway(),extra,r!==null&&typeof AR97_CAMPAIGN_ART!=='undefined'?AR97_CAMPAIGN_ART.prepare():null]);
+   await Promise.all([AR97_TOWER_REVIEW.prepare(),AR97_PLAYER_MOTION.prepareRunway(),extra,r!==null&&typeof AR97_CAMPAIGN_ART!=='undefined'?AR97_CAMPAIGN_ART.prepare():null]);
   }catch{msg.textContent='그림을 불러오지 못했습니다. 새로고침 후 다시 시작하세요.';return;}
   if(!campaignBefore)campaignBefore={run:RUN,saved:SAVED_RUN};
   if(r!==null){enter.disabled=false;AR60Assets.enter(enter,r,null,()=>launchCampaignBoss(r));return;}

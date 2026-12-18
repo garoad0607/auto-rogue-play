@@ -2,7 +2,8 @@
 const AR98_BREATH=(()=>{
  const q=new URLSearchParams(location.search);
  const original=q.get('fx')==='original'||q.get('look')==='original';
- const states=new WeakMap();
+ const states=new WeakMap(), poses=new WeakMap();
+ function mark(e,basic){poses.set(e,!!basic);}
  function airborne(run,e){
   // Tower eye has no feet. Campaign watcher replacements are grounded skeleton/golem.
   if(run.mode==='tower'&&run.towerPlan?.templateId==='R03')return true;
@@ -10,14 +11,7 @@ const AR98_BREATH=(()=>{
   return false;
  }
  function idle(run,e,moving){
-  if(run.scene!=='COMBAT'||e.dead||e.hp<=0||moving||e.hitFlash>0||run.playtime-(e.ar98HitAt??-10)<.1||e.windup>0||e.charge>0||run.roomTimer<2)return false;
-  if(run.hazards?.some(h=>h.owner===e.id&&h.t>0))return false;
-  if(run.ar90&&(run.ar90.extra||run.ar90.pulse||run.ar90.feathers||run.ar90.dive))return false;
-  if(run.room12&&run.room12.phase!=='wait')return false;
-  if(run.room09State?.cast)return false;
-  const timing=typeof AR97_CAMPAIGN_BOSS_TIMING==='undefined'?null:AR97_CAMPAIGN_BOSS_TIMING.visual(run,e);
-  if(timing&&timing.phase!=='wait')return false;
-  if(run.mode==='tower'&&typeof AR97_TOWER_BOSS!=='undefined'&&AR97_TOWER_BOSS.phase(run,e)?.kind!=='wait')return false;
+  if(run.scene!=='COMBAT'||e.dead||e.hp<=0||moving||e.hitFlash>0||run.playtime-(e.ar98HitAt??-10)<.1||airborne(run,e)||!poses.get(e))return false;
   return true;
  }
  function amount(run,unit){
@@ -32,11 +26,15 @@ const AR98_BREATH=(()=>{
  }
  function begin(ctx,run,e,foot){
   if(original||e.type!==G37_ROOMS[run.room]||airborne(run,e))return ()=>{};
-  const unit=run.enemies.find(x=>x.id===e.id)??e,a=amount(run,unit);
-  if(!a)return ()=>{};
+  const unit=run.enemies.find(x=>x.id===e.id)??e;
+  mark(unit,false);mark(e,false);
+  let a;
   const draw=ctx.drawImage;
   // Only image pixels change; vector cues, shadows, aura geometry and UI retain their matrices.
   ctx.drawImage=function(...args){
+   if(!poses.get(e))return draw.apply(this,args);
+   if(a===undefined){mark(unit,poses.get(e));a=amount(run,unit);}
+   if(!poses.get(e)||!a)return draw.apply(this,args);
    const m=this.getTransform(),det=m.a*m.d-m.b*m.c;
    if(!det)return draw.apply(this,args);
    const dx=foot.e-m.e,dy=foot.f-m.f;
@@ -45,7 +43,7 @@ const AR98_BREATH=(()=>{
    try{this.translate(x,y);this.scale(1-.016*a,1+.04*a);this.translate(-x,-y);return draw.apply(this,args);}
    finally{this.restore();}
   };
-  return ()=>{ctx.drawImage=draw;};
+  return ()=>{if(a===undefined){mark(unit,false);amount(run,unit);}ctx.drawImage=draw;};
  }
  const motion=!original&&q.get('harpyMotion')!=='previous';
  const centres=new WeakMap();
@@ -66,5 +64,17 @@ const AR98_BREATH=(()=>{
  function shift(atlas,x,y,idleX,width,idleWidth=width){
   return (centre(atlas,idleX,y)-64)*idleWidth/128-(centre(atlas,x,y)-64)*width/128;
  }
- return {original,airborne,idle,amount,begin,motion,shift};
+ // Set a table entry false when a four-frame replacement becomes available.
+ const bounceFlags={campaign:true,R06:true,R09:true}, steps=new WeakMap();
+ function bounce(ctx,run,e,walking,distance,height,dir,key){
+  if(!motion||!bounceFlags[key])return;
+  let s=steps.get(e);if(!s){s={at:run.playtime,y:0,angle:0};steps.set(e,s);}
+  const dt=Math.max(0,run.playtime-s.at),k=Math.max(0,1-dt/.15);
+  if(walking){s.y=-2*height/128*Math.abs(Math.sin(distance/24*Math.PI));s.angle=-Math.sin(dir*Math.PI/4)*Math.PI/90;}
+  else {s.y*=k;s.angle*=k;}
+  s.at=run.playtime;ctx.translate(0,s.y);ctx.rotate(s.angle);
+ }
+ // Rift R12: eight half-steps over 20 scaled pixels, paired into four cells.
+ const walkFrame=(distance,width)=>Math.floor(distance/(20*width/128)*4)%4;
+ return {walkFrame,mark,bounce,bounceFlags,original,airborne,idle,amount,begin,motion,shift};
 })();

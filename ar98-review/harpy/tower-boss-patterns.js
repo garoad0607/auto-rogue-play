@@ -1,6 +1,6 @@
 // AR-97 isolated tower encounters; standard damage, hazard, and victory pipelines.
 const AR97_TOWER_BOSS=(()=>{
- const enabled=new URLSearchParams(location.search).get('tower')==='bosses';
+ const enabled=(new URLSearchParams(location.search).get('tower')==='bosses'||/^tower-(3|6|9|12)$/.test(new URLSearchParams(location.search).get('ar98scene')||''));
  const specs={
   R03:{type:'BOSS_WATCHER',name:'심연의 눈',deck:['eyeCross','eyeRing','eyeMirror'],stay:155,move:46},
   R06:{type:'VOID_LORD',name:'공허의 기사',deck:['voidCleave','voidLane','voidRecall'],stay:114,move:42},
