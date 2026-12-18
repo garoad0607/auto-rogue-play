@@ -4,7 +4,7 @@ const AR97_CAMPAIGN_ART=(()=>{
  const enabled=params.get('campaignArt')!=='previous'&&params.get('bosspack')!=='previous';
  const atlas=new Image();if(enabled)atlas.src='./harpy/campaign-boss-89.png';
  const newWalk=enabled&&params.get('bossWalk')!=='previous'&&!AR98_BREATH.original;
- const walkAtlas=new Image();if(newWalk)walkAtlas.src='./harpy/campaign-walk-ar98.png?v=ar98-walk1';
+ const walkAtlas=new Image();if(newWalk)walkAtlas.src='./harpy/campaign-walk-ar98.png?v=ar98-walk2';
  const walkReady=()=>newWalk&&walkAtlas.complete&&walkAtlas.naturalWidth===3072&&walkAtlas.naturalHeight===640;
  const heights={2:91,5:112.921875,8:84.984375,11:107.25,14:91,17:112.921875};
  const rooms=[2,5,8,11,14,17],stance=new WeakMap(),step=Math.PI/4,margin=Math.PI/30;

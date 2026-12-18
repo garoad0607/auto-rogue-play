@@ -14,7 +14,7 @@ const AR97_TOWER_REVIEW=(()=>{
  const walkAtlas=new Image();
  if(wardenGait)walkAtlas.src='./harpy/warden-walk-final.png';
  const newWalk=enabled&&params.get('bossWalk')!=='previous'&&!AR98_BREATH.original;
- const pairAtlas=new Image();if(newWalk)pairAtlas.src='./harpy/tower-walk-ar98.png?v=ar98-walk1';
+ const pairAtlas=new Image();if(newWalk)pairAtlas.src='./harpy/tower-walk-ar98.png?v=ar98-walk2';
  const pairReady=()=>newWalk&&pairAtlas.complete&&pairAtlas.naturalWidth===1024&&pairAtlas.naturalHeight===640;
  const prepare=()=>newWalk?Promise.allSettled([pairAtlas.decode()]):Promise.resolve();
  const walkReady=()=>wardenGait&&walkAtlas.complete&&walkAtlas.naturalWidth===512&&walkAtlas.naturalHeight===640;

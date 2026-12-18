@@ -12,21 +12,23 @@ const AR98_BOSS_DASH=(()=>{
  function remember(r,e,a,end){memory.set(e,{run:r,room:r.room,encounter:r.ar90,angle:a,end});}
  function pose(r,copy){
   const e=r.enemies.find(x=>x.id===copy.id)??copy,col=column(r,e);
-  if(!enabled||col<0||r.scene!=='COMBAT'||e.dead||e.hp<=0||e.hitFlash>0)return null;
+  // R12e: C3/C15 snap at the hit tick, so their dash cell keeps through hit flashes and holds longer around the snap (render-only).
+  const snap=col===0||col===2;
+  if(!enabled||col<0||r.scene!=='COMBAT'||e.dead||e.hp<=0||e.hitFlash>0&&!snap)return null;
   const s=r.room12;
   let a,arrival=null;
   if(col===0||col===2){
-   const h=r.hazards.find(h=>h.pattern==='bossCharge'&&(h.owner??h.unitId)===e.id&&h.t<=.08&&h.t>=0);
+   const h=r.hazards.find(h=>h.pattern==='bossCharge'&&(h.owner??h.unitId)===e.id&&h.t<=(snap?.25:.08)&&h.t>=0);
    if(h)a=Math.atan2(h.y1-h.y,h.x1-h.x);
   }else if(s?.kind==='dash'&&s.origin&&s.end&&(s.phase==='dash'||s.phase==='warn'&&s.left/(s.castClock||1)<=.08))a=Math.atan2(s.end.y-s.origin.y,s.end.x-s.origin.x);
   if(a!==undefined)remember(r,e,a,Infinity);
   const m=memory.get(e);
-  if(a===undefined&&m?.run===r&&m.room===r.room&&m.encounter===r.ar90&&r.playtime>=m.end&&r.playtime-m.end<=.12){a=m.angle;arrival=r.playtime-m.end;}
+  if(a===undefined&&m?.run===r&&m.room===r.room&&m.encounter===r.ar90&&r.playtime>=m.end&&r.playtime-m.end<=(snap?.24:.12)){a=m.angle;arrival=r.playtime-m.end;}
   if(a===undefined)return null;
   let dir=(Math.round((Math.PI/2-a)/(Math.PI/4))+8)%8;
   // R12d: straight up/down front/back dash cells read as standing; show the diagonal running cell toward the hero side.
   if(dir===0||dir===4){const right=(r.hero?.x??e.x)>=e.x;dir=dir===0?(right?1:7):(right?3:5);}
-  return {col,dir,view:dir>4?8-dir:dir,flip:dir>4,angle:a,amount:arrival===null?1:Math.max(0,1-arrival/.1)};
+  return {col,dir,view:dir>4?8-dir:dir,flip:dir>4,angle:a,amount:arrival===null?1:snap?Math.max(0,1-Math.max(0,arrival-.12)/.1):Math.max(0,1-arrival/.1)};
  }
  const update=updateHazards;
  updateHazards=function(r){
