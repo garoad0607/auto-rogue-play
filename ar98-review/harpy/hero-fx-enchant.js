@@ -18,7 +18,8 @@ window.AR98_HERO_ENCHANT=(()=>{
   const s=F.swordArt.pose(base,age),span=s.lead-s.start,closing=clamp((p-.62)/.38),thin=e.grade===2?s.thin*(1-closing):s.thin;
   const outer=s.outer-(e.grade===2?e.radius*.23*closing:0);
   if(e.grade===2)riftEdges(c,r,e,age,false);
-  for(let i=0;i<6;i++){
+  const low=!!r.settings?.lowFx;
+  for(let i=0;i<6;i+=low?2:1){
    const t=(i+.5)/6,a=s.start+span*t,thickness=s.outer*.61*Math.pow(Math.sin(t*Math.PI),.45)*(.74+.26*t)*thin,inside=Math.max(14,outer-thickness),rr=(outer+inside)/2;
    if(e.grade===0){C.zap(c,...point(e,a,rr),...point(e,a+.10,Math.min(e.radius,rr+7)),frame*7919+i,P);}
    if(e.grade===1&&p>.14){const [x,y]=point(e,a,inside+2);B.tongue(c,x,y,e.angle+a-Math.PI/2,12+7*Math.sin(frame+i),6*thin,Math.floor(frame/2),i,.30,P);}
@@ -36,12 +37,12 @@ window.AR98_HERO_ENCHANT=(()=>{
   const s=F.swordArt.pose({...e,life,variant:'base'},age),closing=clamp((p-.62)/.38),outer=s.outer-e.radius*.23*closing,thin=s.thin*(1-closing),span=s.lead-s.start,frame=Math.floor(age*30);
   c.save();clip(c,e);c.globalAlpha=F.dim(r,e.x,e.y,e.radius);
   for(const edge of [0,1]){
-   const contour=[];for(let i=0;i<=48;i++){const t=i/48,a=s.start+span*t,w=s.outer*.61*Math.pow(Math.sin(t*Math.PI),.45)*(.74+.26*t)*thin;contour.push({a,radius:edge===0?outer:Math.max(14,outer-w),w});}
+   const CN=r.settings?.lowFx?24:48,contour=[];for(let i=0;i<=CN;i++){const t=i/CN,a=s.start+span*t,w=s.outer*.61*Math.pow(Math.sin(t*Math.PI),.45)*(.74+.26*t)*thin;contour.push({a,radius:edge===0?outer:Math.max(14,outer-w),w});}
    const band=(offset,width,color)=>{const out=[],back=[];for(const q of contour){const direction=edge===0?-1:1,w=Math.min(width,q.w*.3);out.push(point(e,q.a,q.radius+direction*offset));back.unshift(point(e,q.a,q.radius+direction*(offset+w)));}F.polygon(c,out.concat(back),color);};
    if(!foreground){c.save();c.globalAlpha*=.18;band(-3,8,'#B881FF');c.restore();band(0,2,'#B881FF');}
    else {band(0,2,'#B881FF');band(2,1,'#FFFFFF');}
   }
-  if(foreground)for(let i=0;i<4;i++){const edge=i%2,t=.13+i*.20,a=s.start+span*t,w=s.outer*.61*Math.pow(Math.sin(t*Math.PI),.45)*(.74+.26*t)*thin,rr=edge?Math.max(14,outer-w)+2:outer-2;
+  if(foreground)for(let i=0;i<4;i+=r.settings?.lowFx?2:1){const edge=i%2,t=.13+i*.20,a=s.start+span*t,w=s.outer*.61*Math.pow(Math.sin(t*Math.PI),.45)*(.74+.26*t)*thin,rr=edge?Math.max(14,outer-w)+2:outer-2;
    C.zap(c,...point(e,a,rr),...point(e,Math.min(s.lead,a+.20),rr),frame*7919+i,['#FFFFFF','#E9C9FF','#B881FF','#694193'],.9);
   }
   c.restore();

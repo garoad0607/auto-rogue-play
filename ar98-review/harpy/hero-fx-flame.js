@@ -43,7 +43,7 @@ window.AR98_HERO_FLAME=(()=>{
  // Four nested noisy contours; flames have lobes, bent necks and torn tips.
  function blob(c,x,y,rx,ry,frame,seed,palette=P){
   for(let k=3;k>=0;k--){const scale=[.30,.57,.82,1][k],points=[];
-   for(let i=0;i<40;i++){const a=i*Math.PI/20,wave=1+.15*Math.sin(a*5+frame*.9+seed)+.10*Math.sin(a*9-frame*.7+seed*3)+.06*Math.cos(a*13+frame);
+   const N=Math.max(14,Math.min(40,Math.round((rx+ry)*scale*1.6)));for(let i=0;i<N;i++){const a=i*Math.PI*2/N,wave=1+.15*Math.sin(a*5+frame*.9+seed)+.10*Math.sin(a*9-frame*.7+seed*3)+.06*Math.cos(a*13+frame);
     points.push([x+Math.cos(a)*rx*scale*wave,y+Math.sin(a)*ry*scale*wave-(3-k)*ry*.10]);}
    F.pixelPolygon(c,points,palette[k]);
   }
@@ -51,7 +51,7 @@ window.AR98_HERO_FLAME=(()=>{
  function tongue(c,x,y,angle,length,width,frame,seed,core=.42,palette=P){
   const dx=Math.cos(angle),dy=Math.sin(angle),nx=-dy,ny=dx,turn=Math.sin(seed*1.7)>.0?1:-1;
   for(let k=3;k>=0;k--){const left=[],right=[],scale=[.30,.55,.84,1][k],extent=k===0?core:k===1?.70:k===2?.94:1;
-   for(let i=0;i<=32;i++){const t=i/32,u=t*extent,rounded=Math.pow(Math.sin(Math.PI*Math.pow(t,.60)),.68);
+   const N=Math.max(10,Math.min(32,Math.round(length*extent*.42)));for(let i=0;i<=N;i++){const t=i/N,u=t*extent,rounded=Math.pow(Math.sin(Math.PI*Math.pow(t,.60)),.68);
     const curl=turn*length*.30*u*u+Math.sin(u*9+frame*.8+seed)*width*.75*u;
     const wave=1+.17*Math.sin(u*18-frame+seed)+.10*Math.cos(u*31+frame*.7),w=width*rounded*wave*scale;
     const along=length*(u-.10*Math.sin(Math.PI*u)),side=curl+Math.sin(u*5+seed)*width*.18*u;
@@ -81,7 +81,7 @@ window.AR98_HERO_FLAME=(()=>{
   c.save();c.globalAlpha*=F.dim(r,z.x,z.y,radius)*clamp(z.left/.30);
   // Cracks live on the true circular floor footprint. Pillars rise above their contact points.
   c.save();c.beginPath();c.arc(z.x,z.y,radius,0,Math.PI*2);c.clip();
-  for(const [scale,color] of [[1,'#2C2027'],[.94,'#682E28'],[.82,'#49252A']]){const disc=[];for(let i=0;i<64;i++){const a=i*Math.PI/32,d=radius*scale*(.98+.02*Math.sin(i*2.7));disc.push([z.x+Math.cos(a)*d,z.y+Math.sin(a)*d]);}F.pixelPolygon(c,disc,color);}
+  for(const [scale,color] of [[1,'#2C2027'],[.94,'#682E28'],[.82,'#49252A']]){const disc=[];for(let i=0;i<40;i++){const a=i*Math.PI/20,d=radius*scale*(.98+.02*Math.sin(i*2.7));disc.push([z.x+Math.cos(a)*d,z.y+Math.sin(a)*d]);}F.pixelPolygon(c,disc,color);}
 
   for(let i=0;i<7;i++){const a=i*2.399,points=[[z.x,z.y]],edge=[];
    for(let j=1;j<=6;j++){const d=radius*j/6,b=a+Math.sin(j*4+i)*.15;points.push([z.x+Math.cos(b)*d,z.y+Math.sin(b)*d]);}

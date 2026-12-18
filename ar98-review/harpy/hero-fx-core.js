@@ -10,7 +10,8 @@ window.AR98_HERO_FX=(()=>{
  const enabled=()=>isolated&&!previous;
  function state(r){let s=states.get(r);if(!s||s.room!==r.room){s={room:r.room,events:[],bits:[],free:[],quotas:new Map()};states.set(r,s);}if(!enabled()||r.scene!=='COMBAT'||r.hero.hp<=0){s.events=[];s.quotas.clear();while(s.bits.length)s.free.push(s.bits.pop());}const low=r.settings?.lowFx,groups=new Map();for(let i=s.bits.length-1;i>=0;i--){const p=s.bits[i],key=p.attackId??p.t,n=(groups.get(key)||0)+1;groups.set(key,n);if(p.rageOnly&&!rageActive(r)||n>(low?[3,5,10]:[8,14,28])[p.level??0])s.free.push(...s.bits.splice(i,1));}const cap=low?35:100;while(s.bits.length>cap)s.free.push(s.bits.pop());return s;}
  function rng(seed){let n=seed>>>0;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);}
- function emit(r,e){if(!enabled()||r.scene!=='COMBAT'||r.hero.hp<=0)return;const s=state(r);e={attackId:++serial,t:r.playtime,grade:conversionDevSpec(r)?.grade??0,hits:[],...e};if(finisherScope)e={...e,finisher:true,attackId:finisherScope};if(e.attackId==null)e.attackId=serial;s.events.push(e);if(s.events.length>80)s.events.shift();if(q.get('ar98debug')==='1'){log.push({...e});if(log.length>2048)log.shift();}for(const fn of listeners)fn(r,e);return e;}
+ function slim(e){const prim=v=>v==null||typeof v!=='object'&&typeof v!=='function',flat=h=>{if(prim(h))return h;const q={};for(const k in h)if(prim(h[k]))q[k]=h[k];return q;},o={};for(const k in e){const v=e[k];if(prim(v))o[k]=v;else if(Array.isArray(v))o[k]=v.map(flat);}o.hits=(e.hits||[]).map(flat);return o;}
+ function emit(r,e){if(!enabled()||r.scene!=='COMBAT'||r.hero.hp<=0)return;const s=state(r);e={attackId:++serial,t:r.playtime,grade:conversionDevSpec(r)?.grade??0,hits:[],...e};if(finisherScope)e={...e,finisher:true,attackId:finisherScope};if(e.attackId==null)e.attackId=serial;s.events.push(e);if(s.events.length>80)s.events.shift();if(q.get('ar98debug')==='1'){log.push(slim(e));if(log.length>2048)log.shift();}for(const fn of listeners)fn(r,e);return e;}
  function debris(r,e,level=0,kind='gravity',options={}){
   if(e.finisher&&level<2)return;
   const s=state(r),low=r.settings?.lowFx,budget=(low?[3,5,10]:[8,14,28])[level],cap=low?35:100;
@@ -32,7 +33,9 @@ window.AR98_HERO_FX=(()=>{
    const a=source[i],b=source[(i+1)%source.length],n=Math.max(1,Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))/2));let y=a[1];pixels.push(a);
    for(let j=1;j<=n;j++){const x=snap(a[0]+(b[0]-a[0])*j/n),yy=snap(a[1]+(b[1]-a[1])*j/n);pixels.push([x,y],[x,yy]);y=yy;}
   }
-  polygon(c,pixels,color);
+  // R13e perf: drop duplicate and axis-collinear staircase vertices (identical fill, far fewer path ops).
+  const out=[];for(const q of pixels){const n=out.length;if(n&&out[n-1][0]===q[0]&&out[n-1][1]===q[1])continue;if(n>1){const p0=out[n-2],p1=out[n-1];if((p0[0]===p1[0]&&p1[0]===q[0])||(p0[1]===p1[1]&&p1[1]===q[1])){out[n-1]=q;continue;}}out.push(q);}
+  polygon(c,out,color);
  }
  function bolt(c,x,y,x1,y1,seed,p=palettes.lightning){const random=rng(seed),dx=x1-x,dy=y1-y,len=Math.hypot(dx,dy)||1;let last=[x,y];for(let i=1;i<=9;i++){const t=i/9,off=i===9?0:(random()-.5)*18,next=[x+dx*t-dy/len*off,y+dy*t+dx/len*off],w=2+random()*4;for(let k=3;k>=0;k--)polygon(c,[[last[0],last[1]-w*(k+1)/3],[next[0],next[1]-1],[next[0],next[1]+1],[last[0],last[1]+w*(k+1)/3]],p[k]);if(i%3===0)polygon(c,[next,[next[0]+dy/len*12,next[1]-dx/len*12],[next[0]+2,next[1]+2]],p[2]);last=next;}}
  function dim(r,x,y,pad=0){return r.hazards?.some(h=>h.t>0&&isInHazard({x,y},h,pad))?.3:1;}
