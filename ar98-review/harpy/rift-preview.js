@@ -1236,7 +1236,7 @@ room12BossAI=function(run,e,dt){
   st.extra=x;s.kind=null;s.phase='ar90-extra';return;
  }
  if(kind==='shockwave'||kind==='push'){
-  const p=kind==='push'&&st.tier>=5&&st.zone?st.zone:e;
+  const p=e; // AR-97: push always originates at the boss (was the charge spot at tier>=5)
   if(kind==='shockwave')hallStartDodge(run,e);
   st.pulse={elapsed:0,x:p.x,y:p.y,hit:false,push:kind==='push'};
   s.kind=null;s.phase='ar90-pulse';return;
