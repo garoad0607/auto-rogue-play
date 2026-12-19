@@ -2,7 +2,10 @@
 const AR97_TOWER_REVIEW=(()=>{
  const params=new URLSearchParams(location.search);
  const enabled=params.get('tower')==='bosses'||/^tower-(3|6|9|12)$/.test(params.get('ar98scene')||'');
- const wardenGait=enabled&&params.get('wardenGait')!=='previous';
+ // AR-97: boss art is no longer tied to the launcher's ?tower=bosses (lobby/review UI/patterns stay tied to it),
+ // so direct /harpy/ entry draws the same tower boss sprites. ?tower=previous compares the old art.
+ const art=enabled||params.get('tower')!=='previous';
+ const wardenGait=art&&params.get('wardenGait')!=='previous';
  const roster={
   R03:{room:2,type:'BOSS_WATCHER',name:'분광의 눈',cell:0,height:91,color:'#c486f9'},
   R06:{room:5,type:'VOID_LORD',name:'공허의 사령',cell:1,height:112.921875,color:'#6fcbf9'},
@@ -10,16 +13,16 @@ const AR97_TOWER_REVIEW=(()=>{
   R12:{room:11,type:'RIFT_WARDEN_R12',name:'파열의 파수장',cell:3,height:107.25,color:'#ffc486'}
  };
  const pose=new WeakMap();
- const atlas=new Image();if(enabled)atlas.src='./harpy/tower-boss-runway.png?v=87';
+ const atlas=new Image();if(art)atlas.src='./harpy/tower-boss-runway.png?v=87';
  const walkAtlas=new Image();
  if(wardenGait)walkAtlas.src='./harpy/warden-walk-final.png?v=ar98-r12f';
- const newWalk=enabled&&params.get('bossWalk')!=='previous'&&!AR98_BREATH.original;
+ const newWalk=art&&params.get('bossWalk')!=='previous'&&!AR98_BREATH.original;
  const pairAtlas=new Image();if(newWalk)pairAtlas.src='./harpy/tower-walk-ar98.png?v=ar98-walk2';
  const pairReady=()=>newWalk&&pairAtlas.complete&&pairAtlas.naturalWidth===1024&&pairAtlas.naturalHeight===640;
  const prepare=()=>newWalk?Promise.allSettled([pairAtlas.decode()]):Promise.resolve();
  const walkReady=()=>wardenGait&&walkAtlas.complete&&walkAtlas.naturalWidth===512&&walkAtlas.naturalHeight===640;
  const ready=()=>atlas.complete&&atlas.naturalWidth===1536&&atlas.naturalHeight===1024;
- const known=run=>enabled&&run?.mode==='tower'&&run.towerPlan?.boss?roster[run.towerPlan.templateId]:null;
+ const known=run=>art&&run?.mode==='tower'&&run.towerPlan?.boss?roster[run.towerPlan.templateId]:null;
  const spec=(run,e)=>{const s=known(run);return s?.type===e?.type?s:null;};
  // All cells use a common foot pivot, plus per-boss visible body heights from the asset.
  const metrics=()=>AR97_TOWER_ART_METRICS;

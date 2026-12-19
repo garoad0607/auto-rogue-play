@@ -79,10 +79,15 @@ const AR97_RIFT_CUES=(()=>{
  const baseTick=tick;
  tick=function(run,dt=CONFIG.tick){
   const before=live(run)?run.hazards.filter(h=>watched(h)&&h.t>0):[];
+  // 5. stage 1-2 pattern spawns (nest split / nest hatch / new nest, altar zone bats) reuse the boss-fight summon look.
+  const st=run.ar90,stage12=live(run)&&st.stage<3,ids=stage12?new Set(run.enemies.map(e=>e.id)):null,wave=st?.zoneWave;
   const out=baseTick.apply(this,arguments);
-  if(before.length&&run.scene==='COMBAT')for(const h of before)if(!run.hazards.includes(h)&&h.t<=0)
-   list(run).push({kind:h.pattern==='ar90Blast'?'blast':'erupt',x:h.x,y:h.y,radius:h.radius,at:run.playtime});
-  const a=list(run);while(a.length&&run.playtime-a[0].at>.5)a.shift();
+  if(stage12)for(const e of run.enemies)if(!ids.has(e.id)&&(e.ar90Summon||e.ar90Nest||st.k==='altar'&&st.zoneWave!==wave&&e.type==='BAT_R2'))
+   list(run).push({kind:'spawn',k:st.k,nest:!!e.ar90Nest,id:e.id,x:e.x,y:e.y,radius:30,at:run.playtime,wall:performance.now()/1000});
+  // The last blast can resolve in the same tick that clears the room: still record it.
+  if(before.length&&['COMBAT','ROOM_CLEAR'].includes(run.scene))for(const h of before)if(!run.hazards.includes(h)&&h.t<=0)
+   list(run).push({kind:h.pattern==='ar90Blast'?'blast':'erupt',x:h.x,y:h.y,radius:h.radius,at:run.playtime,wall:performance.now()/1000});
+  const a=list(run),now=performance.now()/1000;while(a.length&&(run.playtime-a[0].at>.5||now-a[0].wall>.6))a.shift(); // wall age too: playtime pauses in ROOM_CLEAR
   return out;
  };
  function blast(c,b,age){
@@ -96,6 +101,13 @@ const AR97_RIFT_CUES=(()=>{
     F.polygon(c,[[b.x+Math.cos(a)*d,b.y+Math.sin(a)*d-s],[b.x+Math.cos(a)*d+s,b.y+Math.sin(a)*d],[b.x+Math.cos(a)*d,b.y+Math.sin(a)*d+s*.6],[b.x+Math.cos(a)*d-s*.8,b.y+Math.sin(a)*d]],i%2?BLAST[1]:BLAST[2]);
    }
   });
+ }
+ const SPAWN={nest:['#91B94D','#564333','#E2EF88','#304025'],altar:['#6EE6E0','#267D87','#D6FFFA','#143E4B']}; // = AR98_RIFT_FX.palettes
+ function spawnFx(c,run,b,age){
+  if(age>=.38||!RF())return;
+  // Follow the unit for its first frames so the hatch stays on the body it reveals.
+  const e=run.enemies.find(x=>x.id===b.id),x=e?e.x:b.x,y=e?e.y:b.y;
+  RF().render(c,{kind:b.nest?'raiseNest':'summon',boss:b.k==='nest'?'rift-nest':'rift-altar',h:{type:'circle',x,y,radius:b.radius},colors:SPAWN[b.k]||SPAWN.nest,life:.38},age,F.phase(age/.38));
  }
  function erupt(c,b,age){
   if(age>=.37)return;
@@ -121,6 +133,9 @@ const AR97_RIFT_CUES=(()=>{
  const baseEdges=ar98DrawWarningEdges;
  ar98DrawWarningEdges=function(ctx,run){
   const out=baseEdges.apply(this,arguments);
+  // Impact bursts finish even after the room-clear banner (the sim clock stops there, so use wall time).
+  if(!previous&&run?.ar90&&run.mode!=='tower'&&run.scene==='ROOM_CLEAR')
+   for(const b of list(run)){const age=performance.now()/1000-b.wall;if(b.kind==='blast')blast(ctx,b,age);else if(b.kind==='spawn')spawnFx(ctx,run,b,age);else erupt(ctx,b,age);}
   if(!live(run))return out;
   const st=run.ar90,s=run.room12;
   // 2. gate boss eruption: points still waiting during the erupt phase keep a readable edge over units.
@@ -129,7 +144,8 @@ const AR97_RIFT_CUES=(()=>{
     ctx.save();ctx.setLineDash([]);ctx.beginPath();ctx.arc(p.x,p.y,ROOM12_LIMIT.eruption,0,TAU);
     ctx.lineWidth=6;ctx.strokeStyle='#29121b';ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle='#ffe2bd';ctx.stroke();ctx.restore();
    }
-  for(const b of list(run)){const age=run.playtime-b.at;if(b.kind==='blast')blast(ctx,b,age);else erupt(ctx,b,age);}
+  for(const b of list(run)){const age=run.playtime-b.at;if(performance.now()/1000-b.wall>.6)continue; // stale burst from a cleared stage
+   if(b.kind==='blast')blast(ctx,b,age);else if(b.kind==='spawn')spawnFx(ctx,run,b,age);else erupt(ctx,b,age);}
   // 1. small orange badge beside each live blast mutant's HP bar.
   if(st.k==='hall'&&st.stage===1)for(const e of run.enemies)if(!e.dead&&e.hp>0&&e.ar90Mutation==='blast'){
    const size=unitDrawSize(e),scale=typeof AR978BatPreview!=='undefined'?AR978BatPreview.wraithDisplayScale(e):1;
