@@ -13,8 +13,11 @@ const AR97_CAMPAIGN_POLISH=(()=>{
  // ---- 4. campaign chapter boss rage: red rim that follows the drawn silhouette ----
  // Rage state is read from the existing rules only (s37Rage, and the chapter-12 warden's room12.rageAt).
  function raging(run,e){
-  // the live unit only: death snapshots draw a copied pose and must not carry the rim
-  if(!mainBoss(run,e)||e.dead||!(e.hp>0)||run.scene!=='COMBAT'||!run.enemies.includes(e))return false;
+  // The renderer hands over a copied pose, so judge by the live unit with the same id: a dead boss never carries the rim.
+  if(!mainBoss(run,e)||run.scene!=='COMBAT')return false;
+  const live=run.enemies.find(x=>x.id===e.id&&x.type===e.type);
+  if(!live||live.dead||!(live.hp>0)||e.dead||!(e.hp>0))return false;
+  e=live;
   if(e.type===ROOM12_BOSS&&run.room12?.rageAt!=null)return true;
   return !!s37Rage(run,e);
  }
@@ -48,7 +51,8 @@ const AR97_CAMPAIGN_POLISH=(()=>{
  if(typeof AR97_CAMPAIGN_ART!=='undefined'){
   const baseDraw=AR97_CAMPAIGN_ART.draw;
   AR97_CAMPAIGN_ART.draw=function(ctx,e,size,run){
-   if(!raging(run,e))return baseDraw.apply(this,arguments);
+   // live arena only: the death snapshot (taken just before the killing blow) renders into its own detached canvas
+   if(ctx?.canvas!==appEls.canvas||!raging(run,e))return baseDraw.apply(this,arguments);
    return rimDraw(baseDraw,this,[...arguments]);
   };
  }
