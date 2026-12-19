@@ -46,7 +46,12 @@ const AR97_RIFT_CUES=(()=>{
  const baseManual=manualHero;
  manualHero=function(run,dt){return withMover(run,run.hero,15,()=>baseManual.apply(this,arguments));};
  const baseSteer=steer;
- steer=function(run,entity,dest,step,r=14){return withMover(run,entity,r,()=>baseSteer.apply(this,arguments));};
+ // Boss walking keeps its native path (boss walk unchanged); only hero/mob walking meets the totem.
+ const isBoss=(run,e)=>e?.type===ROOM12_BOSS||G37_ROOMS[run?.room]===e?.type;
+ steer=function(run,entity,dest,step,r=14){
+  if(isBoss(run,entity)){const old=mover;mover=null;try{return baseSteer.apply(this,arguments);}finally{mover=old;}}
+  return withMover(run,entity,r,()=>baseSteer.apply(this,arguments));
+ };
 
  const born=new WeakMap();
  function totem(c,r,z,now){
@@ -152,7 +157,8 @@ const AR97_RIFT_CUES=(()=>{
  // ---- 4. off-screen charge spot: edge icon + arrow (screen space) ----
  let avoid=[],avoidAt=-1;
  function avoidRects(canvas,now){
-  if(now-avoidAt<.5)return avoid;avoidAt=now;
+  now=performance.now()/1000; // wall clock: run playtime resets on a new run
+  if(now-avoidAt<.5&&now>=avoidAt)return avoid;avoidAt=now;
   const cr=canvas.getBoundingClientRect(),sx=canvas.width/cr.width||1,sy=canvas.height/cr.height||1;
   avoid=[];
   for(const el of document.querySelectorAll('#ar37DragScale, #ar90PatternNotice, .joystick, .mobile-controls, .ar12-common-hit')){

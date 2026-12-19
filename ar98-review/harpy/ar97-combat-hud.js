@@ -9,8 +9,9 @@
   const HOLD=.5,hits=new WeakMap();
   const nativeHurt=hurtEnemy;
   hurtEnemy=function(run,e,...args){
-   const alive=e&&!e.dead&&e.hp>0,out=nativeHurt.call(this,run,e,...args);
-   if(alive&&run?.hero&&run.scene==='COMBAT'){let m=hits.get(run);if(!m){m=new Map();hits.set(run,m);}m.set(e.id,run.playtime);}
+   const alive=e&&!e.dead&&e.hp>0,before=e?.hp,out=nativeHurt.call(this,run,e,...args);
+   // Only a hit that actually landed (immune boss / rejected damage is not the current target).
+   if(alive&&out!==false&&before>e.hp&&run?.hero&&run.scene==='COMBAT'){let m=hits.get(run);if(!m){m=new Map();hits.set(run,m);}m.set(e.id,run.playtime);}
    return out;
   };
   const live=(run,id)=>run.enemies.find(e=>e.id===id&&!e.dead&&e.hp>0);
