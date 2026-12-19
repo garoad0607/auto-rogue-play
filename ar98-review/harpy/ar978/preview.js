@@ -1,5 +1,5 @@
 const AR978BatPreview=(()=>{
- const params=new URLSearchParams(location.search),mode=params.get('ar978');
+ const params=new URLSearchParams(location.search),mode=params.get('ar978')??'library-sample'; // AR-97 #8: direct /harpy/ entry uses the same sheets as the launcher
  const opt=mode==='library-sample';
  const nests=new WeakSet(),batDeathOrigins=new WeakMap();
  const group=e=>AR978Atlas.group(e.type??e.unitType);

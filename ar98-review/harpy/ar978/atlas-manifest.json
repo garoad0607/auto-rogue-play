@@ -62,7 +62,8 @@
       "active": "v002",
       "versions": {
         "v001": "atlas/bat_v001.webp",
-        "v002": "atlas/bat_v002.webp", "v003": "atlas/bat_v003.webp"
+        "v002": "atlas/bat_v002.webp",
+        "v003": "atlas/bat_v003.webp"
       },
       "campaign": [
         0,
@@ -87,7 +88,12 @@
         24,
         20
       ],
-      "baseWidth": 36
+      "baseWidth": 36,
+      "tower": [
+        0,
+        1,
+        4
+      ]
     },
     {
       "key": "wraith",
@@ -127,7 +133,11 @@
       "number": 2,
       "displayWidth": 60.5,
       "baseWidth": 44,
-      "deathWidth": 60.5
+      "deathWidth": 60.5,
+      "tower": [
+        1,
+        4
+      ]
     },
     {
       "key": "imp",
@@ -174,7 +184,10 @@
           "5": "v003",
           "17": "v004"
         }
-      }
+      },
+      "tower": [
+        4
+      ]
     },
     {
       "key": "slime",
@@ -218,7 +231,10 @@
           "2": "v003",
           "14": "v003"
         }
-      }
+      },
+      "tower": [
+        0
+      ]
     },
     {
       "key": "ogre",
@@ -256,7 +272,11 @@
         "review-drafts/ogre-diagonal-study.png",
         "review-drafts/ogre-final-attempt.png"
       ],
-      "deathWidth": 70
+      "deathWidth": 70,
+      "tower": [
+        1,
+        4
+      ]
     },
     {
       "key": "sporeling",
@@ -294,7 +314,10 @@
         "SPORELING_R7": {
           "8": "v003"
         }
-      }
+      },
+      "tower": [
+        6
+      ]
     },
     {
       "key": "fungal-guard",
@@ -325,7 +348,10 @@
       "status": "review",
       "number": 7,
       "baseWidth": 60,
-      "groundShadow": true
+      "groundShadow": true,
+      "tower": [
+        6
+      ]
     },
     {
       "key": "root-hunter",
@@ -355,7 +381,10 @@
       "rift": [],
       "status": "review",
       "number": 8,
-      "baseWidth": 48
+      "baseWidth": 48,
+      "tower": [
+        7
+      ]
     },
     {
       "key": "fungal-sentry",
@@ -387,7 +416,10 @@
       "status": "review",
       "number": 9,
       "stationary": true,
-      "baseWidth": 64
+      "baseWidth": 64,
+      "tower": [
+        7
+      ]
     },
     {
       "key": "rift-breaker",
@@ -417,7 +449,10 @@
       "rift": [],
       "status": "review",
       "number": 10,
-      "baseWidth": 84
+      "baseWidth": 84,
+      "tower": [
+        7
+      ]
     },
     {
       "key": "abyss-stalker",
@@ -449,7 +484,8 @@
       "rift": [],
       "status": "review",
       "number": 11,
-      "baseWidth": 72
+      "baseWidth": 72,
+      "tower": []
     },
     {
       "key": "void-watcher",
@@ -481,7 +517,8 @@
       "status": "review",
       "number": 12,
       "baseWidth": 96,
-      "hoverProfile": "void-watch"
+      "hoverProfile": "void-watch",
+      "tower": []
     },
     {
       "key": "rift-executioner",
@@ -511,7 +548,8 @@
       "rift": [],
       "status": "review",
       "number": 13,
-      "baseWidth": 126
+      "baseWidth": 126,
+      "tower": []
     },
     {
       "key": "rift-rusher",
@@ -542,7 +580,10 @@
       "rift": [],
       "status": "review",
       "number": 14,
-      "baseWidth": 100
+      "baseWidth": 100,
+      "tower": [
+        10
+      ]
     },
     {
       "key": "rift-arcanist",
@@ -572,7 +613,10 @@
       "rift": [],
       "status": "review",
       "number": 15,
-      "baseWidth": 110
+      "baseWidth": 110,
+      "tower": [
+        10
+      ]
     },
     {
       "key": "rift-bulwark",
@@ -603,7 +647,10 @@
       "rift": [],
       "status": "review",
       "number": 16,
-      "baseWidth": 132
+      "baseWidth": 132,
+      "tower": [
+        10
+      ]
     },
     {
       "key": "rift-summon",
@@ -626,7 +673,9 @@
       "versions": {
         "v001": "atlas/rift-summon_v001.webp",
         "v002": "atlas/rift-summon_v002.webp",
-        "v003": "atlas/rift-summon_v003.webp", "v004": "atlas/rift-summon_v004.webp", "v005": "atlas/rift-summon_v005.webp"
+        "v003": "atlas/rift-summon_v003.webp",
+        "v004": "atlas/rift-summon_v004.webp",
+        "v005": "atlas/rift-summon_v005.webp"
       },
       "campaign": [
         11
@@ -634,7 +683,8 @@
       "rift": [],
       "status": "review",
       "number": 17,
-      "baseWidth": 65
+      "baseWidth": 65,
+      "tower": []
     }
   ]
 }

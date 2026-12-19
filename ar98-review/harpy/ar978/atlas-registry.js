@@ -13,6 +13,7 @@ const AR978Atlas=(()=>{
    if(Object.values(g.versions).some(v=>!path.test(v)))throw Error('invalid atlas path '+g.key);
    for(const id of g.ids){if(map.has(id))throw Error('duplicate enemy '+id);map.set(id,g);}
    if(g.rift.some(id=>!g.ids.includes(id)))throw Error('invalid rift alias '+g.key);
+   if((g.tower??[]).some(room=>!g.campaign.includes(room)))throw Error('invalid tower room '+g.key);
    for(const [id,roomVersions] of Object.entries(g.appearanceByCampaignRoom??{})){
     if(!g.ids.includes(id)||Object.entries(roomVersions).some(([room,ver])=>!g.campaign.includes(Number(room))||!Object.hasOwn(g.versions,ver)))throw Error('invalid campaign appearance '+g.key);
    }
@@ -20,7 +21,7 @@ const AR978Atlas=(()=>{
   return map;
  }
  function configure(data){ids=validate(data);definition=data;state='ready';return data;}
- const ready=bundled?fetch(new URL('atlas-manifest.json?v=ar98-r16d',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
+ const ready=bundled?fetch(new URL('atlas-manifest.json?v=ar97-r8',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
  const group=id=>ids.get(id);
  const spec=()=>definition?.spec??null;
  function selection(run,e,mode,q){
@@ -28,7 +29,7 @@ const AR978Atlas=(()=>{
   const g=group(e.type);if(!g?.active)return null;
   if(!['BAT_R2','RIFT_SUMMON_R12'].includes(e.type)&&(q.get('ar978Atlas')==='previous'||q.get('atlas-'+g.key)==='original'))return null;
   if(g.theme==='폐허 입구'&&q.get('ruins')==='previous')return null;
-  const enabled=['BAT_R2','RIFT_SUMMON_R12'].includes(e.type)|| (run.ar90?q.get('ar978rift')==='1'&&g.rift.includes(e.type):run.mode==='campaign'&&g.campaign.includes(run.room));
+  const enabled=['BAT_R2','RIFT_SUMMON_R12'].includes(e.type)|| (run.ar90?q.get('ar978rift')!=='0'&&g.rift.includes(e.type):run.mode==='campaign'?g.campaign.includes(run.room):run.mode==='tower'&&(g.tower??[]).includes(run.room));
   if(!enabled)return null;
   const matchesSummon=e.type!=='SPORELING_R7'||e.room09Minion===true;
   const variant=!run.ar90&&run.mode==='campaign'&&matchesSummon&&g.appearanceByCampaignRoom?.[e.type]?.[run.room];
