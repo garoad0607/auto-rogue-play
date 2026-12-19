@@ -9,13 +9,19 @@ const AR98_BOSS_DASH=(()=>{
   if(r.ar90)return r.ar90.stage===3&&e.type===ROOM12_BOSS?({nest:3,altar:4,gate:5}[r.ar90.k]??-1):-1;
   return r.mode==='campaign'&&e.type===G37_ROOMS[r.room]?({2:0,11:1,14:2}[r.room]??-1):-1;
  }
- function remember(r,e,a,end){memory.set(e,{run:r,room:r.room,encounter:r.ar90,angle:a,end});}
+ // `side` is the diagonal chosen for a straight up/down dash. It is decided once when the dash direction is fixed and then
+ // carried by every later remember() call of the same dash (same run, same angle, not yet ended), so the cell cannot flip
+ // when the hero crosses the boss.
+ function remember(r,e,a,end){
+  const m=memory.get(e),same=m&&m.run===r&&m.encounter===r.ar90&&m.angle===a&&m.end===Infinity;
+  memory.set(e,{run:r,room:r.room,encounter:r.ar90,angle:a,end,side:same?m.side:undefined});
+ }
  function pose(r,copy){
   const e=r.enemies.find(x=>x.id===copy.id)??copy,col=column(r,e);
   // R12e: C3/C15 snap at the hit tick, so their dash cell keeps through hit flashes and holds longer around the snap (render-only).
   const snap=col===0||col===2;
   if(e.dead||e.hp<=0){memory.delete(e);return null;}
-  if(!enabled||col<0||r.scene!=='COMBAT'||e.dead||e.hp<=0||e.hitFlash>0&&!snap)return null;
+  if(!enabled||col<0||r.scene!=='COMBAT'||e.dead||e.hp<=0||e.hitFlash>0&&!snap&&col!==4)return null; // altar keeps its dash cell through a hit flash (the flash is a filter on the cell)
   const s=r.room12;
   let a,arrival=null;
   if(col===0||col===2){
@@ -28,7 +34,12 @@ const AR98_BOSS_DASH=(()=>{
   if(a===undefined)return null;
   let dir=(Math.round((Math.PI/2-a)/(Math.PI/4))+8)%8;
   // R12d: straight up/down front/back dash cells read as standing; show the diagonal running cell toward the hero side.
-  if(dir===0||dir===4){const right=(r.hero?.x??e.x)>=e.x;dir=dir===0?(right?1:7):(right?3:5);}
+  if(dir===0||dir===4){
+   const mm=memory.get(e);
+   if(mm&&mm.side===undefined)mm.side=(r.hero?.x??e.x)>=e.x;
+   const right=mm?mm.side:(r.hero?.x??e.x)>=e.x;
+   dir=dir===0?(right?1:7):(right?3:5);
+  }
   return {col,dir,view:dir>4?8-dir:dir,flip:dir>4,angle:a,amount:arrival===null?1:snap?Math.max(0,1-Math.max(0,arrival-.12)/.1):Math.max(0,1-arrival/.1)};
  }
  const update=updateHazards;

@@ -927,7 +927,7 @@ updateCombatHUD=function(){
  const s=RUN.room12;
  const text=RUN.ar90.stage===1?(RUN.ar90.k==='nest'?'보라 표식 적은 처치 뒤 박쥐로 분열해요':RUN.ar90.k==='altar'?hints.altar:RUN.hazards.some(h=>h.pattern==='ar90Blast')?'변이 폭발 · 붉은 원 밖으로':'주황 표식 적은 처치 뒤 폭발해요'):
  RUN.ar90.stage===2?(RUN.ar90.notice||r?.help):
- (RUN.ar90.pulse?(RUN.ar90.pulse.push?'밀쳐내기':'충격파 · 바깥 테두리 너머로'):s?.phase==='warn'&&s.kind===r?.kind?'주의: '+r.remaining:(r?.remaining+' 공략'));
+ (RUN.ar90.pulse?(RUN.ar90.pulse.push?(RUN.ar90.k==='altar'&&RUN.ar90.pulse.elapsed<PULSE.warn?'밀쳐내기 예고 · 뒤로 밀려납니다':'밀쳐내기'):'충격파 · 바깥 테두리 너머로'):s?.phase==='warn'&&s.kind===r?.kind?'주의: '+r.remaining:(r?.remaining+' 공략'));
  const st=RUN.ar90;const gateHint=st.extra?.kind==='sealTrial'?'봉인 지점 안에서 충전 '+Math.floor(st.extra.charge/2.25*100)+'%':st.mode==='gate'?(st.pulse?'충격파 · 원 바깥으로':st.extra?.kind==='raiseNest'?'둥지부터 파괴':s?.phase==='warn'?({eruption:'장판 예고',dash:'돌진 예고',summon:'소환 예고',sweep:'휩쓸기 예고'}[s.kind]||''):'공격 예고를 보고 피하세요.'):null;const progress=st.k==='altar'&&st.mode==='dungeon'?(st.shield>0?' · 보호막 해제 '+st.shield.toFixed(1)+'초':' · 충전 '+Math.floor(st.charge||0)+'%'):'';
   const featherHint=st.feathers&&({warn:'깃털 예고 · 갈래 사이로',out:'깃털 발사 · 다시 돌아옵니다',turn:'귀환 예고 · 화살표를 보세요',back:'깃털 귀환 · 길을 비우세요',recover:'하피 회복 · 공격 기회'}[HALL_FEATHERS.phase(st.feathers.elapsed)]);
  const wingHint=HALL_POLISH_FX&&HALL_PREVIEW_ART==='harpy'&&!HALL_PREVIEW_STILL&&st.k==='hall'&&s?.kind==='sweep'?(s.phase==='warn'?'날개 휩쓸기 예고 · 부채꼴 밖으로':s.phase==='recover'?(room12EffectProgress(s,.30)!==null?'날개 휩쓸기':'날개 회복'):null):null;
@@ -1373,7 +1373,8 @@ drawRoom12Warnings=function(ctx,run){
  ctx.strokeStyle=warn?'#f7b259':'#ffe3a1';ctx.lineWidth=warn?3:14;ctx.setLineDash(warn?[9,6]:[]);
  if(warn){ctx.fillStyle='#ba65212a';ctx.fill();}
  ctx.stroke();if(p.push&&warn){
-  ctx.fillStyle='#fff';ctx.font='18px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#0b1222';ctx.strokeText('밀쳐내기',p.x-42,p.y+PULSE.max+PULSE.width+24);ctx.fillText('밀쳐내기',p.x-42,p.y+PULSE.max+PULSE.width+24);
+  // The altar shows this word once, in the top notice (same slot as 충격파); the other bosses keep the floor label.
+  if(run.ar90?.k!=='altar'){ctx.fillStyle='#fff';ctx.font='18px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#0b1222';ctx.strokeText('밀쳐내기',p.x-42,p.y+PULSE.max+PULSE.width+24);ctx.fillText('밀쳐내기',p.x-42,p.y+PULSE.max+PULSE.width+24);}
   const a=Math.atan2(run.hero.y-p.y,run.hero.x-p.x),u=Math.cos(a),v=Math.sin(a),x=p.x+u*136,y=p.y+v*136;
   ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x-u*18,y-v*18);ctx.lineTo(x,y);
   ctx.lineTo(x-u*10-v*6,y-v*10+u*6);ctx.moveTo(x,y);ctx.lineTo(x-u*10+v*6,y-v*10-u*6);ctx.stroke();
