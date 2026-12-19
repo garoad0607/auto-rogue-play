@@ -210,6 +210,15 @@ const AR97_RIFT_CUES=(()=>{
     if(Math.abs(dy)>=Math.abs(dx))p.x=p.x<o.x+o.w/2?o.x-20:o.x+o.w+20;else p.y=p.y<o.y+o.h/2?o.y-20:o.y+o.h+20;
     p.x=clamp(p.x,inset,W-inset);p.y=clamp(p.y,inset,H-inset);
    }
+   // final spacing after HUD avoidance: if still too close to a placed badge, take the free slot on the other side along the same edge.
+   if(placed.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<40)){
+    const vert=p.x<=inset+1||p.x>=W-inset-1,k=vert?'y':'x',lim=vert?H:W,rects=avoidRects(c.canvas,run.playtime).map(o=>({x:(o.x-m.e)/m.a,y:(o.y-m.f)/m.d,w:o.w/m.a,h:o.h/m.d}));
+    const cand=[];for(const q of placed){cand.push(q[k]-40,q[k]+40);}
+    for(const o of rects){const a=vert?o.y:o.x,l=vert?o.h:o.w;cand.push(a-20,a+l+20);}
+    const ok=v=>{if(v<inset||v>lim-inset)return false;const t={...p,[k]:v};return !rects.some(o=>hits(t,o))&&placed.every(q=>Math.hypot(t.x-q.x,t.y-q.y)>=40);};
+    const v=cand.filter(ok).sort((a,b)=>Math.abs(a-p[k])-Math.abs(b-p[k]))[0];
+    if(v!==undefined)p[k]=v;
+   }
    placed.push(p);
    const ang2=Math.atan2(sy-p.y,sx-p.x),ex=Math.cos(ang2),ey=Math.sin(ang2);
    const col=PAL[s.k];
