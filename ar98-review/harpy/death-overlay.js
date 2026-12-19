@@ -14,6 +14,7 @@ const AR98_DEATH_OVERLAY=(()=>{
   const box=screen.getBoundingClientRect(),canvasBox=source.getBoundingClientRect();
   const copy=screen.cloneNode(true),canvas=copy.querySelector('canvas');if(!canvas)return;
   if(RUN?.ar90?.k==='nest'&&RUN.ar90.stage===3)queenHud(screen,copy);
+  else if(copy.querySelector('.ar97-bh'))bossHud(screen,copy); // AR-97 unified boss HUD: the copy loses #screen/#s37-health styles
   copy.removeAttribute('id');for(const el of copy.querySelectorAll('[id]'))el.removeAttribute('id');
   copy.setAttribute('aria-hidden','true');copy.inert=true;
   Object.assign(copy.style,{position:'fixed',left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px',zIndex:'2147483000',background:'#080f20',pointerEvents:'none',overflow:'hidden'});
@@ -25,17 +26,26 @@ const AR98_DEATH_OVERLAY=(()=>{
  }
  // Queen death copy only: id-keyed HUD rules stop matching once ids are stripped, so
  // freeze the live computed layout onto the copy and show the boss at 0 HP.
- function queenHud(screen,copy){
+ function hudStyles(screen,copy){
   const src=[screen,...screen.querySelectorAll('*')],dst=[copy,...copy.querySelectorAll('*')];
   for(let i=0;i<src.length&&i<dst.length;i++){
    const o=src[i];if(o.tagName==='CANVAS'||!(o.closest('header.hud')||o.closest('.ar87-combat-meta')))continue;
    const cs=getComputedStyle(o),st=dst[i].style;for(let k=0;k<cs.length;k++){const n=cs[k];st.setProperty(n,cs.getPropertyValue(n));}
   }
-  const name=copy.querySelector('.s37-name')?.firstChild;
-  if(name?.nodeType===3&&RUN.ar90.visualPreview&&typeof AR97_NEST_QUEEN!=='undefined'&&AR97_NEST_QUEEN.enabled&&AR97_NEST_QUEEN.ready?.())name.nodeValue='딱정벌레 여왕 ';
+ }
+ function zeroBoss(copy){
   const bar=copy.querySelector('#s37-health i');if(bar)bar.style.width='0%';
+  const hp=copy.querySelector('.ar97-bh-hp');if(hp)hp.textContent=hp.textContent.replace(/^[\d,]+/,'0');const trail=copy.querySelector('.ar97-bh-trail');if(trail)trail.style.width='0%';
+  const gg=copy.querySelector('.ar97-bh-gg');if(gg)gg.style.display='none';
   const info=copy.querySelector('#arenaInfo');if(info)info.textContent=info.textContent.replace(/보스 HP\s*[\d,]+\s*\//,'보스 HP 0 /');
  }
+ function queenHud(screen,copy){
+  hudStyles(screen,copy);
+  const name=copy.querySelector('.s37-name')?.firstChild;
+  if(name?.nodeType===3&&RUN.ar90.visualPreview&&typeof AR97_NEST_QUEEN!=='undefined'&&AR97_NEST_QUEEN.enabled&&AR97_NEST_QUEEN.ready?.())name.nodeValue='딱정벌레 여왕 ';
+  if(!s37Boss(RUN))zeroBoss(copy); // a living queen (hero death) keeps her HP
+ }
+ function bossHud(screen,copy){hudStyles(screen,copy);if(!s37Boss(RUN))zeroBoss(copy);}
  function visibility(on){
   if(on)keepArena();
   document.documentElement.classList.toggle('ar98-death-hold',on);

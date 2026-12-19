@@ -53,8 +53,78 @@
   ar98DrawWarningEdges=function(ctx,run,...args){const out=nativeEdges.call(this,ctx,run,...args);try{draw(ctx,run);}catch(e){}return out;};
   window.AR97_HERO_TARGET={target};
  }
- // ---- 2. boss groggy gauge ----
- if(q.get('groggyGauge')!=='off'&&typeof AR98_BOSS_MELEE_GROGGY!=='undefined'&&AR98_BOSS_MELEE_GROGGY.enabled){
+ // ---- 3. unified boss HUD (top centre): name / thick HP bar with numbers / thin labelled groggy bar ----
+ // ?bossHud=previous keeps the earlier corner HP text and the 4-px gauge under the bar.
+ const unified=q.get('bossHud')!=='previous';
+ if(unified){
+  const G=typeof AR98_BOSS_MELEE_GROGGY!=='undefined'&&AR98_BOSS_MELEE_GROGGY.enabled&&q.get('groggyGauge')!=='off'?AR98_BOSS_MELEE_GROGGY:null;
+  const css=document.createElement('style');css.id='ar97-boss-hud-css';
+  css.textContent=`
+html #screen .s37-hud.s37-boss.ar97-bh{grid-template-columns:52px minmax(0,1fr) 72px!important;grid-template-rows:14px 17px 13px!important;column-gap:6px!important;row-gap:1px!important;align-content:center!important;padding:3px 6px!important}
+html #screen .ar97-bh .s37-meter{display:contents}
+html #screen .ar97-bh .s37-clock{grid-column:1;grid-row:1/3;align-self:center;font-size:15px!important}
+html #screen .ar97-bh .s37-name{grid-column:2;grid-row:1;text-align:center;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:14px}
+html #screen .ar97-bh #s37-health{grid-column:2;grid-row:2;position:relative;height:15px;align-self:center;border:1px solid #8a3340;background:#1a1016;box-sizing:border-box;overflow:hidden}
+html #screen .ar97-bh #s37-health>i{position:relative;z-index:2;background:linear-gradient(#e8505c,#b4263a);transition:none}
+html #screen .ar97-bh #s37-health>.ar97-bh-trail{position:absolute;left:0;top:0;bottom:0;z-index:1;background:#ffd7c4;transition:width .28s ease-out}
+html #screen .ar97-bh .ar97-bh-hp{position:absolute;z-index:3;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 0 #000,0 0 2px #000;letter-spacing:.2px;pointer-events:none}
+html #screen .ar97-bh .s37-status{grid-column:1;grid-row:3;font-size:9px;line-height:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;align-self:center}
+html #screen .ar97-bh .ar97-bh-gg{grid-column:2;grid-row:3;display:flex;align-items:center;gap:4px;height:12px;font-size:9px;font-weight:800;color:#ffe08a;line-height:12px}
+html #screen .ar97-bh .ar97-bh-gg[hidden]{display:none}
+html #screen .ar97-bh .ar97-bh-gg>span{flex:0 0 auto}
+html #screen .ar97-bh .ar97-bh-gg>div{position:relative;flex:1;height:5px;border:1px solid #6b5a22;background:#241f0c;box-sizing:border-box}
+html #screen .ar97-bh .ar97-bh-gg>div>b{position:absolute;right:0;top:0;bottom:0;width:0;background:#ffd24a}
+html #screen .ar97-bh .ar97-bh-gg.on>span{color:#fff;background:#b8860b;padding:0 4px;border-radius:2px}
+html #screen .s37-boss.ar97-bh .ar61-combat-progress{display:none!important}`;
+  document.head.append(css);
+  const hold=new WeakMap();
+  function build(header,bar){
+   header.classList.add('ar97-bh');
+   const trail=document.createElement('b');trail.className='ar97-bh-trail';bar.append(trail);
+   const hp=document.createElement('span');hp.className='ar97-bh-hp';bar.append(hp);
+   bar.setAttribute('aria-label','보스 체력');
+   const gg=document.createElement('div');gg.className='ar97-bh-gg';gg.hidden=true;gg.setAttribute('role','progressbar');gg.setAttribute('aria-label','보스 그로기 게이지');
+   gg.innerHTML='<span>그로기</span><div><b></b></div>';header.append(gg);
+   const st={boss:null,pct:100,trail:100,until:0,groggy:false,toastUntil:0,trailEl:trail,hpEl:hp,gg,label:gg.firstElementChild,fill:gg.querySelector('b')};
+   hold.set(bar,st);return st;
+  }
+  const nativeUpdate=s37Update;
+  s37Update=function(run){
+   const out=nativeUpdate.apply(this,arguments);
+   const bar=document.getElementById('s37-health'),header=bar?.closest('.s37-hud');if(!bar||!header)return out;
+   const st=hold.get(bar)||build(header,bar);
+   const type=G37_ROOMS[run.room],live=s37Boss(run),e=live||(type?run.enemies.find(x=>x.type===type):null);
+   const now=performance.now()/1000;
+   const hpNow=Math.max(0,Math.ceil(e?.hp||0)),max=Math.ceil(e?.maxHp||(type?enemyConfig(run,type).hp:0));
+   const pct=e&&max>0?clamp(hpNow/max*100,0,100):(live?100:0);
+   if(st.boss!==e){st.boss=e;st.pct=pct;st.trail=pct;st.until=0;st.groggy=false;st.toastUntil=0;}
+   if(pct<st.pct-1e-6){if(now>=st.until)st.trail=Math.max(st.trail,st.pct);st.until=now+.38;}
+   else if(pct>st.pct)st.trail=pct;
+   st.pct=pct;
+   if(now>=st.until)st.trail=pct;
+   bar.firstElementChild.style.width=pct+'%';
+   st.trailEl.style.width=Math.max(pct,st.trail)+'%';
+   const text=hpNow.toLocaleString('en-US')+' / '+max.toLocaleString('en-US');
+   if(st.hpEl.textContent!==text)st.hpEl.textContent=text;
+   // groggy row: only for bosses that already have a groggy gauge
+   const show=!!(G&&live&&G.isMain(run,live));st.gg.hidden=!show;
+   if(show){
+    const R=G.rules,in_=G.groggy(run,live);let p2,col='#ffd24a';
+    if(in_)p2=100;
+    else if(run.playtime<(live.bmgLockUntil??0)){p2=(1-(live.bmgLockUntil-run.playtime)/R.lockout)*100;col='#7d7a6a';}
+    else p2=Math.min(100,(live.bmgGauge||0)/(live.maxHp*R.gauge)*100);
+    if(in_&&!st.groggy)st.toastUntil=now+1.4;
+    st.groggy=in_;
+    st.fill.style.width=p2.toFixed(1)+'%';st.fill.style.background=in_?(Math.floor(now*6)%2?'#fff4c2':'#ffd24a'):col;
+    st.gg.setAttribute('aria-valuenow',String(Math.round(p2)));
+    const toast=in_&&now<st.toastUntil;st.gg.classList.toggle('on',toast);
+    const label=toast?'그로기 · 공격 기회':'그로기';if(st.label.textContent!==label)st.label.textContent=label;
+   }
+   return out;
+  };
+ }
+ // ---- 2. boss groggy gauge (previous layout) ----
+ if(!unified&&q.get('groggyGauge')!=='off'&&typeof AR98_BOSS_MELEE_GROGGY!=='undefined'&&AR98_BOSS_MELEE_GROGGY.enabled){
   const G=AR98_BOSS_MELEE_GROGGY,R=G.rules;
   const nativeUpdate=s37Update;
   s37Update=function(run){

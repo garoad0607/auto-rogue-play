@@ -211,6 +211,8 @@ const AR98_CAMPAIGN_FX = (() => {
    if(f.kind==='rootStart')F.clipped(c,h,()=>F.crack(c,h,.8,[col[3],col[1],col[0]]));
    return;
   }
+  // AR-97: campaign chapter-9 weave/link impacts are drawn by ar97-campaign-polish.js (poison lanes / puddle).
+  if(typeof AR97_CAMPAIGN_POLISH!=='undefined'&&AR97_CAMPAIGN_POLISH.c9)return;
   const frame=F.lineFrame(h),link=f.kind==='room09LinkB';
   F.clipped(c,h,()=>{
    const reach=link?F.phase((age+.02)/.09):1;
