@@ -14,18 +14,20 @@ const AR97_CAMPAIGN_POLISH=(()=>{
  // Rage state is read from the existing rules only (s37Rage, and the chapter-12 warden's room12.rageAt).
  function raging(run,e){
   // The renderer hands over a copied pose, so judge by the live unit with the same id: a dead boss never carries the rim.
-  if(!mainBoss(run,e)||run.scene!=='COMBAT')return false;
+  if(!e||run.scene!=='COMBAT')return false;
   const live=run.enemies.find(x=>x.id===e.id&&x.type===e.type);
   if(!live||live.dead||!(live.hp>0)||e.dead||!(e.hp>0))return false;
-  e=live;
-  if(e.type===ROOM12_BOSS&&run.room12?.rageAt!=null)return true;
-  return !!s37Rage(run,e);
+  if(run.mode==='tower')return !!live.ar97TowerPattern?.rage;   // tower: the pattern state that already doubles as the rage rule
+  if(run.ar90)return AR97_BOSS_RAGE.applies(run,live)&&AR97_BOSS_RAGE.age(run,live)>=0; // rift: the shared rage state (HP <= 30%)
+  if(!mainBoss(run,e))return false;
+  if(live.type===ROOM12_BOSS&&run.room12?.rageAt!=null)return true;
+  return !!s37Rage(run,live);
  }
  // The art is drawn once into a scratch canvas; a red copy of that exact silhouette is stamped 1-2 px around it,
  // then the art goes on top, so colours and warnings drawn later stay untouched (no CSS filters: they cost ~45 fps on mobile).
  let art=null,ax=null,tint=null,tx=null;
- function rimDraw(baseDraw,self,args){
-  const [ctx,e,size,run,originY]=args,m=ctx.getTransform(),cw=ctx.canvas.width,ch=ctx.canvas.height;
+ function rimDraw(baseDraw,self,args,bodyOnly){
+  const [ctx,e,size,run]=args,originY=args[4]??108/128,m=ctx.getTransform(),cw=ctx.canvas.width,ch=ctx.canvas.height;
   if(!art){art=document.createElement('canvas');ax=art.getContext('2d');tint=document.createElement('canvas');tx=tint.getContext('2d');}
   if(art.width!==cw||art.height!==ch){art.width=cw;art.height=ch;}
   const oy=originY*size,box=[[-size*1.5,oy-size*3],[size*2.5,oy-size*3],[-size*1.5,oy+size],[size*2.5,oy+size]].map(([x,y])=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]);
@@ -33,8 +35,9 @@ const AR97_CAMPAIGN_POLISH=(()=>{
   const x1=Math.min(cw,Math.ceil(Math.max(...box.map(q=>q[0])))),y1=Math.min(ch,Math.ceil(Math.max(...box.map(q=>q[1])))),bw=x1-x0,bh=y1-y0;
   if(bw<=0||bh<=0)return baseDraw.apply(self,args);
   ax.setTransform(1,0,0,1,0,0);ax.clearRect(x0,y0,bw,bh);ax.save();ax.beginPath();ax.rect(x0,y0,bw,bh);ax.clip();
-  ax.setTransform(m);ax.imageSmoothingEnabled=false;
+  ax.setTransform(m);ax.imageSmoothingEnabled=false;ax.filter=ctx.filter||'none';ax.globalAlpha=ctx.globalAlpha; // keep hit flashes / fades in the art
   let ok;try{ok=baseDraw.apply(self,[ax,...args.slice(1)]);}finally{ax.restore();}
+  if(bodyOnly)ok=true;
   if(!ok)return ok;
   if(tint.width<bw||tint.height<bh){tint.width=Math.max(tint.width,bw);tint.height=Math.max(tint.height,bh);}
   tx.setTransform(1,0,0,1,0,0);tx.globalCompositeOperation='source-over';tx.clearRect(0,0,bw,bh);tx.drawImage(art,x0,y0,bw,bh,0,0,bw,bh);
@@ -45,7 +48,7 @@ const AR97_CAMPAIGN_POLISH=(()=>{
   if(!low){ctx.globalAlpha=pulse*.35;for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2],[1.4,1.4],[-1.4,1.4],[1.4,-1.4],[-1.4,-1.4]])ctx.drawImage(tint,0,0,bw,bh,x0+dx*k,y0+dy*k,bw,bh);}
   ctx.globalAlpha=pulse;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])ctx.drawImage(tint,0,0,bw,bh,x0+dx*k,y0+dy*k,bw,bh);
   ctx.restore();
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(art,x0,y0,bw,bh,x0,y0,bw,bh);ctx.restore();
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false;ctx.drawImage(art,x0,y0,bw,bh,x0,y0,bw,bh);ctx.restore();
   return ok;
  }
  if(typeof AR97_CAMPAIGN_ART!=='undefined'){
@@ -56,12 +59,38 @@ const AR97_CAMPAIGN_POLISH=(()=>{
    return rimDraw(baseDraw,this,[...arguments]);
   };
  }
+ // Tower bosses: same rim around the drawn tower art while the tower boss pattern is raging.
+ if(typeof AR97_TOWER_REVIEW!=='undefined'){
+  const baseTower=AR97_TOWER_REVIEW.draw;
+  AR97_TOWER_REVIEW.draw=function(ctx,e,size,run){
+   if(ctx?.canvas!==appEls.canvas||run?.mode!=='tower'||!raging(run,e))return baseTower.apply(this,arguments);
+   return rimDraw(baseTower,this,[...arguments]);
+  };
+ }
  // The chapter-12 warden used the round crystal aura; in the campaign the rim replaces it.
  let suppressRound=false;
  const baseBody=drawRoom12UnitBody,baseRound=drawRoom12RageAura;
  drawRoom12UnitBody=function(ctx,e,size,run){
   const was=suppressRound;suppressRound=mainBoss(run,e);
-  try{return baseBody.apply(this,arguments);}finally{suppressRound=was;}
+  try{
+   // Rift bosses (hall / nest / altar / gate) are drawn by this body routine; their shared glow is drawn outside it,
+   // so the stamped silhouette is the boss art itself.
+   if(riftRim)return rimDraw(baseBody,this,[...arguments],true);
+   return baseBody.apply(this,arguments);
+  }finally{suppressRound=was;}
+ };
+ // Rift bosses: the rim replaces the original rage visuals (the helix/wing aura and the shared glow, front and back).
+ // Those are drawn by frozen helpers that read the shared rage clock, so for the duration of this synchronous draw call
+ // the clock is hidden from them and restored right after; simulation never runs inside a draw.
+ let riftRim=false;
+ const baseUnit=drawRoom12Unit;
+ drawRoom12Unit=function(ctx,e,size,run){
+  const s=run?.room12;
+  if(!(run?.ar90&&e?.type===ROOM12_BOSS&&s&&Number.isFinite(s.ar97RageAt)&&AR97_BOSS_RAGE.applies(run,e)))return baseUnit.apply(this,arguments);
+  const was=riftRim,clock=s.ar97RageAt;
+  riftRim=ctx?.canvas===appEls.canvas&&raging(run,e);
+  s.ar97RageAt=undefined;
+  try{return baseUnit.apply(this,arguments);}finally{s.ar97RageAt=clock;riftRim=was;}
  };
  drawRoom12RageAura=function(){if(suppressRound)return;return baseRound.apply(this,arguments);};
 
