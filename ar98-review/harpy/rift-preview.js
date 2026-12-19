@@ -925,7 +925,7 @@ updateCombatHUD=function(){
  const r=route(RUN), visible=RUN.roomTimer>=1 || RUN.ar90.stage===3;
  notice.hidden=!visible;
  const s=RUN.room12;
- const text=RUN.ar90.stage===1?(RUN.hazards.some(h=>h.pattern==='ar90Blast')?'변이 폭발 · 붉은 원 밖으로':'주황 표식 적은 처치 뒤 폭발해요'):
+ const text=RUN.ar90.stage===1?(RUN.ar90.k==='nest'?'보라 표식 적은 처치 뒤 박쥐로 분열해요':RUN.ar90.k==='altar'?hints.altar:RUN.hazards.some(h=>h.pattern==='ar90Blast')?'변이 폭발 · 붉은 원 밖으로':'주황 표식 적은 처치 뒤 폭발해요'):
  RUN.ar90.stage===2?(RUN.ar90.notice||r?.help):
  (RUN.ar90.pulse?(RUN.ar90.pulse.push?'밀쳐내기':'충격파 · 바깥 테두리 너머로'):s?.phase==='warn'&&s.kind===r?.kind?'주의: '+r.remaining:(r?.remaining+' 공략'));
  const st=RUN.ar90;const gateHint=st.extra?.kind==='sealTrial'?'봉인 지점 안에서 충전 '+Math.floor(st.extra.charge/2.25*100)+'%':st.mode==='gate'?(st.pulse?'충격파 · 원 바깥으로':st.extra?.kind==='raiseNest'?'둥지부터 파괴':s?.phase==='warn'?({eruption:'장판 예고',dash:'돌진 예고',summon:'소환 예고',sweep:'휩쓸기 예고'}[s.kind]||''):'공격 예고를 보고 피하세요.'):null;const progress=st.k==='altar'&&st.mode==='dungeon'?(st.shield>0?' · 보호막 해제 '+st.shield.toFixed(1)+'초':' · 충전 '+Math.floor(st.charge||0)+'%'):'';

@@ -154,6 +154,12 @@ const AR97_RIFT_CUES=(()=>{
    F.polygon(ctx,[[x,y-6],[x+5,y],[x,y+6],[x-5,y]],'#ff9a2e');
    F.rect(ctx,x-1,y-4,2,5,'#2a1206');F.rect(ctx,x-1,y+2,2,2,'#2a1206');
   }
+  // altar tier 10 dual spots: the '충전 %' label is redrawn above units so a boss standing on a spot cannot hide it.
+  if(st.k==='altar'&&st.dualZones)for(const z of st.dualZones){
+   const t='충전 '+Math.floor(z.charge)+'%';
+   ctx.save();ctx.font='16px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#0b1222';ctx.fillStyle='#fff';
+   ctx.strokeText(t,z.x,z.y+z.r+20);ctx.fillText(t,z.x,z.y+z.r+20);ctx.restore();
+  }
   // 3. a hero walking behind (north of) a totem is covered by it, as in depth order.
   for(const z of chargeSpots(run)){const h=run.hero;if(h.y<z.y&&z.y-h.y<56&&Math.abs(h.x-z.x)<30)totem(ctx,run,z,run.playtime);}
   return out;
@@ -189,17 +195,23 @@ const AR97_RIFT_CUES=(()=>{
   const out=baseCue.apply(this,arguments);
   if(!live(run))return out;
   const spots=chargeSpots(run);if(!spots.length)return out;
-  const m=c.getTransform(),W=w,H=h;
+  const m=c.getTransform(),W=w,H=h,placed=[];
   for(const s of spots){
    const sx=(s.x-camX)*z,sy=(s.y-camY)*z,rr=s.r*z;
    if(sx+rr>0&&sx-rr<W&&sy+rr>0&&sy-rr<H)continue; // any part of the spot on screen: no marker
    const ang=Math.atan2(sy-H/2,sx-W/2),dx=Math.cos(ang),dy=Math.sin(ang);
    const inset=38,d=Math.min((W/2-inset)/Math.max(.001,Math.abs(dx)),(H/2-inset)/Math.max(.001,Math.abs(dy)));
    const p={x:clamp(W/2+dx*d,inset,W-inset),y:clamp(H/2+dy*d,inset,H-inset)};
+   // two spots in the same direction (altar tier 10): step the later badge along the edge instead of stacking.
+   for(const q of placed)if(Math.hypot(p.x-q.x,p.y-q.y)<40){
+    if(Math.abs(dy)>=Math.abs(dx))p.x=clamp(q.x+(p.x>=W-inset-1?-40:40),inset,W-inset);else p.y=clamp(q.y+(p.y>=H-inset-1?-40:40),inset,H-inset);
+   }
    for(const o of avoidRects(c.canvas,run.playtime).map(o=>({x:(o.x-m.e)/m.a,y:(o.y-m.f)/m.d,w:o.w/m.a,h:o.h/m.d})))if(hits(p,o)){
     if(Math.abs(dy)>=Math.abs(dx))p.x=p.x<o.x+o.w/2?o.x-20:o.x+o.w+20;else p.y=p.y<o.y+o.h/2?o.y-20:o.y+o.h+20;
     p.x=clamp(p.x,inset,W-inset);p.y=clamp(p.y,inset,H-inset);
    }
+   placed.push(p);
+   const ang2=Math.atan2(sy-p.y,sx-p.x),ex=Math.cos(ang2),ey=Math.sin(ang2);
    const col=PAL[s.k];
    c.save();c.globalAlpha=.95;
    c.fillStyle='#0b1222d9';c.strokeStyle=col[0];c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,17,0,TAU);c.fill();c.stroke();
@@ -207,7 +219,7 @@ const AR97_RIFT_CUES=(()=>{
    F.polygon(c,[[p.x-5,p.y+8],[p.x-4,p.y-8],[p.x+4,p.y-8],[p.x+5,p.y+8]],col[1]);
    F.polygon(c,[[p.x-2,p.y+6],[p.x-2,p.y-6],[p.x+2,p.y-6],[p.x+2,p.y+6]],col[2]);
    // direction arrow just outside the badge, pointing at the spot
-   c.translate(p.x+dx*25,p.y+dy*25);c.rotate(ang);
+   c.translate(p.x+ex*25,p.y+ey*25);c.rotate(ang2);
    c.fillStyle=col[0];c.strokeStyle='#0b1222';c.lineWidth=2;c.beginPath();c.moveTo(8,0);c.lineTo(-5,-7);c.lineTo(-5,7);c.closePath();c.stroke();c.fill();
    c.restore();
   }
