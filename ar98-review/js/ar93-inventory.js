@@ -2,7 +2,7 @@ const AR93Inventory=(()=>{
  'use strict';
  const families=['ranged','ranged-magic','melee-magic','hybrid'];
  const stages=['base','advanced','ultimate'];
- let refreshing=false,scroll=0,upgrading=false;
+ let refreshing=false,scroll=0,upgrading=false,upgradeLockUntil=0; // AR-101: a quick second tap on the refreshed button must not pay for another level
  const art=(f,g,extra='')=>'<img class="ar93-icon '+extra+'" src="'+AR83UI.iconSrc(families[f]+'-'+stages[g])+'" width="64" height="64" alt="" draggable="false">';
  const cardName=(f,g)=>CONVERSION_DEV_GRADES[f+':'+g].label;
  const selected=()=>collectionDemo.family+':'+collectionDemo.grade;
@@ -103,11 +103,11 @@ const AR93Inventory=(()=>{
   };
   const b=main.querySelector('#ar91Upgrade');
   if(b&&canUpgrade)b.onclick=async()=>{
-   if(upgrading||b.disabled)return;
+   if(upgrading||b.disabled||performance.now()<upgradeLockUntil)return;
    upgrading=true;b.disabled=true;b.textContent='강화 중…';
    try{await upgrade(f,g,l);}catch{flash('기록을 저장하지 못했어요. 다시 시도해 주세요.');}
    finally{
-    upgrading=false;
+    upgrading=false;upgradeLockUntil=performance.now()+700;
     if(currentDialog==='collection'&&collectionDemo.tab==='convert'&&$('overlay')?.querySelector('.ar93-inventory')){
      refresh();$('ar91Upgrade')?.focus({preventScroll:true});
     }

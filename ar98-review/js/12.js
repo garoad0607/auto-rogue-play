@@ -133,6 +133,7 @@ const ROOM06 = (() => {
   function effect(ctx,run,fx) {
     if (sourceRoomIndex(run.room)!==5) return false;
     if (fx.type==='vfx' && fx.name==='boss_void_pierce_trace') {
+      if (run.mode==='tower'&&typeof AR98_TOWER_FX!=='undefined'&&AR98_TOWER_FX.stockThemed(run,'voidPierce')) return true; // themed tower lane replaces the stock trace (no double draw)
       if (run.mode==='campaign'&&!run.ar90&&run.room===5) return true; // A1: campaign ch6 line strike is drawn as floor embers (campaign-boss-fx.js)
       return Room06PierceVisual.draw(ctx,fx,{
         colors:run.mode==='campaign'&&!run.ar90&&run.room===5?['#A52D20','#FF7938','#FFE596','#D85025']:null,

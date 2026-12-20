@@ -13,11 +13,18 @@ const AR98_TOWER_FX = (() => {
   voidCleave:'R06',voidLane:'R06',voidRecall:'R06',voidGate:'R06',
   rootSpoke:'R09',rootBloom:'R09',rootWave:'R09',rootTrail:'R09'
  };
+ // Default (non-review) tower entry: the boss uses stock hazards, not the review-only ar97Tower_* deck.
+ // Only attacks whose stock shape matches a themed recipe are mapped (boss id + stock pattern -> existing recipe);
+ // everything else keeps its current display. Visual only: hazards, timing and damage are untouched.
+ const stockMap={R03:{bossCharge:'eyeMark'},R06:{voidPierce:'voidLane'}}; // bossMelee keeps its own slash art (no double draw)
+ const stockMode=run=>run?.mode==='tower'&&!!run.towerPlan?.boss&&!run.ar90&&!AR97_TOWER_BOSS.info(run);
+ const stockKind=(run,h)=>stockMode(run)?stockMap[run.towerPlan.templateId]?.[h.pattern]||null:null;
  const key=h=>(h.pattern||'').replace(/^ar97Tower_/,'').replace(/_\d+$/,'');
- function handles(run,h) { return !!AR97_TOWER_BOSS.info(run)&&handlers[key(h)]===run.towerPlan.templateId; }
+ function handles(run,h) { return !!AR97_TOWER_BOSS.info(run)?handlers[key(h)]===run.towerPlan.templateId:!!stockKind(run,h); }
  function impact(run,h) {
   if(!handles(run,h))return false;
-  return F.emit(run,handlers[key(h)],h,key(h),palettes[handlers[key(h)]],key(h)==='ironSlam');
+  const tpl=run.towerPlan.templateId,kind=AR97_TOWER_BOSS.info(run)?key(h):stockKind(run,h);
+  return F.emit(run,tpl,h,kind,palettes[tpl],kind==='ironSlam');
  }
  function ground(c,h,fn) { F.clipped(c,h,fn); }
  function ironTrack(c,f,age,motion) {
@@ -258,7 +265,7 @@ const AR98_TOWER_FX = (() => {
   else rootBloom(c,f,age,motion);
  }
  function draw(c,run) {
-  if(!AR97_TOWER_BOSS.info(run))return;
+  if(!AR97_TOWER_BOSS.info(run)&&!stockMode(run))return;
   const charged=new Set();
   for(const h of run.hazards) {
    if(!handles(run,h)||h.t<=0||h.t>h.warn*.3)continue;
@@ -271,5 +278,6 @@ const AR98_TOWER_FX = (() => {
   }
   F.draw(c,run,render,f=>f.boss.startsWith('R'));
  }
- return Object.freeze({handlers,key,handles,impact,draw,render});
+ const stockThemed=(run,pattern)=>!!stockKind(run,{pattern});
+ return Object.freeze({handlers,key,handles,impact,draw,render,stockThemed});
 })();
