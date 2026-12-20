@@ -26,6 +26,8 @@ const AR978BatPreview=(()=>{
  }
  const cache=new WeakMap(),strikes=new WeakMap(),hits=new WeakMap(),dead=new WeakMap(),afterDeaths=new WeakMap();
  const eligible=(r,e)=>!!select(r,e);
+ // CH2 sheets carry their own palette: the deep-room hue shift must not recolor a sheet chosen through appearanceByCampaignRoom.
+ const ownPalette=(r,e)=>{const c=select(r,e);return !!c&&!r.ar90&&r.mode==='campaign'&&!!c.group.appearanceByCampaignRoom?.[e.type]?.[r.room];};
  function slimeGround(ctx,r,e,size){
   if(!group(e)?.groundShadow||!eligible(r,e))return false;
   ctx.save();ctx.fillStyle='#080c17b0';ctx.beginPath();ctx.ellipse(0,3,size*.43,4.4,0,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -70,14 +72,20 @@ const AR978BatPreview=(()=>{
   if(state==='hit'&&showHit&&hit.first==null)hit.first=t;
   entries.set(e.id,{x:e.x,y:e.y,dir,side,t,move,warn,strikeUntil});
   const sx=cell*(state==='hit'?(side==='L'?0:1):dir);
-  const row=state==='move'?rowsByState.move[Math.floor(t*10)%2]:rowsByState[state];
+  const layout=AR978Atlas.layout(chosen.path);
+  const frame=state==='move'?Math.floor(t*10)%(layout?.moveFrames??2):0;
+  // Split only the existing 160 ms visual strike. Sustained dashes hold contact.
+  const recovery=state==='strike'&&!continuous&&layout?.recoveryRow!=null&&t-strike.t>=.08;
+  const attackPhase=warn?'anticipation':state==='strike'?(recovery?'recovery':'contact'):null;
+  const row=state==='move'?(frame<2?rowsByState.move[frame]:spec.rows+frame-2):
+   recovery?layout.recoveryRow:rowsByState[state];
   const sy=cell*row;
   const unit=size/logical, extent=unit*cell;
   const watching=watcherHover(r,e);
-  const hoverLift=watching?watcherLift(e.id,t)+([110,117,115,115,115,111][row]-110)*unit:0;
+  const hoverLift=watching?watcherLift(e.id,t)+([110,117,115,115,115,111][row<spec.rows?row:recovery?4:1+frame%2]-110)*unit:0;
   ctx.save();ctx.translate(size/2,size*(origin??.88)-hoverLift);
   ctx.drawImage(im,sx,sy,cell,cell,-pivot[0]*unit,-pivot[1]*unit,extent,extent);ctx.restore();
-  globalThis.ar978Record?.({state,t,gaitRow:state==='move'?row:null,species:key,flightY:batApplies(e)?-batLift(e.id,t):watching?-hoverLift:null,strikeTime:state==='strike'?strike.t:null,realAim:state==='strike'?strike.actualAngle:null,hitTime:state==='hit'&&showHit?hit.t:null,id:e.id,dir:directions[dir],hp:e.hp,distance:Math.hypot(r.hero.x-e.x,r.hero.y-e.y),x:e.x,y:e.y});
+  globalThis.ar978Record?.({state,t,attackPhase,atlasRow:row,gaitRow:state==='move'?row:null,species:key,flightY:batApplies(e)?-batLift(e.id,t):watching?-hoverLift:null,strikeTime:state==='strike'?strike.t:null,realAim:state==='strike'?strike.actualAngle:null,hitTime:state==='hit'&&showHit?hit.t:null,id:e.id,dir:directions[dir],hp:e.hp,distance:Math.hypot(r.hero.x-e.x,r.hero.y-e.y),x:e.x,y:e.y});
   return true;
  }
  function captureStrike(r,e,actualAngle=null){
@@ -156,5 +164,5 @@ const AR978BatPreview=(()=>{
    ctx.restore();
   }
  }
- return {slimeGround,watcherGround,watcherHover,watcherLift,barsOn,wraithDisplayScale,batApplies,batLift,batShadow,batDeathShift,legacyBatDeathShift,draw,captureStrike,captureHit,captureDeath,drawDeath,drawAfterDeaths,drawWarningLayer,eligible};
+ return {slimeGround,watcherGround,watcherHover,watcherLift,barsOn,wraithDisplayScale,batApplies,batLift,batShadow,batDeathShift,legacyBatDeathShift,draw,captureStrike,captureHit,captureDeath,drawDeath,drawAfterDeaths,drawWarningLayer,eligible,ownPalette};
 })();

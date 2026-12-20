@@ -71,7 +71,7 @@ const AR98_BOSS_DASH=(()=>{
    // R12c: render-only running gait so straight up/down dashes (no lean) still read as running.
    const step=r.playtime*2*Math.PI*7,vertical=Math.abs(Math.sin(p.angle));
    ctx.translate(0,-Math.round(Math.abs(Math.sin(step))*(2+2*vertical)*h/128*k));
-   ctx.rotate(Math.sin(step)*(2+2*vertical)*Math.PI/180*k);
+   // A5: the +-(2..4)deg gait rotation swayed the body left/right every 7Hz; keep only the vertical hop.
   }
   ctx.rotate(angle);ctx.rotate(p.angle);ctx.scale(1+(queen?.10:.06)*k,1-(queen?.06:.04)*k);ctx.rotate(-p.angle);
   if(p.flip)ctx.scale(-1,1);

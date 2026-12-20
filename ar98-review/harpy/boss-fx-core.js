@@ -44,7 +44,8 @@ const AR98_BOSS_FX = (() => {
    u: random(), v: random(), size: 2 + Math.floor(random() * 9), spin: random() * TAU
   }));
   const life = kind === 'ironSlam' ? .45 : kind === 'eyeMirror' ? .20 :
-   kind === 'rootSpoke' ? .52 : kind === 'rootWave' ? .35 : .38;
+   kind === 'rootSpoke' ? .52 : kind === 'rootWave' ? .35 :
+   kind === 'voidPierce' && boss === 'C6' ? .95 : .38; // A1: embers linger on the floor (visual only)
   s.events.push({boss, owner: h.owner, h: {...h}, kind, colors, at: run.playtime, life, bits});
   if (s.events.length > 40) s.events.shift();
   AR98_BOSSFX_DEBUG.event(run, boss, h.pattern, 'impact', h);

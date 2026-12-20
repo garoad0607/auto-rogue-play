@@ -166,12 +166,15 @@ const AR98_CAMPAIGN_FX = (() => {
   const h=f.h,col=f.colors;
   F.clipped(c,h,()=>{
    if(h.type==='line') {
-    F.crack(c,h,F.phase((age+.02)/.06),[col[1],col[0],col[3]]);
-    for(let i=0;i<9;i++) {
-     const [x,y]=F.lineFrame(h).point((i+.5)/9,0);
-     F.polygon(c,[[x-6,y+8],[x-2,y-15],[x+9,y-26*(1-p)],[x+4,y+5]],col[0]);
-     F.polygon(c,[[x-1,y+4],[x+1,y-10],[x+3,y-18*(1-p)]],col[2]);
-    }
+    // A2: black laser body with two thin red strands winding around it (back strands under the body, front strands over it).
+    const fr=F.lineFrame(h),hw=h.width*.34,fade=Math.min(1,Math.max(0,1-(age-.22)/.16)),k=Math.min(1,.4+age*12);
+    const strand=(front,color)=>{const n=Math.ceil(fr.length),sz=front?3:2;for(let s=0;s<2;s++)for(let i=0;i<=n;i++){const u=i/n,ph=u*fr.length/64*TAU-age*12+s*Math.PI,dep=Math.cos(ph);if((dep>=0)!==front)continue;const [x,y]=fr.point(u,Math.sin(ph)*hw*1.12);F.rect(c,x-1,y-1,sz,sz,color);}};
+    c.save();c.globalAlpha=fade;
+    strand(false,'#8a1230');
+    F.polygon(c,[fr.point(0,-hw*k),fr.point(1,-hw*k),fr.point(1,hw*k),fr.point(0,hw*k)],'#05030a');
+    for(const side of [-hw*k,hw*k]){const n=Math.ceil(fr.length/3);for(let i=0;i<n;i++){const [x,y]=fr.point((i+.5)/n,side);F.rect(c,x-1,y-1,2,2,'#3b2352');}}
+    strand(true,'#ff3b57');
+    c.restore();
    } else if(h.type==='ring') {
     // Inward shards converge within the annulus, then separate at the burst.
     for(let i=0;i<24;i++) {
@@ -189,11 +192,21 @@ const AR98_CAMPAIGN_FX = (() => {
   const h=f.h,col=f.colors;
   F.clipped(c,h,()=>{
    if(h.type==='line') {
-    F.crack(c,h,F.phase((age+.02)/.06),[col[1],col[0],col[3]]);
-    for(let i=0;i<10;i++) {
-     const [x,y]=F.lineFrame(h).point((i+.5)/10,0),rise=F.phase((age-i*.004+.03)/.09);
-     flame(c,x,y,h.width*.7,(25+15*(i%2))*rise*(1-p*.6),col,Math.floor(age*24)+i);
+    // A1: low scorched ground with embers that linger and fade (replaces the bright jagged beam + tall flames).
+    const fr=F.lineFrame(h),hw=h.width*.42,fade=Math.max(0,1-Math.max(0,age-.10)/Math.max(.2,f.life-.10)),hash=n=>{const x=Math.sin(n*127.1+h.x*.013+h.y*.029)*43758.5453;return x-Math.floor(x);};
+    c.save();c.globalAlpha=Math.min(1,.2+age*14)*fade*.62;
+    F.polygon(c,[fr.point(0,-hw),fr.point(1,-hw),fr.point(1,hw),fr.point(0,hw)],'#1b0b06');
+    c.globalAlpha=Math.min(1,.2+age*14)*fade*.9;
+    for(const side of [-hw,hw]){const n=Math.ceil(fr.length/4);for(let i=0;i<n;i++){const [x,y]=fr.point((i+.5)/n,side*(.92+.06*Math.sin(i*1.7)));F.rect(c,x-1,y-1,2,2,i%3?'#d9531e':'#ff8a2e');}}
+    const count=Math.round(fr.length/6);
+    for(let i=0;i<count;i++){
+     const u=hash(i*3+1),v=(hash(i*3+2)-.5)*2*hw*.9,flick=.5+.5*Math.sin(age*18+i*2.3),life=hash(i*3+3);
+     if(fade<=life*.7)continue;
+     const [x,y]=fr.point(u,v);c.globalAlpha=Math.min(1,fade*(.45+.55*flick));
+     F.rect(c,x,y,i%4?2:3,i%4?2:3,hash(i)<.35?'#ffd070':hash(i)<.7?'#ff8a2e':'#d9531e');
+     if(i%6===0&&age<.55)F.rect(c,x,y-3,2,3,'#ff6a1e'); // tiny low flame tongue
     }
+    c.restore();
    } else if(h.type==='ring') {
     for(let i=0;i<20;i++) {
      const a=i/20*TAU,r=(h.radius+h.inner)/2;

@@ -1,5 +1,5 @@
 const AR978Atlas=(()=>{
- let definition=null,ids=new Map(),state='loading';const images=new Map();
+ let definition=null,ids=new Map(),state='loading';const images=new Map(),layouts=new Map();
  const bundled=typeof document!=='undefined'?new URL('./',document.currentScript.src):null;
  const path=/^atlas\/[a-z][a-z0-9-]*_v[0-9]{3}\.webp$/;
  function validate(data){
@@ -11,6 +11,10 @@ const AR978Atlas=(()=>{
    groupKeys.add(g.key);numbers.add(g.number);
    if(g.active&&!Object.hasOwn(g.versions,g.active))throw Error('unknown active version '+g.key);
    if(Object.values(g.versions).some(v=>!path.test(v)))throw Error('invalid atlas path '+g.key);
+   for(const [version,layout] of Object.entries(g.animationByVersion??{})){
+    if(!Object.hasOwn(g.versions,version)||!Number.isSafeInteger(layout?.moveFrames)||layout.moveFrames<4||
+       (layout.recovery!==undefined&&typeof layout.recovery!=='boolean'))throw Error('invalid animation '+g.key+' '+version);
+   }
    for(const id of g.ids){if(map.has(id))throw Error('duplicate enemy '+id);map.set(id,g);}
    if(g.rift.some(id=>!g.ids.includes(id)))throw Error('invalid rift alias '+g.key);
    if((g.tower??[]).some(room=>!g.campaign.includes(room)))throw Error('invalid tower room '+g.key);
@@ -20,8 +24,15 @@ const AR978Atlas=(()=>{
   }
   return map;
  }
- function configure(data){ids=validate(data);definition=data;state='ready';return data;}
- const ready=bundled?fetch(new URL('atlas-manifest.json?v=ch2-art-v1',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
+ function configure(data){ids=validate(data);
+  layouts.clear();
+  for(const g of data.groups)for(const [version,layout] of Object.entries(g.animationByVersion??{})){
+   // Keep all nine original rows. Append gait frames 3..N, then optional attack recovery.
+   const rows=data.spec.rows+layout.moveFrames-2;
+   layouts.set(g.versions[version],{moveFrames:layout.moveFrames,recoveryRow:layout.recovery?rows:null,rows:rows+Number(!!layout.recovery)});
+  }
+  definition=data;state='ready';return data;}
+ const ready=bundled?fetch(new URL('atlas-manifest.json?v=ch2-int1',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
  const group=id=>ids.get(id);
  const spec=()=>definition?.spec??null;
  function selection(run,e,mode,q){
@@ -46,7 +57,7 @@ const AR978Atlas=(()=>{
   if(!images.has(ref)){const img=new Image();img.decoding='async';img.src=new URL(ref,bundled).href;images.set(ref,img);}
   return images.get(ref);
  }
- function atlas(ref){const a=file(ref),s=spec();return a?.complete&&a.naturalWidth===s?.cell*s.cols&&a.naturalHeight===s?.cell*s.rows?a:null;}
- return {ready,configure,validate,group,spec,selection,file,atlas,data:()=>definition,status:()=>state};
+ function atlas(ref){const a=file(ref),s=spec();return a?.complete&&a.naturalWidth===s?.cell*s.cols&&a.naturalHeight===s?.cell*(layouts.get(ref)?.rows??s.rows)?a:null;}
+ return {ready,configure,validate,group,spec,selection,file,atlas,layout:ref=>layouts.get(ref),data:()=>definition,status:()=>state};
 })();
 if(typeof module!=='undefined')module.exports=AR978Atlas;

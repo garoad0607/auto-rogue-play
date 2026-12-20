@@ -282,7 +282,7 @@ const ar46Line=(x,y,u,v)=>{const l=Math.hypot(u-x,v-y);return[l,d=>[x+(u-x)*d/l,
  const facingIndex={down:0,right:1,up:2,left:3}[dir]||0;
  const frame=isHero?0:e.windup>0?5+t%3:t%8;
  // Masked flash: brighten only nontransparent sprite pixels, never draw AABB overlays.
- const tint=!isHero&&isChapter3Room(run.room)&&!(typeof AR97_BOSS_PACK!=='undefined'&&AR97_BOSS_PACK.ready()&&AR97_BOSS_PACK.spec(run,e))?'hue-rotate(95deg) saturate(1.35)':'';
+ const tint=!isHero&&isChapter3Room(run.room)&&!(typeof AR97_BOSS_PACK!=='undefined'&&AR97_BOSS_PACK.ready()&&AR97_BOSS_PACK.spec(run,e))&&!(typeof AR978BatPreview!=='undefined'&&AR978BatPreview.ownPalette(run,e))?'hue-rotate(95deg) saturate(1.35)':'';
  const ar98EndBreath=isHero?()=>{}:AR98_BREATH.begin(ctx,run,e,ar98BreathFoot);
  const ar98EndPicture=AR98_HERO_OCCLUSION.unit(ar98Occlusion,isHero);
  const endSummonArt=typeof AR98_SUMMON_ART!=='undefined'&&!isHero?AR98_SUMMON_ART.begin(ctx,run,e):()=>{};
