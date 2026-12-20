@@ -553,7 +553,7 @@ const AR40=(()=>{
    if(hurtHero(run,p.damage,'impBolt'))run.effects.push({x:p.x,y:p.y,t:.5,life:.5,type:'impImpact'});
    p.t=0;
   }
-  if(p.ar40Remaining<=EPS)p.t=0;
+  if(p.ar40Remaining<=EPS){if(p.t>0&&!hit)run.effects.push({x:p.x,y:p.y,t:.22,life:.22,type:'ar98BoltFade',radius:p.radius,vx:p.vx,vy:p.vy,boltType:p.type});p.t=0;} // render-only: stop at telegraph end and fade (damage boundary unchanged)
   return true;
  }
  const nativeLaunch=launchRangedArrow;
