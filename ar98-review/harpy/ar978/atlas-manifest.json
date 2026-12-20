@@ -63,7 +63,8 @@
       "versions": {
         "v001": "atlas/bat_v001.webp",
         "v002": "atlas/bat_v002.webp",
-        "v003": "atlas/bat_v003.webp"
+        "v003": "atlas/bat_v003.webp",
+        "v004": "atlas/bat_v004.webp"
       },
       "campaign": [
         0,
@@ -93,7 +94,21 @@
         0,
         1,
         4
-      ]
+      ],
+      "appearanceByCampaignRoom": {
+        "BAT_R1": {
+          "12": "v004"
+        },
+        "BAT_R2": {
+          "13": "v004"
+        },
+        "BAT_R4": {
+          "15": "v004"
+        },
+        "BAT_R5": {
+          "16": "v004"
+        }
+      }
     },
     {
       "key": "wraith",
@@ -116,7 +131,8 @@
       "active": "v002",
       "versions": {
         "v001": "atlas/wraith_v001.webp",
-        "v002": "atlas/wraith_v002.webp"
+        "v002": "atlas/wraith_v002.webp",
+        "v003": "atlas/wraith_v003.webp"
       },
       "campaign": [
         1,
@@ -137,7 +153,18 @@
       "tower": [
         1,
         4
-      ]
+      ],
+      "appearanceByCampaignRoom": {
+        "SKELETON_R2": {
+          "13": "v003"
+        },
+        "SKELETON_R4": {
+          "15": "v003"
+        },
+        "SKELETON_R5": {
+          "16": "v003"
+        }
+      }
     },
     {
       "key": "imp",
@@ -162,7 +189,9 @@
         "v001": "atlas/imp_v001.webp",
         "v002": "atlas/imp_v002.webp",
         "v003": "atlas/imp_v003.webp",
-        "v004": "atlas/imp_v004.webp"
+        "v004": "atlas/imp_v004.webp",
+        "v005": "atlas/imp_v005.webp",
+        "v006": "atlas/imp_v006.webp"
       },
       "campaign": [
         3,
@@ -182,7 +211,13 @@
       "appearanceByCampaignRoom": {
         "SUMMON_IMP": {
           "5": "v003",
-          "17": "v004"
+          "17": "v006"
+        },
+        "IMP_R4": {
+          "15": "v005"
+        },
+        "IMP_R5": {
+          "16": "v005"
         }
       },
       "tower": [
@@ -210,7 +245,9 @@
       "versions": {
         "v001": "atlas/slime_v001.webp",
         "v002": "atlas/slime_v002.webp",
-        "v003": "atlas/slime_v003.webp"
+        "v003": "atlas/slime_v003.webp",
+        "v004": "atlas/slime_v004.webp",
+        "v005": "atlas/slime_v005.webp"
       },
       "campaign": [
         0,
@@ -229,7 +266,10 @@
       "appearanceByCampaignRoom": {
         "SUMMON_SLIME": {
           "2": "v003",
-          "14": "v003"
+          "14": "v005"
+        },
+        "SLIME_R1": {
+          "12": "v004"
         }
       },
       "tower": [
@@ -255,7 +295,8 @@
       },
       "active": "v003",
       "versions": {
-        "v003": "atlas/ogre_v003.webp"
+        "v003": "atlas/ogre_v003.webp",
+        "v004": "atlas/ogre_v004.webp"
       },
       "campaign": [
         1,
@@ -276,7 +317,15 @@
       "tower": [
         1,
         4
-      ]
+      ],
+      "appearanceByCampaignRoom": {
+        "ELITE_OGRE": {
+          "13": "v004"
+        },
+        "ELITE_OGRE_R5": {
+          "16": "v004"
+        }
+      }
     },
     {
       "key": "sporeling",
@@ -476,7 +525,8 @@
         "v001": "atlas/abyss-stalker_v001.webp",
         "v002": "atlas/abyss-stalker_v002.webp",
         "v003": "atlas/abyss-stalker_v003.webp",
-        "v004": "atlas/abyss-stalker_v004.webp"
+        "v004": "atlas/abyss-stalker_v004.webp",
+        "v005": "atlas/abyss-stalker_v005.webp"
       },
       "campaign": [
         9
@@ -485,7 +535,12 @@
       "status": "review",
       "number": 11,
       "baseWidth": 72,
-      "tower": []
+      "tower": [],
+      "appearanceByCampaignRoom": {
+        "ABYSS_STALKER_R10": {
+          "9": "v005"
+        }
+      }
     },
     {
       "key": "void-watcher",
@@ -508,7 +563,8 @@
       "versions": {
         "v001": "atlas/void-watcher_v001.webp",
         "v002": "atlas/void-watcher_v002.webp",
-        "v003": "atlas/void-watcher_v003.webp"
+        "v003": "atlas/void-watcher_v003.webp",
+        "v004": "atlas/void-watcher_v004.webp"
       },
       "campaign": [
         9
@@ -518,7 +574,12 @@
       "number": 12,
       "baseWidth": 96,
       "hoverProfile": "void-watch",
-      "tower": []
+      "tower": [],
+      "appearanceByCampaignRoom": {
+        "VOID_WATCHER_R10": {
+          "9": "v004"
+        }
+      }
     },
     {
       "key": "rift-executioner",
@@ -540,7 +601,8 @@
       "active": "v002",
       "versions": {
         "v001": "atlas/rift-executioner_v001.webp",
-        "v002": "atlas/rift-executioner_v002.webp"
+        "v002": "atlas/rift-executioner_v002.webp",
+        "v003": "atlas/rift-executioner_v003.webp"
       },
       "campaign": [
         9
@@ -549,7 +611,12 @@
       "status": "review",
       "number": 13,
       "baseWidth": 126,
-      "tower": []
+      "tower": [],
+      "appearanceByCampaignRoom": {
+        "RIFT_EXECUTIONER_R10": {
+          "9": "v003"
+        }
+      }
     },
     {
       "key": "rift-rusher",
@@ -572,7 +639,8 @@
       "versions": {
         "v001": "atlas/rift-rusher_v001.webp",
         "v002": "atlas/rift-rusher_v002.webp",
-        "v004": "atlas/rift-rusher_v004.webp"
+        "v004": "atlas/rift-rusher_v004.webp",
+        "v006": "atlas/rift-rusher_v006.webp"
       },
       "campaign": [
         10
@@ -583,7 +651,12 @@
       "baseWidth": 100,
       "tower": [
         10
-      ]
+      ],
+      "appearanceByCampaignRoom": {
+        "RIFT_RUSHER_R11": {
+          "10": "v006"
+        }
+      }
     },
     {
       "key": "rift-arcanist",
@@ -605,7 +678,8 @@
       "active": "v002",
       "versions": {
         "v001": "atlas/rift-arcanist_v001.webp",
-        "v002": "atlas/rift-arcanist_v002.webp"
+        "v002": "atlas/rift-arcanist_v002.webp",
+        "v006": "atlas/rift-arcanist_v006.webp"
       },
       "campaign": [
         10
@@ -616,7 +690,12 @@
       "baseWidth": 110,
       "tower": [
         10
-      ]
+      ],
+      "appearanceByCampaignRoom": {
+        "RIFT_ARCANIST_R11": {
+          "10": "v006"
+        }
+      }
     },
     {
       "key": "rift-bulwark",
@@ -639,7 +718,8 @@
       "versions": {
         "v001": "atlas/rift-bulwark_v001.webp",
         "v002": "atlas/rift-bulwark_v002.webp",
-        "v004": "atlas/rift-bulwark_v004.webp"
+        "v004": "atlas/rift-bulwark_v004.webp",
+        "v006": "atlas/rift-bulwark_v006.webp"
       },
       "campaign": [
         10
@@ -650,7 +730,12 @@
       "baseWidth": 132,
       "tower": [
         10
-      ]
+      ],
+      "appearanceByCampaignRoom": {
+        "RIFT_BULWARK_R11": {
+          "10": "v006"
+        }
+      }
     },
     {
       "key": "rift-summon",
@@ -675,7 +760,8 @@
         "v002": "atlas/rift-summon_v002.webp",
         "v003": "atlas/rift-summon_v003.webp",
         "v004": "atlas/rift-summon_v004.webp",
-        "v005": "atlas/rift-summon_v005.webp"
+        "v005": "atlas/rift-summon_v005.webp",
+        "v006": "atlas/rift-summon_v006.webp"
       },
       "campaign": [
         11
@@ -684,7 +770,12 @@
       "status": "review",
       "number": 17,
       "baseWidth": 65,
-      "tower": []
+      "tower": [],
+      "appearanceByCampaignRoom": {
+        "RIFT_SUMMON_R12": {
+          "11": "v006"
+        }
+      }
     }
   ]
 }
