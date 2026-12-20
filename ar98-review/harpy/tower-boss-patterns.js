@@ -132,5 +132,11 @@ const AR97_TOWER_BOSS=(()=>{
    return result;
   };
  }
- return Object.freeze({enabled,info,matches,phase,specs,recent});
+ // AR-97 B: groggy ends the current cast (remaining signature beats included) the same way its last beat would.
+ function cancel(r,e){
+  const s=phase(r,e);if(!s||s.kind!=='warn')return false;
+  delete s.sig;delete s.sigIndex;delete s.beat;
+  s.kind='recover';s.left=.62;s.label='빈틈';return true;
+ }
+ return Object.freeze({enabled,info,matches,phase,specs,recent,cancel});
 })();

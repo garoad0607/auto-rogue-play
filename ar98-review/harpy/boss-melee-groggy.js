@@ -12,6 +12,8 @@ const AR98_BOSS_MELEE_GROGGY=(()=>{
  // Bosses that keep their attack in their own state (not run.hazards): drop it so nothing resumes unannounced.
  function cancelOwnCast(run,e){
   if(run.room===8&&e.type==='MYCO_WEAVER_R9'&&run.room09State?.cast&&typeof cancelRoom09Cast==='function')cancelRoom09Cast(run,'bmgGroggy');
+  if(typeof AR97_TOWER_BOSS==='object')AR97_TOWER_BOSS.cancel(run,e);
+  if(typeof AR98_RIFT_GROGGY_CANCEL==='function')AR98_RIFT_GROGGY_CANCEL(run,e);
   const s=run.room12;
   if(e.type===ROOM12_BOSS&&s&&s.kind&&s.kind!=='summon'&&['warn','dash','erupt'].includes(s.phase)&&typeof room12Recover==='function'){
    if(s.g37Id&&typeof g37End==='function')g37End(run,s.g37Id);

@@ -1628,6 +1628,19 @@ window.ar98OpenScene=function(scene){
  }
  return false;
 };
+// AR-97 B: groggy drops the boss's own in-progress rift attack (shockwave, dive, returning feathers,
+// chase/pull/nest steps) so it neither lands during groggy nor resumes afterwards. sealTrial is a
+// player objective, not an attack, and is kept. Already placed nests and fired projectiles are untouched.
+window.AR98_RIFT_GROGGY_CANCEL=function(run,e){
+ const st=run?.ar90,s=run?.room12;
+ if(!st||st.stage!==3||!s||e?.type!==ROOM12_BOSS)return false;
+ const extra=st.extra&&st.extra.kind!=='sealTrial';
+ if(!st.dive&&!st.feathers&&!st.pulse&&!extra)return false;
+ st.dive=null;st.feathers=null;st.pulse=null;if(extra)st.extra=null;
+ hallEndDodge(run);
+ s.kind=null;s.phase='wait';s.left=waitForNext(run,s);s.walking=false;s.ar97ChainSweep=false;s.ar97LandingCounter=false;
+ return true;
+};
 window.AR98_RIFT_NATIVE=Object.freeze({pulse:Object.freeze({...PULSE}),pull:Object.freeze({...PULL}),deck:run=>patternOrder(run,run.room12||{}).slice()});
 void initialize();
 })();
