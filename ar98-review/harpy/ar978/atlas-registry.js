@@ -32,7 +32,7 @@ const AR978Atlas=(()=>{
    layouts.set(g.versions[version],{moveFrames:layout.moveFrames,recoveryRow:layout.recovery?rows:null,rows:rows+Number(!!layout.recovery)});
   }
   definition=data;state='ready';return data;}
- const ready=bundled?fetch(new URL('atlas-manifest.json?v=ch2-owner-sheets1',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
+ const ready=bundled?fetch(new URL('atlas-manifest.json?v=ch2-r10-r11-monsters2',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
  const group=id=>ids.get(id);
  const spec=()=>definition?.spec??null;
  function selection(run,e,mode,q){

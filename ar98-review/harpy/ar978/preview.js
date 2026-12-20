@@ -164,5 +164,14 @@ const AR978BatPreview=(()=>{
    ctx.restore();
   }
  }
- return {slimeGround,watcherGround,watcherHover,watcherLift,barsOn,wraithDisplayScale,batApplies,batLift,batShadow,batDeathShift,legacyBatDeathShift,draw,captureStrike,captureHit,captureDeath,drawDeath,drawAfterDeaths,drawWarningLayer,eligible,ownPalette};
+ // Only the newly authored campaign R10 executioner replaces its boss-death
+ // snapshot with atlas poses. Keep the last rendered L/R side at the same pivot.
+ function executionerDeathSource(r,e){
+  if(r.mode!=='campaign'||r.ar90||r.room!==9||e.type!=='RIFT_EXECUTIONER_R10')return null;
+  const chosen=select(r,e);
+  if(chosen?.path!=='atlas/rift-executioner_v004.webp')return null;
+  const image=AR978Atlas.atlas(chosen.path);if(!image)return null;
+  return {image,path:chosen.path,spec:AR978Atlas.spec(),side:forRun(r).get(e.id)?.side??horizontal(n(Math.atan2(r.hero.y-e.y,r.hero.x-e.x)))};
+ }
+ return {slimeGround,watcherGround,watcherHover,watcherLift,barsOn,wraithDisplayScale,batApplies,batLift,batShadow,batDeathShift,legacyBatDeathShift,draw,captureStrike,captureHit,captureDeath,drawDeath,drawAfterDeaths,drawWarningLayer,eligible,ownPalette,executionerDeathSource};
 })();

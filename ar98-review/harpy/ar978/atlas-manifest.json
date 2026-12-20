@@ -545,7 +545,8 @@
         "v002": "atlas/abyss-stalker_v002.webp",
         "v003": "atlas/abyss-stalker_v003.webp",
         "v004": "atlas/abyss-stalker_v004.webp",
-        "v005": "atlas/abyss-stalker_v005.webp"
+        "v005": "atlas/abyss-stalker_v005.webp",
+        "v006": "atlas/abyss-stalker_v006.webp"
       },
       "campaign": [
         9
@@ -557,7 +558,12 @@
       "tower": [],
       "appearanceByCampaignRoom": {
         "ABYSS_STALKER_R10": {
-          "9": "v005"
+          "9": "v006"
+        }
+      },
+      "animationByVersion": {
+        "v006": {
+          "moveFrames": 4
         }
       }
     },
@@ -583,7 +589,8 @@
         "v001": "atlas/void-watcher_v001.webp",
         "v002": "atlas/void-watcher_v002.webp",
         "v003": "atlas/void-watcher_v003.webp",
-        "v004": "atlas/void-watcher_v004.webp"
+        "v004": "atlas/void-watcher_v004.webp",
+        "v005": "atlas/void-watcher_v005.webp"
       },
       "campaign": [
         9
@@ -596,7 +603,12 @@
       "tower": [],
       "appearanceByCampaignRoom": {
         "VOID_WATCHER_R10": {
-          "9": "v004"
+          "9": "v005"
+        }
+      },
+      "animationByVersion": {
+        "v005": {
+          "moveFrames": 4
         }
       }
     },
@@ -621,7 +633,8 @@
       "versions": {
         "v001": "atlas/rift-executioner_v001.webp",
         "v002": "atlas/rift-executioner_v002.webp",
-        "v003": "atlas/rift-executioner_v003.webp"
+        "v003": "atlas/rift-executioner_v003.webp",
+        "v004": "atlas/rift-executioner_v004.webp"
       },
       "campaign": [
         9
@@ -633,7 +646,12 @@
       "tower": [],
       "appearanceByCampaignRoom": {
         "RIFT_EXECUTIONER_R10": {
-          "9": "v003"
+          "9": "v004"
+        }
+      },
+      "animationByVersion": {
+        "v004": {
+          "moveFrames": 4
         }
       }
     },
@@ -659,7 +677,8 @@
         "v001": "atlas/rift-rusher_v001.webp",
         "v002": "atlas/rift-rusher_v002.webp",
         "v004": "atlas/rift-rusher_v004.webp",
-        "v006": "atlas/rift-rusher_v006.webp"
+        "v006": "atlas/rift-rusher_v006.webp",
+        "v007": "atlas/rift-rusher_v007.webp"
       },
       "campaign": [
         10
@@ -673,7 +692,12 @@
       ],
       "appearanceByCampaignRoom": {
         "RIFT_RUSHER_R11": {
-          "10": "v006"
+          "10": "v007"
+        }
+      },
+      "animationByVersion": {
+        "v007": {
+          "moveFrames": 4
         }
       }
     },
@@ -698,7 +722,8 @@
       "versions": {
         "v001": "atlas/rift-arcanist_v001.webp",
         "v002": "atlas/rift-arcanist_v002.webp",
-        "v006": "atlas/rift-arcanist_v006.webp"
+        "v006": "atlas/rift-arcanist_v006.webp",
+        "v007": "atlas/rift-arcanist_v007.webp"
       },
       "campaign": [
         10
@@ -712,7 +737,12 @@
       ],
       "appearanceByCampaignRoom": {
         "RIFT_ARCANIST_R11": {
-          "10": "v006"
+          "10": "v007"
+        }
+      },
+      "animationByVersion": {
+        "v007": {
+          "moveFrames": 4
         }
       }
     },
@@ -738,7 +768,8 @@
         "v001": "atlas/rift-bulwark_v001.webp",
         "v002": "atlas/rift-bulwark_v002.webp",
         "v004": "atlas/rift-bulwark_v004.webp",
-        "v006": "atlas/rift-bulwark_v006.webp"
+        "v006": "atlas/rift-bulwark_v006.webp",
+        "v007": "atlas/rift-bulwark_v007.webp"
       },
       "campaign": [
         10
@@ -752,7 +783,12 @@
       ],
       "appearanceByCampaignRoom": {
         "RIFT_BULWARK_R11": {
-          "10": "v006"
+          "10": "v007"
+        }
+      },
+      "animationByVersion": {
+        "v007": {
+          "moveFrames": 4
         }
       }
     },

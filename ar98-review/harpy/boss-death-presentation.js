@@ -26,6 +26,7 @@ const AR97_BOSS_DEATH=(()=>{
     !!(ten&&(AR978BatPreview.draw(ctx,run,pose,size,oy)||(ROOM10_VISUAL.enemy(ctx,pose,run,size),true)));
   finishBreath();
   if(!bodyDrawn)return null;
+  const source=ten?AR978BatPreview.executionerDeathSource?.(run,e):null;
   // Measure the captured body's lowest opaque pixel, rather than invent a hover offset.
   const airborne=rift==='hall'||tower?.cell===0;
   let hover=0;
@@ -44,7 +45,7 @@ const AR97_BOSS_DEATH=(()=>{
     !(rift==='nest'&&AR97_NEST_QUEEN.ground(g,e,size,run))&&!(rift&&AR97_BOSS_PACK.ground(g,e,size,run))){
    g.fillStyle='#04071388';g.beginPath();g.ellipse(0,5,size*.4,9,0,0,Math.PI*2);g.fill();
   }
-  return {im,shadow,hover,wide:rift==='nest'||e.type==='MYCO_WEAVER_R9'||tower?.cell===0,x:e.x,y:e.y,kind:tower?'tower':camp?'campaign':rift,
+  return {im,shadow,hover,authoredSource:source,deathSource:source?.path,deathSide:source?.side,wide:rift==='nest'||e.type==='MYCO_WEAVER_R9'||tower?.cell===0,x:e.x,y:e.y,kind:tower?'tower':camp?'campaign':rift,
    type:e.type,room:run.room,id:e.id,color,size,lean:Number.isFinite(run.hero?.x)&&run.hero.x!==e.x?(run.hero.x<e.x?1:-1):(Math.cos(e.facing??0)>=0?1:-1)};
  }
  function queenDeath(run,e){
@@ -56,6 +57,19 @@ const AR97_BOSS_DEATH=(()=>{
   data.started=performance.now();byRun.set(run.runId,data);
  }
  function mark(run,e,data){if(!data)return;
+  // Bake the three poses only on a lethal hit; keep the existing death clock,
+  // motion sampler, fade and settlement hold for this one selected atlas.
+  if(data.authoredSource){
+   const source=data.authoredSource;
+   data.authoredDeath=source.spec.rowsByState.death.map(row=>{
+    const frame=document.createElement('canvas');frame.width=frame.height=384;
+    const c=frame.getContext('2d'),{cell,logical,pivot}=source.spec,unit=data.size/logical;
+    c.imageSmoothingEnabled=false;
+    c.drawImage(source.image,source.side==='L'?0:cell,row*cell,cell,cell,
+     center-pivot[0]*unit,groundY-pivot[1]*unit,cell*unit,cell*unit);
+    return frame;
+   });
+  }
   let fx=null;
   for(let i=run.effects.length-1;i>=0;i--){
    const x=run.effects[i];if(x.type==='spriteDeath'&&x.unitType===e.type&&x.x===e.x&&x.y===e.y){fx=x;break;}
@@ -76,7 +90,9 @@ const AR97_BOSS_DEATH=(()=>{
   const age=Math.max(0,duration-fx.t),s=AR98_DEATH_MOTION.sample(age,{wide:d.wide,hover:d.hover,sign:d.lean});
   ctx.save();ctx.filter='none';ctx.globalAlpha=s.alpha;
   ctx.drawImage(d.shadow,Math.round(d.x)-center,Math.round(d.y)-groundY);ctx.restore();
-  AR98_DEATH_MOTION.body(ctx,d.im,Math.round(d.x),Math.round(d.y),s,{px:center,py:groundY,hover:d.hover});
+  const frame=Math.min(2,Math.floor(age/duration*3));
+  AR98_DEATH_MOTION.body(ctx,d.authoredDeath?.[frame]??d.im,Math.round(d.x),Math.round(d.y),s,{px:center,py:groundY,hover:d.hover});
+  if(d.authoredDeath)globalThis.ar978Record?.({state:'death'+frame,atlasRow:6+frame,species:'rift-executioner',id:d.id,t:run.playtime,x:d.x,y:d.y,side:d.deathSide,source:d.deathSource});
   return true;
  }
  const hurt=hurtEnemy;
