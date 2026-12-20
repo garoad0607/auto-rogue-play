@@ -303,8 +303,9 @@ function ar98WarningAt(run,x,y){
  });
 }
 function ar98DrawWarningEdges(ctx,run){
- if(!FX.original)for(const q of r7bCollect(run))r7bDraw(ctx,q,run.settings.lowFx,true);
- for(const q of ar98WarningRegions(run)){if(!FX.original&&r7bEligible(run,q)&&(run.hazards.includes(q)||q.key!=null))continue;ctx.save();ctx.globalAlpha=1;ctx.setLineDash([]);ctx.beginPath();ar98RegionPath(ctx,q);ctx.lineWidth=6;ctx.strokeStyle='#29121b';ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle='#ffe2bd';ctx.stroke();ctx.restore();}
+ const c6=q=>typeof AR97_CAMPAIGN_POLISH!=='undefined'&&AR97_CAMPAIGN_POLISH.c6Band?.(run,q.key&&q.key.pattern?q.key:q);
+ if(!FX.original)for(const q of r7bCollect(run))if(!c6(q))r7bDraw(ctx,q,run.settings.lowFx,true);
+ for(const q of ar98WarningRegions(run)){if(c6(q))continue;if(!FX.original&&r7bEligible(run,q)&&(run.hazards.includes(q)||q.key!=null))continue;ctx.save();ctx.globalAlpha=1;ctx.setLineDash([]);ctx.beginPath();ar98RegionPath(ctx,q);ctx.lineWidth=6;ctx.strokeStyle='#29121b';ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle='#ffe2bd';ctx.stroke();ctx.restore();}
 }
 // Two clipped draws, no offscreen canvas/compositing. Each exclusion clip keeps
 // overlapping warnings from multiplying attenuation more than once.

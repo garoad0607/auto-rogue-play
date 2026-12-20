@@ -275,6 +275,17 @@ const AR97_CAMPAIGN_POLISH=(()=>{
   ROOM09_VISUAL.drawWeaves=function(ctx,run){if(!C9(run))return baseWeaves.apply(this,arguments);};
  }
 
+ const c6Band=(run,h)=>!previous&&campaign(run)&&run.room===5&&h?.pattern==='voidRing'&&h.inner>0;
+ // Strike: the ember flash is the only effect. The stock abyss vfx and the campaign fire-pillar ring added by the same strike are dropped (damage code untouched).
+ const baseHazards=updateHazards;
+ updateHazards=function(run,dt){
+  if(previous||!campaign(run)||run.room!==5||!run.hazards.some(h=>h.pattern==='voidRing'&&h.t<=dt))return baseHazards.apply(this,arguments);
+  const effects=new Set(run.effects),events=new Set(AR98_BOSS_FX.state(run).events);
+  const out=baseHazards.apply(this,arguments);
+  run.effects=run.effects.filter(f=>effects.has(f)||f.name!=='boss_abyss_aoe');
+  const st=AR98_BOSS_FX.state(run);st.events=st.events.filter(f=>events.has(f)||f.h?.pattern!=='voidRing');
+  return out;
+ };
  // floor layer for the chapter-6 band (warning) and its strike flare
  const baseFloor=drawCommonRewardFx;
  drawCommonRewardFx=function(ctx,run){
@@ -286,5 +297,5 @@ const AR97_CAMPAIGN_POLISH=(()=>{
   return out;
  };
 
- return Object.freeze({previous,raging,c9:true});
+ return Object.freeze({previous,raging,c9:true,c6Band});
 })();

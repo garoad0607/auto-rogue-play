@@ -141,7 +141,7 @@ let camX=clamp(tx-w/(2*z),0,Math.max(0,960-w/z));
  if(!bossVictory&&run.room===10)ROOM11_COMPOSITE.visual.drawWarnings(ctx,run);
  if(!bossVictory&&run.room===8)ROOM09_VISUAL.drawGround(ctx,run);
  if(!bossVictory&&room===14){for(const h of run.hazards)if(!ar98DeadOwner(run,h)&&h.pattern==='bossAOE')ar10Ground(ctx,h);for(const h of run.hazards)if(!ar98DeadOwner(run,h)&&h.pattern==='bossCharge')ar10Line(ctx,h,false);}
- for(const hazard of bossVictory?[]:run.hazards){if(!FX.original&&r7bEligible(run,hazard)){if(!r7bDead(run,hazard))r7bDraw(ctx,hazard,run.settings.lowFx);continue;}if(ar98DeadOwner(run,hazard))continue;if((room===14&&['bossAOE','bossCharge'].includes(hazard.pattern))||(room===17&&hazard.pattern==='voidPierce'))continue;ctx.save();const progress=1-hazard.t/hazard.warn;const ar46Dots=(shapes)=>{
+ for(const hazard of bossVictory?[]:run.hazards){if(typeof AR97_CAMPAIGN_POLISH!=='undefined'&&AR97_CAMPAIGN_POLISH.c6Band?.(run,hazard))continue;if(!FX.original&&r7bEligible(run,hazard)){if(!r7bDead(run,hazard))r7bDraw(ctx,hazard,run.settings.lowFx);continue;}if(ar98DeadOwner(run,hazard))continue;if((room===14&&['bossAOE','bossCharge'].includes(hazard.pattern))||(room===17&&hazard.pattern==='voidPierce'))continue;ctx.save();const progress=1-hazard.t/hazard.warn;const ar46Dots=(shapes)=>{
   const m=ctx.getTransform(), dot=(x,y)=>[Math.floor(m.a*x+m.c*y+m.e),Math.floor(m.b*x+m.d*y+m.f)];
   const pts=[];
   let s=0;
