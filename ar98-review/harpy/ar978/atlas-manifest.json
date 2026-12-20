@@ -159,13 +159,13 @@
       ],
       "appearanceByCampaignRoom": {
         "SKELETON_R2": {
-          "13": "v005"
+          "13": "v004"
         },
         "SKELETON_R4": {
-          "15": "v005"
+          "15": "v004"
         },
         "SKELETON_R5": {
-          "16": "v005"
+          "16": "v004"
         }
       },
       "animationByVersion": {
@@ -334,10 +334,10 @@
       ],
       "appearanceByCampaignRoom": {
         "ELITE_OGRE": {
-          "13": "v006"
+          "13": "v005"
         },
         "ELITE_OGRE_R5": {
-          "16": "v006"
+          "16": "v005"
         }
       },
       "animationByVersion": {

@@ -63,7 +63,7 @@ function ground(ctx,e,run){
  }
 }
 function bolt(ctx,p,run){if(p.type!=='r8SentryBolt')return false;
- const a=Math.atan2(p.vy,p.vx),frame=Math.floor((3.5-p.t)*12)%6;
+ const a=Math.atan2(p.vy,p.vx),frame=Math.floor(((p.life??3.5)-p.t)*12)%6;
  return vfxDraw(ctx,'vfx_r8_sentry_bolt',frame,p.x,p.y,38,38,a,run.settings.lowFx?.75:1);
 }
 function effect(ctx,fx,run){if(!VFX[fx.name])return false;

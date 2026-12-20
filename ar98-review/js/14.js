@@ -24,6 +24,7 @@ const IMP_REV2_VISUAL=(()=>{
  }
  function ground(ctx,e,run){
   if(!impType(e.type)||e.windup<=0)return false;
+  AR100Ranged.drawImpAim(ctx,run,e);
   const n=Math.min(5,Math.floor(Math.max(0,.7-e.windup)*specs.ground.fps));
   // Image's magic circle resides at the bottom of the source frame.
   // Align source bottom with unchanged enemy world feet; draw before entities.
@@ -32,7 +33,7 @@ const IMP_REV2_VISUAL=(()=>{
  }
  function bolt(ctx,p){
   if(p.type!=='impBolt'||!ready('bolt'))return false;
-  const n=Math.floor(Math.max(0,3.5-p.t)*specs.bolt.fps)%specs.bolt.count;
+  const n=Math.floor(Math.max(0,(p.life??3.5)-p.t)*specs.bolt.fps)%specs.bolt.count;
   return frame(ctx,'bolt',n,p.x,p.y,32,32,Math.atan2(p.vy,p.vx),1);
  }
  function impact(ctx,e,run){

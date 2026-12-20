@@ -25,9 +25,10 @@ function room08EnemyAI(run,e,dt){
  if(e.type==='FUNGAL_SENTRY_R8'){
   // Never call steer(): fixed-range stationary sentry.
   e.attackCd-=dt;
-  if(e.windup>0){e.windup=Math.max(0,e.windup-dt);
+  if(e.windup>0){const warning=ROOM08_REV3_WARNINGS.warningFor(run,e);e.windup=Math.max(0,e.windup-dt);
    if(e.windup<=0){const a=e.sentryAim||{x:h.x,y:h.y};const dx=a.x-e.x,dy=a.y-e.y,len=Math.hypot(dx,dy)||1;
     run.projectiles.push({x:e.x,y:e.y,vx:c.projectileSpeed*dx/len,vy:c.projectileSpeed*dy/len,radius:9,damage:c.damage,t:3.5,life:3.5,type:'r8SentryBolt',room09Minion:!!e.room09Minion});
+    if(warning)AR100Ranged.bind(run.projectiles.at(-1),warning.rangePx);
     if(typeof AR978BatPreview!=='undefined')AR978BatPreview.captureStrike(run,e,Math.atan2(dy,dx));
     room08Fx(run,'vfx_r8_sentry_charge',e.x,e.y,.26);e.sentryAim=null;}
    return;

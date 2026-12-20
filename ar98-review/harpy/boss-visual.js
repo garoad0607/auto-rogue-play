@@ -524,6 +524,7 @@ const AR40=(()=>{
     const a=e.ar40Aim,c=enemyConfig(run,e.type);
     run.projectiles.push({x:a.x,y:a.y,vx:a.dx*c.projectileSpeed,vy:a.dy*c.projectileSpeed,
       radius:9,damage:c.damage,t:3.5,type:'impBolt',ar40Remaining:a.L});
+    AR100Ranged.bind(run.projectiles.at(-1),Math.max(0,(a.ex-a.x)*a.dx+(a.ey-a.y)*a.dy));
     run.effects.push({x:e.x,y:e.y,t:.18,life:.18,type:'impCastRelease'});
     delete e.ar40Aim;
    }
@@ -542,18 +543,20 @@ const AR40=(()=>{
  function stepImp(run,p,dt){
   if(p.type!=='impBolt'||!Number.isFinite(p.ar40Remaining))return false;
   const speed=Math.hypot(p.vx,p.vy),dx=p.vx/speed,dy=p.vy/speed;
-  const L=Math.min(p.ar40Remaining,speed*dt),wall=trace(run,p.x,p.y,dx,dy,L);
+  const atEnd=dt>=p.t-1e-7,step=AR100Ranged.step(p,dt),from={x:p.x,y:p.y};
+  const L=Math.min(p.ar40Remaining,speed*step),wall=trace(run,p.x,p.y,dx,dy,L);
   const nx=p.x+dx*L,ny=p.y+dy*L;
-  const hit=Math.hypot(run.hero.x-nx,run.hero.y-ny)<=p.radius+12;
+  const next={...p,x:nx,y:ny,t:p.t-step};
+  const hit=AR100Ranged.hit(run,next,from,atEnd);
   if(wall&&(!hit||wall.d<=circle(p.x,p.y,dx,dy,L,run.hero.x,run.hero.y,p.radius+12)+EPS)){
    impact(run,wall);p.t=0;return true;
   }
-  p.x=nx;p.y=ny;p.ar40Remaining-=L;p.t-=dt;
+  p.x=nx;p.y=ny;p.ar40Remaining-=L;p.t-=step;
   if(hit){
    if(hurtHero(run,p.damage,'impBolt'))run.effects.push({x:p.x,y:p.y,t:.5,life:.5,type:'impImpact'});
    p.t=0;
   }
-  if(p.ar40Remaining<=EPS){if(p.t>0&&!hit)run.effects.push({x:p.x,y:p.y,t:.22,life:.22,type:'ar98BoltFade',radius:p.radius,vx:p.vx,vy:p.vy,boltType:p.type});p.t=0;} // render-only: stop at telegraph end and fade (damage boundary unchanged)
+  if(atEnd||p.ar40Remaining<=EPS){if(!hit)AR100Ranged.fade(run,p);p.t=0;} // render-only: stop at telegraph end and fade (damage boundary unchanged)
   return true;
  }
  const nativeLaunch=launchRangedArrow;

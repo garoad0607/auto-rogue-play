@@ -66,9 +66,10 @@ function room10AI(run,e,dt){
  }
  if(e.type==='VOID_WATCHER_R10'){
   e.attackCd-=dt;
-  if(e.windup>0){e.windup=Math.max(0,e.windup-dt);
+  if(e.windup>0){const ray=AR100Ranged.watcherRay(e);e.windup=Math.max(0,e.windup-dt);
    if(e.windup<=0){const target=e.sentryAim||{x:h.x,y:h.y},dx=target.x-e.x,dy=target.y-e.y,len=Math.hypot(dx,dy)||1;
     run.projectiles.push({x:e.x,y:e.y,vx:c.projectileSpeed*dx/len,vy:c.projectileSpeed*dy/len,radius:9,damage:c.damage,t:3.5,life:3.5,type:'r10WatcherBolt'});
+    if(ray)AR100Ranged.bind(run.projectiles.at(-1),ray.length);
     if(typeof AR978BatPreview!=='undefined')AR978BatPreview.captureStrike(run,e,Math.atan2(dy,dx));
     fx(run,'watcherShot',e.x,e.y,.26);e.sentryAim=null;
    }return;
@@ -309,8 +310,9 @@ const bg=new Image();AR60Assets.register(bg, window.__EMBED_ASSETS['assets/room1
 const ready=(type,st)=>{const im=images[type]?.[st],sp=spec[type];return !!(im&&im.complete&&im.naturalWidth===sp.frameSize*sp.actions[st]&&im.naturalHeight===sp.frameSize)};
 function drawCell(ctx,type,st,frame,size){if(!ready(type,st))return false;let s=spec[type],im=images[type][st];ctx.imageSmoothingEnabled=false;ctx.drawImage(im,Math.max(0,Math.min(frame,s.actions[st]-1))*s.frameSize,0,s.frameSize,s.frameSize,0,0,size,size);return true}
 function arcanistAI(run,e,dt){const c=run.mode==='tower'?enemyConfig(run,e.type):DEV[A],h=run.hero,d=dist(e,h);e.attackCd-=dt;
- if(e.windup>0){e.windup=Math.max(0,e.windup-dt);if(e.windup===0){const target=e.r11Aim||{x:h.x,y:h.y},vx=target.x-e.x,vy=target.y-e.y,len=Math.hypot(vx,vy)||1;
+ if(e.windup>0){const warning=ROOM11_COMPOSITE.visual.r7bWarnings(run).find(q=>q.key===e);e.windup=Math.max(0,e.windup-dt);if(e.windup===0){const target=e.r11Aim||{x:h.x,y:h.y},vx=target.x-e.x,vy=target.y-e.y,len=Math.hypot(vx,vy)||1;
  run.projectiles.push({x:e.x,y:e.y,vx:vx/len*c.projectileSpeed,vy:vy/len*c.projectileSpeed,radius:8,damage:c.damage,t:3.1,life:3.1,type:'r11ArcaneBolt'});
+ if(warning)AR100Ranged.bind(run.projectiles.at(-1),Math.hypot(target.x-e.x,target.y-e.y)+warning.radius);
  if(typeof AR978BatPreview!=='undefined')AR978BatPreview.captureStrike(run,e,Math.atan2(vy,vx));
  ROOM11_VFX.emit(run,A,e.x,e.y,'release');e.r11Pulse=0.30;e.r11Aim=null;}return;}
  e.r11Pulse=Math.max(0,(e.r11Pulse||0)-dt);

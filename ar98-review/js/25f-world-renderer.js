@@ -200,6 +200,7 @@ const ar46Line=(x,y,u,v)=>{const l=Math.hypot(u-x,v-y);return[l,d=>[x+(u-x)*d/l,
   ctx.restore();}
 
  if(run.room===10)ROOM11_VFX.effects(ctx,run);
+ AR100Ranged.drawFades(ctx,run);
  for(const p of run.projectiles){if(typeof AR98_CAMPAIGN_FX!=='undefined'&&AR98_CAMPAIGN_FX.projectile(ctx,run,p))continue;if(ar10Bolt(ctx,p,room))continue;if(ROOM11_VFX.projectile(ctx,p,run)||ROOM10_VISUAL.projectile(ctx,p,run)||ROOM06.projectile(ctx,run,p)||IMP_REV2_VISUAL.bolt(ctx,p)||ROOM08_VISUAL.bolt(ctx,p,run))continue;ctx.fillStyle='#f8a6df';ctx.beginPath();ctx.arc(p.x,p.y,p.radius||6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff0ff';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill()}
  for(const p of run.projectiles)AR10_R10_VISUAL.bolt(ctx,p,run);
  for(const fx of run.effects)if(fx.type==='c20Split')C20_SPLIT_VFX.draw(ctx,fx,run.settings.lowFx);

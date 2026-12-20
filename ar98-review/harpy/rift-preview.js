@@ -751,7 +751,7 @@ titleView=function(){
  const wrap=$('screen').querySelector('.ar88-primary')||$('screen').querySelector('.menu')||$('screen').firstElementChild||$('screen');
  const badge=document.querySelector('[aria-label="검수본 버전"]');
  const unified=new URLSearchParams(location.search).has('bosses');
- if(badge)badge.textContent='AR-97 검수본';
+ if(badge)badge.textContent=location.search?'AR-97 검수본':'AR-100 후속 검수본 · RT2';
  const box=document.createElement('div');box.className='harpy-review-controls';
  const mark=document.createElement('strong');mark.textContent=HALL_FEATHER_TEST?(HALL_POLISH_FX?(HALL_DIRECTIONS?(HALL_STEEL_FX?(HALL_ORBIT_FX?'하피 · 깃털 구 충격파':'하피 · 강철 깃털비와 소용돌이'):'하피 · 이전 깃털 연출'):'하피 · 이전 방향 비교본'):'하피 · 이전 연출 비교본'):HALL_PREVIEW_ART==='classic'?'기존 보스 비교본':HALL_PREVIEW_STILL?'하피 정지 그림 비교본':'하피 모션 · 기존 돌진';
  const direct=document.createElement('button');direct.type='button';direct.className='accent';direct.id='harpyBossEntry';direct.textContent='회랑 보스전 바로 시작';

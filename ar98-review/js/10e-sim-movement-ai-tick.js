@@ -127,10 +127,10 @@ function impAI(run,e,dt){
  const approachRange=Math.min(205,castRange-15);
  e.attackCd-=dt;
  if(e.windup>0){e.windup-=dt;
-  if(e.windup<=0){const a=Math.atan2(run.hero.y-e.y,run.hero.x-e.x);if(typeof AR978BatPreview!=='undefined')AR978BatPreview.captureStrike(run,e,a);run.projectiles.push({x:e.x,y:e.y,vx:c.projectileSpeed*Math.cos(a),vy:c.projectileSpeed*Math.sin(a),radius:9,damage:c.damage,t:3.5,type:'impBolt'});run.effects.push({x:e.x,y:e.y,t:.18,life:.18,type:'impCastRelease'});}
+  if(e.windup<=0){const ray=AR100Ranged.releaseImp(run,e),a=Math.atan2(ray.dy,ray.dx);if(typeof AR978BatPreview!=='undefined')AR978BatPreview.captureStrike(run,e,a);run.projectiles.push({x:ray.x,y:ray.y,vx:c.projectileSpeed*ray.dx,vy:c.projectileSpeed*ray.dy,radius:9,damage:c.damage,t:ray.life,type:'impBolt'});AR100Ranged.bind(run.projectiles.at(-1),ray.length);run.effects.push({x:e.x,y:e.y,t:.18,life:.18,type:'impCastRelease'});}
   return;
  }
- if(e.attackCd<=0&&d<=castRange){e.windup=.7;e.attackCd=c.interval;return;}
+ if(e.attackCd<=0&&d<=castRange){AR100Ranged.clearImp(e);e.windup=.7;e.attackCd=c.interval;return;}
  if(d<120){const dir=direction(run.hero,e);steer(run,e,{x:clamp(e.x+dir.x*150,80,880),y:clamp(e.y+dir.y*150,80,880)},c.speed*dt,Math.min(e.radius,16));}
  else if(d>approachRange){steer(run,e,run.hero,c.speed*dt,Math.min(e.radius,16));}
 }
@@ -167,7 +167,7 @@ function updateHazards(run,dt){
   const actor=e??run.enemies.find(x=>x.id===h.owner);
   if(actor&&!actor.dead)AR978BatPreview.captureStrike(run,actor,h.pattern==='ogreCharge'?Math.atan2(h.y1-h.y,h.x1-h.x):null);
  }
- if(h.pattern==='bossVolley'||h.pattern==='voidVolley'){for(let i=-2;i<=2;i++){let a=h.angle+i*.16;run.projectiles.push({x:h.x,y:h.y,vx:155*Math.cos(a),vy:155*Math.sin(a),radius:8,damage:(h.pattern==='voidVolley'?8:7)*(isChapter3Room(run.room)?CHAPTER3_STATS.damage:1),t:3,type:h.pattern==='voidVolley'?'voidBolt':'bossBolt'});if(campaignFX)AR98_CAMPAIGN_FX.tagProjectile(run,run.projectiles.at(-1),h);}
+ if(h.pattern==='bossVolley'||h.pattern==='voidVolley'){for(let i=-2;i<=2;i++){let a=h.angle+i*.16;run.projectiles.push({x:h.x,y:h.y,vx:155*Math.cos(a),vy:155*Math.sin(a),radius:8,damage:(h.pattern==='voidVolley'?8:7)*(isChapter3Room(run.room)?CHAPTER3_STATS.damage:1),t:3,type:h.pattern==='voidVolley'?'voidBolt':'bossBolt'});AR100Ranged.bind(run.projectiles.at(-1),h.radius);if(campaignFX)AR98_CAMPAIGN_FX.tagProjectile(run,run.projectiles.at(-1),h);}
  if(campaignFX){AR98_CAMPAIGN_FX.impact(run,h);continue;}run.effects.push({x:h.x,y:h.y,t:.26,type:'darkBurst'});run.effects.push({x:h.x,y:h.y,t:.5,life:.5,type:'vfx',name:h.pattern==='voidVolley'?'boss_void_orb':'boss_void_bolt'});continue;}
  if((!campaignFX||run.room===5)&&(h.pattern==='voidRing'||h.pattern==='bossAOE'))run.effects.push({x:h.x,y:h.y,t:.5,life:.5,type:'vfx',name:'boss_abyss_aoe'});if(h.pattern==='voidPierce'&&(!campaignFX||run.room===5))run.effects.push(Room06PierceVisual.makeEffect(h));if(isInHazard(run.hero,h,11))hurtHero(run,h.damage,h.pattern,h.g37Id,e?.type??run.enemies.find(x=>x.id===h.owner)?.type??null);
  else if(run.evadeState)run.heroDodges++;
@@ -175,8 +175,110 @@ function updateHazards(run,dt){
  if((h.pattern==='ogreCharge'||h.pattern==='bossCharge')&&e){if(!lineBlocked(run,e,{x:h.x1,y:h.y1},e.type==='BOSS_WATCHER'?28:22)){e.x=clamp(h.x1,64,896);e.y=clamp(h.y1,64,896)}}
  g37End(run,h.g37Id);if(!(campaignFX?AR98_CAMPAIGN_FX.impact(run,h,fxFrom):riftFX?AR98_RIFT_FX.impact(run,h):typeof AR98_TOWER_FX!=='undefined'&&AR98_TOWER_FX.impact(run,h)))run.effects.push({x:h.x,y:h.y,t:.28,type:'burst',radius:h.radius||60});}
 }
-function updateProjectiles(run,dt){for(const p of run.projectiles){if(typeof AR40!=="undefined"&&AR40.active(run)&&AR40.stepImp(run,p,dt))continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt;if(dist(run.hero,p)<=p.radius+12){const landed=hurtHero(run,p.damage,p.type||'bossBolt',null,p.type?null:false);if(landed&&run.room===10&&p.type==='r11ArcaneBolt')ROOM11_VFX.emit(run,'RIFT_ARCANIST_R11',p.x,p.y,'impact');if(landed&&p.type==='impBolt')run.effects.push({x:p.x,y:p.y,t:.5,life:.5,type:'impImpact'});if(landed&&p.type==='r8SentryBolt')run.effects.push({x:p.x,y:p.y,t:.36,life:.36,type:'room08Vfx',name:'vfx_r8_impact'});p.t=0;}}
- run.projectiles=run.projectiles.filter(p=>p.t>0&&p.x>=64&&p.x<=896&&p.y>=64&&p.y<=896);}
+// AR-100: reuse the projectile's existing remaining-time/life fields. No save schema,
+// RNG, attack timing or hidden distance is introduced. life is the warned flight time.
+const AR100Ranged=(()=>{
+ const fading=new WeakMap(),impAims=new WeakMap();
+ const impLife=3.5; // unchanged native impBolt flight lifetime
+ const EPS=1e-7,types=new Set(['r8SentryBolt','r10WatcherBolt','r11ArcaneBolt','bossBolt','voidBolt']);
+ const bounded=p=>types.has(p.type)||p.type==='impBolt'&&Number.isFinite(p.life);
+ function bind(p,length){
+  const speed=Math.hypot(p.vx,p.vy);
+  if(Number.isFinite(length)&&length>=0&&speed>0){p.t=Math.min(p.t,length/speed);p.life=p.t;}
+  return p;
+ }
+ function step(p,dt){return bounded(p)?Math.min(dt,Math.max(0,p.t)):dt;}
+ function hit(run,p,from,atEnd){
+  if(bounded(p)){
+   const speed=Math.hypot(p.vx,p.vy),dx=p.vx/speed,dy=p.vy/speed;
+   // The hero centre must remain on the warned side of the terminal plane.
+   if((run.hero.x-p.x)*dx+(run.hero.y-p.y)*dy>Math.max(0,p.t)*speed+EPS)return false;
+   if(p.type==='bossBolt'||p.type==='voidBolt'){
+    const age=p.life-Math.max(0,p.t),ox=p.x-p.vx*age,oy=p.y-p.vy*age;
+    if(Math.hypot(run.hero.x-ox,run.hero.y-oy)>p.life*speed+EPS)return false;
+   }
+  }
+  if(atEnd){
+   const dx=p.x-from.x,dy=p.y-from.y,l=dx*dx+dy*dy;
+   const u=l?clamp(((run.hero.x-from.x)*dx+(run.hero.y-from.y)*dy)/l,0,1):0;
+   return Math.hypot(run.hero.x-from.x-dx*u,run.hero.y-from.y-dy*u)<=p.radius+12;
+  }
+  return dist(run.hero,p)<=p.radius+12;
+ }
+ function fade(run,p){
+  const f={x:p.x,y:p.y,t:.22,life:.22,type:'ar98BoltFade',radius:p.radius,vx:p.vx,vy:p.vy,boltType:p.type};
+  fading.set(f,p);run.effects.push(f);
+ }
+ // This is the pre-existing arena exit, not a new obstacle/range rule.
+ function arenaLength(x,y,dx,dy,reach){
+  return Math.max(0,Math.min(reach,dx>0?(896-x)/dx:dx<0?(64-x)/dx:Infinity,
+   dy>0?(896-y)/dy:dy<0?(64-y)/dy:Infinity));
+ }
+ function impRay(run,e){
+  const speed=enemyConfig(run,e.type).projectileSpeed,a=Math.atan2(run.hero.y-e.y,run.hero.x-e.x),dx=Math.cos(a),dy=Math.sin(a);
+  const reach=speed*impLife,length=arenaLength(e.x,e.y,dx,dy,reach);
+  return {x:e.x,y:e.y,dx,dy,speed,life:impLife,reach,length,ex:e.x+dx*length,ey:e.y+dy*length};
+ }
+ function clearImp(e){impAims.delete(e);}
+ function releaseImp(run,e){
+  const shown=impAims.get(e);impAims.delete(e);
+  // Track throughout the cast, then release on the last actually drawn ray.
+  // A cast loaded/offscreen without a drawn ray keeps the native live aim.
+  return shown?.run===run?shown.ray:impRay(run,e);
+ }
+ function drawImpAim(ctx,run,e){
+  if(e.ar40Aim||(typeof AR40!=='undefined'&&AR40.active(run)))return;
+  const ray=impRay(run,e);impAims.set(e,{run,ray});
+  ctx.save();ctx.strokeStyle='#ff7f9b';ctx.lineWidth=2;ctx.setLineDash([5,4]);
+  ctx.beginPath();ctx.moveTo(ray.x,ray.y);ctx.lineTo(ray.ex,ray.ey);ctx.stroke();
+  ctx.setLineDash([]);const back=7,side=4;
+  ctx.beginPath();ctx.moveTo(ray.ex-ray.dx*back-ray.dy*side,ray.ey-ray.dy*back+ray.dx*side);
+  ctx.lineTo(ray.ex,ray.ey);ctx.lineTo(ray.ex-ray.dx*back+ray.dy*side,ray.ey-ray.dy*back-ray.dx*side);ctx.stroke();ctx.restore();
+ }
+ function resumeImp(p){
+  if(p.type!=='impBolt'||Number.isFinite(p.life))return;
+  const speed=Math.hypot(p.vx,p.vy);if(!speed)return;
+  const before=p.t,length=arenaLength(p.x,p.y,p.vx/speed,p.vy/speed,speed*Math.max(0,before));
+  bind(p,length);p.life=impLife-before+p.t; // retain old animation age, including an old in-flight save
+ }
+ function watcherRay(e){
+  if(!e.sentryAim)return null;
+  const dx=e.sentryAim.x-e.x,dy=e.sentryAim.y-e.y,len=Math.hypot(dx,dy);
+  if(len<1)return null;
+  const ux=dx/len,uy=dy/len;
+  const length=Math.max(0,Math.min(ux>0?(895-e.x)/ux:ux<0?(65-e.x)/ux:Infinity,
+   uy>0?(895-e.y)/uy:uy<0?(65-e.y)/uy:Infinity,221*3.5));
+  return {x:e.x,y:e.y,dx:ux,dy:uy,length};
+ }
+ function drawFades(ctx,run){
+  for(const f of run.effects){
+   if(f.type!=='ar98BoltFade'||f.t<=0)continue;
+   const p=fading.get(f)??{x:f.x,y:f.y,vx:f.vx,vy:f.vy,radius:f.radius,type:f.boltType,t:1,life:1};
+   ctx.save();ctx.globalAlpha*=clamp(f.t/f.life,0,1);
+   if(!((typeof AR98_CAMPAIGN_FX!=='undefined'&&AR98_CAMPAIGN_FX.projectile(ctx,run,p))||ROOM11_VFX.projectile(ctx,p,run)||ROOM10_VISUAL.projectile(ctx,p,run)||ROOM06.projectile(ctx,run,p)||IMP_REV2_VISUAL.bolt(ctx,p)||ROOM08_VISUAL.bolt(ctx,p,run))){
+    ctx.fillStyle='#f8a6df';ctx.beginPath();ctx.arc(p.x,p.y,p.radius||6,0,Math.PI*2);ctx.fill();
+   }
+   ctx.restore();
+  }
+ }
+ return {bind,bounded,step,hit,fade,watcherRay,drawFades,impRay,clearImp,releaseImp,drawImpAim,resumeImp};
+})();
+function updateProjectiles(run,dt){
+ for(const p of run.projectiles){
+  if(typeof AR40!=="undefined"&&AR40.active(run)&&AR40.stepImp(run,p,dt))continue;
+  AR100Ranged.resumeImp(p);
+  const from={x:p.x,y:p.y},bounded=AR100Ranged.bounded(p),atEnd=bounded&&dt>=p.t-1e-7,step=AR100Ranged.step(p,dt);
+  p.x+=p.vx*step;p.y+=p.vy*step;p.t-=step;
+  if(AR100Ranged.hit(run,p,from,atEnd)){
+   const landed=hurtHero(run,p.damage,p.type||'bossBolt',null,p.type?null:false);
+   if(landed&&run.room===10&&p.type==='r11ArcaneBolt')ROOM11_VFX.emit(run,'RIFT_ARCANIST_R11',p.x,p.y,'impact');
+   if(landed&&p.type==='impBolt')run.effects.push({x:p.x,y:p.y,t:.5,life:.5,type:'impImpact'});
+   if(landed&&p.type==='r8SentryBolt')run.effects.push({x:p.x,y:p.y,t:.36,life:.36,type:'room08Vfx',name:'vfx_r8_impact'});
+   p.t=0;
+  }else if(atEnd){AR100Ranged.fade(run,p);p.t=0;}
+ }
+ run.projectiles=run.projectiles.filter(p=>p.t>0&&p.x>=64&&p.x<=896&&p.y>=64&&p.y<=896);
+}
 function finish(run,win,reason){if(run.scene!=='COMBAT')return;if(run.room===8){cancelRoom09Cast(run,'scene-end');room09CleanupSummons(run,'scene-end');if(typeof room09CancelRoot==='function')room09CancelRoot(run);}run.room7Spores=[];run.hero.skillChoiceShieldTicks=0;run.scene='RESULT';run.result={win,reason,room:run.room+1,seconds:Math.round(run.playtime*10)/10,remainingHP:Math.ceil(run.hero.hp),cards:[...run.cards],kills:run.totalKills};run.maxKills=Math.max(run.maxKills||0,run.totalKills);if(!run.history.some(x=>x.runId===run.runId&&(ar87CampaignRules(run)?x.room===run.room+1&&x.win===win:![9,10,11,17].includes(run.room)||x.room===run.room+1)))run.history.push({runId:run.runId,...run.result});logRun(run,win?'원정 승리':'원정 실패');}
 function clearRoom(run){
  if(run.rulesetVersion==='REV2'){

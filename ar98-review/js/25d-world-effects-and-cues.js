@@ -156,10 +156,8 @@ const AR10_R10_VISUAL=(()=>{
     if(run.room!==9)return;
     for(const e of run.enemies){
       if(e.dead||e.hp<=0||e.type!=='VOID_WATCHER_R10'||!e.sentryAim||e.windup<=0||e.windup>.45+1e-8)continue;
-      const dx=e.sentryAim.x-e.x,dy=e.sentryAim.y-e.y,len=Math.hypot(dx,dy);
-      if(len<1)continue;
-      const ux=dx/len,uy=dy/len,limits=[ux>0?(895-e.x)/ux:ux<0?(65-e.x)/ux:Infinity,uy>0?(895-e.y)/uy:uy<0?(65-e.y)/uy:Infinity];
-      const n=Math.max(0,Math.min(...limits,221*3.5)),close=e.windup<=.15+1e-8;
+      const ray=AR100Ranged.watcherRay(e);if(!ray)continue;
+      const {dx:ux,dy:uy,length:n}=ray,close=e.windup<=.15+1e-8;
       if(n<4)continue;
       ctx.save();ctx.lineCap='round';ctx.setLineDash(close?[]:[4/z,8/z]);ctx.lineWidth=(close?6:3)/z;ctx.strokeStyle=close?'#29112c':'#27172b';
       ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.x+ux*n,e.y+uy*n);ctx.stroke();
