@@ -17,7 +17,7 @@ const AR98_BOSS_MELEE_GROGGY=(()=>{
   const s=run.room12;
   if(e.type===ROOM12_BOSS&&s&&s.kind&&s.kind!=='summon'&&['warn','dash','erupt'].includes(s.phase)&&typeof room12Recover==='function'){
    if(s.g37Id&&typeof g37End==='function')g37End(run,s.g37Id);
-   room12Recover(s);
+   room12Recover(s);s.cancelled=true; // cancelled during warn/dash/erupt: no impact visuals in recover
   }
  }
  // Busy = boss already committed to one of its own attacks.

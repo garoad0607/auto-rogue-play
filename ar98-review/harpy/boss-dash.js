@@ -21,7 +21,7 @@ const AR98_BOSS_DASH=(()=>{
   // R12e: C3/C15 snap at the hit tick, so their dash cell keeps through hit flashes and holds longer around the snap (render-only).
   const snap=col===0||col===2;
   if(e.dead||e.hp<=0){memory.delete(e);return null;}
-  if(!enabled||col<0||r.scene!=='COMBAT'||e.dead||e.hp<=0||e.hitFlash>0&&!snap&&col!==4)return null; // altar keeps its dash cell through a hit flash (the flash is a filter on the cell)
+  if(!enabled||col<0||r.scene!=='COMBAT'||e.dead||e.hp<=0)return null; // every dash cell keeps through a hit flash (the flash is a filter on the cell); dropping it flickered to the native pose for ~4 frames
   const s=r.room12;
   let a,arrival=null;
   if(col===0||col===2){

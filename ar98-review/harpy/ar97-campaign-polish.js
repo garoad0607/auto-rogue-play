@@ -129,6 +129,9 @@ const AR97_CAMPAIGN_POLISH=(()=>{
   if(flash){c.globalAlpha=flash*.28;c.fillStyle='#ff8a3a';c.fillRect(h.x-h.radius,h.y-h.radius,h.radius*2,h.radius*2);c.globalAlpha=1;}
   c.restore();
   // both boundaries stay readable: dark under-stroke + ember line on the exact inner/outer radius
+  if(flash)boundaries(c,h,k,flash); // warning-phase boundaries are drawn once in the top cue layer (c6Edges)
+ }
+ function boundaries(c,h,k,flash){
   for(const r of [h.inner,h.radius]){
    c.save();c.beginPath();c.arc(h.x,h.y,r,0,TAU);c.lineWidth=4;c.strokeStyle='rgba(20,6,6,.8)';c.stroke();
    c.lineWidth=2;c.strokeStyle=flash?'#ffe9a8':`rgba(255,122,56,${(.55+.45*k).toFixed(2)})`;c.stroke();c.restore();
@@ -275,6 +278,7 @@ const AR97_CAMPAIGN_POLISH=(()=>{
   ROOM09_VISUAL.drawWeaves=function(ctx,run){if(!C9(run))return baseWeaves.apply(this,arguments);};
  }
 
+ const c6Edges=(ctx,run)=>{if(previous||!campaign(run)||run.room!==5)return;for(const h of run.hazards)if(h.pattern==='voidRing'&&h.t>0&&h.inner>0)boundaries(ctx,h,1-h.t/(h.warn||1),0);};
  const c6Band=(run,h)=>!previous&&campaign(run)&&run.room===5&&h?.pattern==='voidRing'&&h.inner>0;
  // Strike: the ember flash is the only effect. The stock abyss vfx and the campaign fire-pillar ring added by the same strike are dropped (damage code untouched).
  const baseHazards=updateHazards;
@@ -297,5 +301,5 @@ const AR97_CAMPAIGN_POLISH=(()=>{
   return out;
  };
 
- return Object.freeze({previous,raging,c9:true,c6Band});
+ return Object.freeze({previous,raging,c9:true,c6Band,c6Edges});
 })();

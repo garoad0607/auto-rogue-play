@@ -294,16 +294,24 @@ function ar98RegionPath(ctx,q){
  }else if(q.type==='fan'){ctx.moveTo(q.x,q.y);ctx.arc(q.x,q.y,r,q.angle-q.arc/2,q.angle+q.arc/2);ctx.closePath();}
  else {ctx.moveTo(q.x+r,q.y);ctx.arc(q.x,q.y,r,0,Math.PI*2);if(q.type==='ring'){ctx.moveTo(q.x+q.inner,q.y);ctx.arc(q.x,q.y,q.inner,0,Math.PI*2,true);}}
 }
-function ar98WarningAt(run,x,y){
- return ar98WarningRegions(run).some(q=>{
+// Per-frame cache so per-particle callers (hero fx dim) do not rebuild the warning list every call.
+let ar98WarnCache=null;
+function ar98WarningRegionsCached(run){
+ const s=run.room12,c=ar98WarnCache;
+ if(c&&c.run===run&&c.t===run.playtime&&c.n===run.hazards.length&&c.ph===s?.phase&&c.ix===s?.index&&c.k===s?.kind)return c.v;
+ const v=ar98WarningRegions(run);ar98WarnCache={run,t:run.playtime,n:run.hazards.length,ph:s?.phase,ix:s?.index,k:s?.kind,v};return v;
+}
+function ar98WarningAt(run,x,y,pad=0){
+ return ar98WarningRegionsCached(run).some(q=>{
   const dx=x-q.x,dy=y-q.y,d=Math.hypot(dx,dy);
-  if(q.type==='line'){const vx=q.x1-q.x,vy=q.y1-q.y,l=vx*vx+vy*vy,t=Math.max(0,Math.min(1,(dx*vx+dy*vy)/(l||1)));return Math.hypot(dx-t*vx,dy-t*vy)<=q.width/2;}
-  if(q.type==='fan')return d<=q.radius&&Math.abs(Math.atan2(Math.sin(Math.atan2(dy,dx)-q.angle),Math.cos(Math.atan2(dy,dx)-q.angle)))<=q.arc/2;
-  return d<=q.radius&&(q.type!=='ring'||d>=q.inner);
+  if(q.type==='line'){const vx=q.x1-q.x,vy=q.y1-q.y,l=vx*vx+vy*vy,t=Math.max(0,Math.min(1,(dx*vx+dy*vy)/(l||1)));return Math.hypot(dx-t*vx,dy-t*vy)<=q.width/2+pad;}
+  if(q.type==='fan')return d<=q.radius+pad&&Math.abs(Math.atan2(Math.sin(Math.atan2(dy,dx)-q.angle),Math.cos(Math.atan2(dy,dx)-q.angle)))<=q.arc/2+(d>0?pad/d:0);
+  return d<=q.radius+pad&&(q.type!=='ring'||d>=q.inner-pad);
  });
 }
 function ar98DrawWarningEdges(ctx,run){
  const c6=q=>typeof AR97_CAMPAIGN_POLISH!=='undefined'&&AR97_CAMPAIGN_POLISH.c6Band?.(run,q.key&&q.key.pattern?q.key:q);
+ if(typeof AR97_CAMPAIGN_POLISH!=='undefined')AR97_CAMPAIGN_POLISH.c6Edges?.(ctx,run);
  if(!FX.original)for(const q of r7bCollect(run))if(!c6(q))r7bDraw(ctx,q,run.settings.lowFx,true);
  for(const q of ar98WarningRegions(run)){if(c6(q))continue;if(!FX.original&&r7bEligible(run,q)&&(run.hazards.includes(q)||q.key!=null))continue;ctx.save();ctx.globalAlpha=1;ctx.setLineDash([]);ctx.beginPath();ar98RegionPath(ctx,q);ctx.lineWidth=6;ctx.strokeStyle='#29121b';ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle='#ffe2bd';ctx.stroke();ctx.restore();}
 }

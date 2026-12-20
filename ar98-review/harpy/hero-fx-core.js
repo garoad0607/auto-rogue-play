@@ -38,7 +38,7 @@ window.AR98_HERO_FX=(()=>{
   polygon(c,out,color);
  }
  function bolt(c,x,y,x1,y1,seed,p=palettes.lightning){const random=rng(seed),dx=x1-x,dy=y1-y,len=Math.hypot(dx,dy)||1;let last=[x,y];for(let i=1;i<=9;i++){const t=i/9,off=i===9?0:(random()-.5)*18,next=[x+dx*t-dy/len*off,y+dy*t+dx/len*off],w=2+random()*4;for(let k=3;k>=0;k--)polygon(c,[[last[0],last[1]-w*(k+1)/3],[next[0],next[1]-1],[next[0],next[1]+1],[last[0],last[1]+w*(k+1)/3]],p[k]);if(i%3===0)polygon(c,[next,[next[0]+dy/len*12,next[1]-dx/len*12],[next[0]+2,next[1]+2]],p[2]);last=next;}}
- function dim(r,x,y,pad=0){return r.hazards?.some(h=>h.t>0&&isInHazard({x,y},h,pad))?.3:1;}
+ function dim(r,x,y,pad=0){return r.hazards?.some(h=>h.t>0&&isInHazard({x,y},h,pad))||(typeof ar98WarningAt==='function'&&ar98WarningAt(r,x,y,pad))?.3:1;}
  function draw(c,r){
   const s=state(r);s.events=s.events.filter(e=>r.playtime-e.t<(e.life??.4));c.save();
   for(let i=s.bits.length-1;i>=0;i--){

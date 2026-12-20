@@ -204,7 +204,7 @@ function room12Cast(run,e,s,kind){
  logRun(run,R12_LABELS[kind]+' 예고');
 }
 function room12Recover(s){
- s.phase='recover';s.left=ROOM12_TIMING[s.kind].recover;
+ s.phase='recover';s.left=ROOM12_TIMING[s.kind].recover;s.cancelled=false;
 }
 function room12BossDamage(s,kind){
  return ROOM12_TIMING[kind].damage*(s.rageAt!=null?ROOM12_RAGE_MULTIPLIER:1);
@@ -283,7 +283,7 @@ function room12BossAI(run,e,dt){
 }
 function room12EffectProgress(state,duration){
  const timing=ROOM12_TIMING[state.kind];
- if(state.phase!=='recover'||!timing)return null;
+ if(state.phase!=='recover'||!timing||state.cancelled)return null;
  const age=timing.recover-state.left;
  return age>=0&&age<duration?age/duration:null;
 }

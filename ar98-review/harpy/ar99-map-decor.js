@@ -172,6 +172,35 @@ const AR99_MAP=(()=>{
  }
  // ---- cached offscreen render (floor overlay + decor) ----
  const pool=[];const MAX_POOL=3;
+ // ---- campaign floors (AR-99 follow-up): 5 theme bases, per-room variation key = row of CAMP_FLOOR (flip / retint / edge wear) ----
+ // b = ./ar99-art/floor-<b>.png (shrine = approved shrine sample, prop-free slabs; others = Runway theme bases). Rooms 1-3 are the shrine base unmodified.
+ const CAMP_FLOOR=[
+  {b:'shrine'},{b:'shrine'},{b:'shrine'},
+  {b:'vault',dust:'t'},{b:'vault',fx:1,dust:'b'},{b:'vault',fy:1,hue:'rgb(70,84,130)',ha:.3,dark:.12,flat:1},
+  {b:'grove',myc:1},{b:'grove',fx:1,fy:1,root:1},{b:'grove',fx:1,hue:'rgb(108,72,62)',ha:.75},
+  {b:'citadel',hue:'rgb(52,78,150)',ha:.55},{b:'citadel',fx:1,hue:'rgb(112,100,130)',ha:.6,fault:1},{b:'citadel',fy:1,hue:'rgb(112,100,130)',ha:.6,flat:1},
+  {b:'shrine',fx:1,chip:1,dark:.24},{b:'shrine',fy:1,hue:'rgb(110,92,150)',ha:.16,chip:1,vio:1,dark:.24},{b:'shrine',fx:1,fy:1,chip:2,flat:1,dark:.3},
+  {b:'void',dust:'lr'},{b:'void',fx:1,dust:'tb',paper:1},{b:'void',fy:1,dark:.18,flat:1}
+ ];
+ const FLAT={shrine:'74,86,100',vault:'80,78,102',citadel:'64,72,96',void:'40,44,66',grove:'70,84,86'};
+ function campFloor(c,room){
+  const V=CAMP_FLOOR[room];if(!V)return false;const fa=ART.floor(V.b);if(!fa)return false;
+  c.save();c.translate(LO+(V.fx?832:0),LO+(V.fy?832:0));c.scale(V.fx?-1:1,V.fy?-1:1);c.drawImage(fa,0,0,832,832);c.restore();
+  if(V.hue){c.save();c.globalCompositeOperation='color';c.globalAlpha=V.ha||.5;c.fillStyle=V.hue;c.fillRect(LO,LO,832,832);c.restore();}
+  if(V.dark){c.fillStyle='rgba(6,8,16,'+V.dark+')';c.fillRect(LO,LO,832,832);}
+  if(V.flat){const g=c.createRadialGradient(480,480,50,480,480,340);g.addColorStop(0,'rgba('+(FLAT[V.b]||'60,60,80')+',.3)');g.addColorStop(1,'rgba('+(FLAT[V.b]||'60,60,80')+',0)');c.fillStyle=g;c.fillRect(LO,LO,832,832);}
+  // edge-only wear: hash-scattered marks, denser toward the wall, never in the middle
+  const edge=(sides,col,depth,chance,seed,w,h)=>{c.fillStyle=col;for(const sd of sides)for(let a=LO;a<HI;a+=5)for(let d=0;d<depth;d+=5){const hv=hash(a*7+seed,d*13+sd.charCodeAt(0));if(hv%100<chance*(1-d/depth)){const x=sd==='l'?LO+d:sd==='r'?HI-d-w:a,y=sd==='t'?LO+d:sd==='b'?HI-d-h:a;c.fillRect(x,y,w,h);}}};
+  const rm=V.dust||'';
+  if(V.dust)edge(rm==='lr'?'lr':rm==='tb'?'tb':rm,V.b==='void'?'rgba(120,122,170,.22)':'rgba(196,186,206,.30)',64,V.b==='void'?13:24,41,3,2);
+  if(V.paper)edge('lrtb','rgba(206,196,170,.42)',56,9,77,6,3);
+  if(V.myc)edge('lrtb','rgba(150,160,112,.38)',60,15,19,3,2);
+  if(V.root){c.fillStyle='rgba(52,40,30,.85)';for(const sd of 'lrtb')for(let a=LO+40;a<HI-40;a+=46){const hv=hash(a,sd.charCodeAt(0)*5);if(hv%100>55)continue;const len=18+hv%34;let u=a,v=0;for(let i=0;i<len;i+=3){const jit=((hash(i,a)%3)-1)*2;u+=jit;const x=sd==='l'?LO+i:sd==='r'?HI-i-3:u,y=sd==='t'?LO+i:sd==='b'?HI-i-3:u;c.fillRect(x,y,3,3);}}}
+  if(V.chip){edge('lr','rgba(150,160,172,.62)',80+(V.chip>1?20:0),V.chip>1?20:16,5,5,3);edge('lr','rgba(26,32,42,.60)',80+(V.chip>1?20:0),V.chip>1?16:11,9,4,3);}
+  if(V.vio){c.fillStyle='rgba(120,92,172,.5)';for(const sd of 'lr')for(let k=0;k<3;k++){let y=LO+110+k*230,x=sd==='l'?LO+6:HI-6;for(let i=0;i<9;i++){c.fillRect(x,y,2,2);x+=(sd==='l'?1:-1)*(3+(hash(k,i)%3));y+=3+(hash(i,k)%3);}}}
+  if(V.fault){for(const sd of 'lrtb')for(let a=LO;a<HI;a+=44){if(hash(a,sd.charCodeAt(0)*3)%100>66)continue;const len=Math.min(44,HI-a),x=sd==='l'?LO+66:sd==='r'?HI-68:a,y=sd==='t'?LO+66:sd==='b'?HI-68:a,hz=sd==='t'||sd==='b';c.fillStyle='rgba(10,12,24,.5)';c.fillRect(x,y,hz?len:2,hz?2:len);c.fillStyle='rgba(150,140,180,.22)';c.fillRect(hz?x:x+(sd==='l'?2:-2),hz?y+(sd==='t'?2:-2):y,hz?len:2,hz?2:len);}}
+  return true;
+ }
  const sheetOf=t=>t.kind==='camp'?GROUPS[Math.floor(t.room/3)].n:t.kind==='rift'?t.id:'tower';
  // sprite sits inside its collision footprint (never wider), one short contact shadow, bottom edge on the footprint bottom
  function drawItem(c,o,L,sheet){
@@ -183,8 +212,28 @@ const AR99_MAP=(()=>{
   c.fillStyle='rgba(6,8,16,.34)';c.beginPath();c.ellipse(cx+2,by-o.h*.14,w*.46,Math.max(3,o.h*.2),0,0,Math.PI*2);c.fill();
   c.imageSmoothingQuality='high';c.drawImage(img,cx-w/2,by-h,w,h);
  }
+ // campaign floor layer (own cached canvas; drawn where the original floor art is drawn, so wall details painted after it stay visible)
+ const fpool=[];
+ const floorReady=t=>t&&t.kind==='camp'&&!!ART.floor((CAMP_FLOOR[t.room]||{}).b);
+ function renderFloor(t){
+  ART.need(sheetOf(t),(CAMP_FLOOR[t.room]||{}).b);
+  const hit=fpool.findIndex(e=>e.key===t.key);let cv;
+  if(hit>=0){const e=fpool.splice(hit,1)[0];if(e.av===ART.ver){fpool.push(e);return e.cv;}cv=e.cv;}
+  else cv=fpool.length>=MAX_POOL?fpool.shift().cv:document.createElement('canvas');
+  const av=ART.ver;cv.width=cv.height=960;const c=cv.getContext('2d');c.clearRect(0,0,960,960);c.save();c.beginPath();c.rect(LO,LO,832,832);c.clip();
+  campFloor(c,t.room);rimShade(c);c.restore();fpool.push({key:t.key,cv,av});return cv;
+ }
+ function rimShade(c){for(const [x0,y0,x1,y1,gx0,gy0,gx1,gy1] of [[LO,LO,HI,LO+150,0,LO,0,LO+150],[LO,HI-150,HI,HI,0,HI,0,HI-150],[LO,LO,LO+150,HI,LO,0,LO+150,0],[HI-150,LO,HI,HI,HI,0,HI-150,0]]){const g=c.createLinearGradient(gx0,gy0,gx1,gy1);g.addColorStop(0,'rgba(6,8,16,.30)');g.addColorStop(1,'rgba(6,8,16,0)');c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0);}}
+ // original floor pictures (skipped while the campaign floor art is active; wall/decal/window pictures are kept)
+ let floorImgs=null;
+ function floorSet(){if(floorImgs)return floorImgs;const set=new Set();
+  try{for(const im of [AR29_R01_FLOOR,AR29_R02_FLOOR,AR29_R03_FLOOR,AR29_R04_FLOOR,AR29_R05_FLOOR,AR29_R06_FLOOR,AR29_R07_FLOOR,AR29_R08_FLOOR,AR29_R09_FLOOR,AR29_R10_FLOOR,AR29_R12_FLOOR,AR29_R13_FLOOR,AR29_R14_FLOOR,AR29_R17_FLOOR,AR29_R18_FLOOR])if(im)set.add(im);}catch(e){}
+  try{for(const [k,v] of Object.entries(AR29_ASSET_REVIEW))if(/^floor\d+$/.test(k))set.add(v);}catch(e){}
+  try{for(const [k,v] of Object.entries(AR29_FINISH_IMAGES))if(/^f\d+$/.test(k)||k==='r11Dedicated')set.add(v);}catch(e){}
+  return floorImgs=set;}
+ const noFloor=ctx=>{const S0=floorSet();return new Proxy(ctx,{get(t,k){const v=t[k];if(typeof v!=='function')return v;if(k==='drawImage')return function(...a){if(S0.has(a[0]))return;return v.apply(t,a);};return v.bind(t);},set(t,k,v){t[k]=v;return true;}});};
  function render(t){
-  const sheet=sheetOf(t);ART.need(sheet,t.kind==='camp'?null:t.id);
+  const sheet=sheetOf(t);ART.need(sheet,t.kind==='camp'?(CAMP_FLOOR[t.room]||{}).b:t.id);
   const hit=pool.findIndex(e=>e.key===t.key);let cv;
   if(hit>=0){const e=pool.splice(hit,1)[0];if(e.av===ART.ver){pool.push(e);return e.cv;}cv=e.cv;}
   else cv=pool.length>=MAX_POOL?pool.shift().cv:document.createElement('canvas');
@@ -192,8 +241,8 @@ const AR99_MAP=(()=>{
   const c=cv.getContext('2d');c.clearRect(0,0,960,960);c.save();c.beginPath();c.rect(LO,LO,832,832);c.clip();
   if(t.kind==='rift'){({hall:floorHall,nest:floorNest,altar:floorAltar,gate:floorGate})[t.id](c);}
   else if(t.kind==='tower')floorTower(c,t);
-  else{ // campaign keeps its approved floor art; only a soft rim shade keeps the middle brightest
-   for(const [x0,y0,x1,y1,gx0,gy0,gx1,gy1] of [[LO,LO,HI,LO+150,0,LO,0,LO+150],[LO,HI-150,HI,HI,0,HI,0,HI-150],[LO,LO,LO+150,HI,LO,0,LO+150,0],[HI-150,LO,HI,HI,HI,0,HI-150,0]]){const g=c.createLinearGradient(gx0,gy0,gx1,gy1);g.addColorStop(0,'rgba(6,8,16,.30)');g.addColorStop(1,'rgba(6,8,16,0)');c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0);}
+  else{ // campaign: dedicated floor when its art is loaded (else the original floor shows through); a soft rim shade keeps the middle brightest
+   if(!floorReady(t))rimShade(c);
   }
   const L=layout(t);
   for(const o of [...L.items].sort((a,b)=>a.y-b.y))drawItem(c,o,L,sheet);
@@ -203,10 +252,19 @@ const AR99_MAP=(()=>{
  let current=null;
  const basePaint=paintWorld;
  paintWorld=function(ctx,run){const old=current;current=run;try{return basePaint.apply(this,arguments);}finally{current=old;}};
- const baseFinish=ar29PaintFinish;
+ const baseReview=ar29PaintReview,baseFinish=ar29PaintFinish;
+ // Review draws the per-room floor picture (+ wall/decal pictures); Finish draws the rooms 1/8/10/11/18 pictures. With the new campaign floor ready,
+ // the new floor goes where the old one was and only the old *floor* pictures are skipped, so book walls, chests, windows and decals still show.
+ ar29PaintReview=function(ctx,room){
+  const t=themeOf(current);
+  if(floorReady(t)){try{ctx.drawImage(renderFloor(t),0,0);return baseReview.call(this,noFloor(ctx),room);}catch(e){}}
+  return baseReview.apply(this,arguments);
+ };
  ar29PaintFinish=function(ctx,room){
-  baseFinish.apply(this,arguments);
-  const t=themeOf(current);if(!t)return;
+  const t=themeOf(current),ok=floorReady(t);
+  if(ok){try{baseFinish.call(this,noFloor(ctx),room);if(room===17){ctx.save();ctx.beginPath();ctx.rect(555,67,53,25);ctx.clip();ctx.drawImage(renderFloor(t),0,0);ctx.restore();}}catch(e){baseFinish.apply(this,arguments);}}
+  else baseFinish.apply(this,arguments);
+  if(!t)return;
   try{ctx.drawImage(render(t),0,0);}catch(e){}
  };
  const baseBlocks=movementBlocks;let lastBase=null,lastKey=null,merged=null;
