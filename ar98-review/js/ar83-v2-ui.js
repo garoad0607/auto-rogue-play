@@ -11,14 +11,15 @@ const AR83UI=(()=>{
  const name=(run,r)=>r.col===0&&r.tier===0?(conversionDevSpec(run)?.label||'회전검'):data(run,r.ids[0]).name;
  const iconFamilies=['sword','lightning','flame','common'];
  const conversionFamilies=['ranged','ranged-magic','melee-magic','hybrid'];
- const iconHash={"common-advanced":"097bcdfdbabe5563","common-base":"f003f4fb0a24bf76","common-ultimate":"1f87a8d204af84d1","flame-advanced":"874752089626f7de","flame-base":"2357db348b997b81","flame-ultimate":"c64c783dbd040eba","hybrid-advanced":"44f17d4b5deb28e0","hybrid-base":"9928d383b5f69db7","hybrid-ultimate":"3281db95ff95b08f","lightning-advanced":"e6e8ce4c73006de7","lightning-base":"56cc6875b13b73a3","lightning-ultimate":"75bf91a4549293d9","melee-magic-advanced":"c002bc88b0f413a1","melee-magic-base":"e0092909bb4f0163","melee-magic-ultimate":"8d990c69ad9d59cb","ranged-advanced":"bf5aa587e3530b53","ranged-base":"d1f1e84d04f30637","ranged-magic-advanced":"85d4f25b334d6c9f","ranged-magic-base":"bff231968c1543de","ranged-magic-ultimate":"d7422d43d6d117fc","ranged-ultimate":"c6360abad13ffc1f","sword-advanced":"db6eaad4cc539d80","sword-base":"60196951b9590e03","sword-ultimate":"b38532b295adc2f7"};
+ const iconHash={"common-advanced":"b46557fb33e807a1","common-base":"6ae7f9d198526f25","common-ultimate":"959bab8640d3f0bf","flame-advanced":"39a1ec096e8c6553","flame-base":"9bf9821255b2bd43","flame-ultimate":"9e64eb73a92d5005","hybrid-advanced":"bd5297a743a27def","hybrid-base":"4da1f2f187973cba","hybrid-ultimate":"ca5083f40cc0e8cf","lightning-advanced":"2e43957295f906c4","lightning-base":"7db2e0cb3df40253","lightning-ultimate":"ced94724ba2fbcca","melee-magic-advanced":"0395e9a0bfc99319","melee-magic-base":"26f4ae248e25612a","melee-magic-ultimate":"e42046688dbcd103","ranged-advanced":"27523a0a099fe074","ranged-base":"e9ecb6157e9db88c","ranged-magic-advanced":"e27f9879730adfda","ranged-magic-base":"70ba926272da3efe","ranged-magic-ultimate":"7583dceca0b55af4","ranged-ultimate":"696677f328bba336","sword-advanced":"8018f5b319d712c1","sword-base":"73c2f79f4ffd59f0","sword-ultimate":"a12e45c25293786c"};
+const iconSrc=key=>'./assets/ar84/'+key+'.webp?v='+iconHash[key];
  const iconStages=['base','advanced','ultimate'];
  function icon(run,r) {
   if(Number.isInteger(r.tier)&&iconStages[r.tier]){
    const conversion=r.col===0?conversionDevSpec(run):null;
    const family=conversion?conversionFamilies[conversion.index]:iconFamilies[r.col];
    const key=family+'-'+iconStages[r.tier];
-   return '<img src="./assets/ar84/'+key+'.webp?v='+iconHash[key]+'" class="ar84-icon" data-ar84-icon="'+key+'" width="64" height="64" alt="" aria-hidden="true">';
+   return '<img src="'+iconSrc(key)+'" class="ar84-icon" data-ar84-icon="'+key+'" width="64" height="64" alt="" aria-hidden="true">';
   }
   return '<canvas width="64" height="64" data-ar83-icon="'+r.ids[0]+'" aria-hidden="true"></canvas>';
  }
@@ -124,6 +125,6 @@ const AR83UI=(()=>{
    }
   }
  }
- return {render};
+ return {render,iconSrc};
 })();
 

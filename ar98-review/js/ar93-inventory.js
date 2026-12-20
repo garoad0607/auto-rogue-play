@@ -3,7 +3,7 @@ const AR93Inventory=(()=>{
  const families=['ranged','ranged-magic','melee-magic','hybrid'];
  const stages=['base','advanced','ultimate'];
  let refreshing=false,scroll=0,upgrading=false;
- const art=(f,g,extra='')=>'<img class="ar93-icon '+extra+'" src="./assets/ar84/'+families[f]+'-'+stages[g]+'.webp" width="64" height="64" alt="" draggable="false">';
+ const art=(f,g,extra='')=>'<img class="ar93-icon '+extra+'" src="'+AR83UI.iconSrc(families[f]+'-'+stages[g])+'" width="64" height="64" alt="" draggable="false">';
  const cardName=(f,g)=>CONVERSION_DEV_GRADES[f+':'+g].label;
  const selected=()=>collectionDemo.family+':'+collectionDemo.grade;
  function before(){

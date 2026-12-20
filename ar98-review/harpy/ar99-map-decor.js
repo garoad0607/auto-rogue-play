@@ -1,6 +1,7 @@
 // AR-99 map completeness (isolation only): themed edge decor, dedicated rift/tower floors.
 // Render + footprint collision only. Combat numbers, hit rules, spawn logic and saves are untouched.
-// Everything is procedural (0 Runway credits) and cached in a small offscreen pool.
+// Art: Runway stills (prop sheets cropped locally + rift/tower floor bases) under ./ar99-art/. The old procedural drawing stays as the fallback
+// while an asset is loading or missing, so a slow/failed download never leaves a black floor. Results are cached in a small offscreen pool.
 const AR99_MAP=(()=>{
  const LO=64,HI=896,INSET=80,S=1.5;     // play area; footprints sit >=80px off the wall so edge-spawn lanes (y/x=74..886) stay free; art is drawn at S x
  const RIFT=['hall','nest','altar','gate'];
@@ -54,6 +55,21 @@ const AR99_MAP=(()=>{
  ];
  const RIFT_KINDS={hall:['pillarStub','chainPost','rubble'],nest:['eggshell','feathers','strawMound','eggshell'],altar:['altarLamp','offering','altarLamp','rubble'],gate:['sealStone','chainPost','sealStone','rubble']};
  const TOWER_KINDS=['railing','towerPillar','railing','towerPillar'];
+ // ---- generated art (lazy per theme; ART.ver changes whenever a new image arrives so cached canvases re-render once) ----
+ const SHEETS={shrine:['lantern','rubble','mossStone'],vault:['bookStack','crate','chainPost'],grove:['shroom','rootKnot','mossStone'],citadel:['banner','chainPost','rootKnot','pillarStub'],warped:['warpStone','lantern','rubble'],void:['voidShelf','bookStack','warpStone'],hall:['pillarStub','chainPost','rubble'],nest:['eggshell','feathers','strawMound'],altar:['altarLamp','offering','rubble'],gate:['sealStone','chainPost','rubble'],tower:['railing','towerPillar']};
+ const ART=(()=>{
+  let base='harpy/ar99-art/';
+  try{const src=document.currentScript&&document.currentScript.src;if(src)base=src.replace(/[^\/?#]*(\?.*)?$/,'')+'ar99-art/';}catch(e){}
+  const imgs={},asked={};let ver=0;
+  const get=n=>{if(!imgs[n]){const im=new Image();im.onload=()=>{ver++;};im.onerror=()=>{im._bad=true;};im.src=base+n+'.png';imgs[n]=im;}return imgs[n];};
+  const ok=im=>im&&im.complete&&im.naturalWidth>0&&!im._bad;
+  return {
+   get ver(){return ver;},
+   need(sheet,floor){if(asked[sheet+'|'+floor])return;asked[sheet+'|'+floor]=1;(SHEETS[sheet]||[]).forEach(k=>get(sheet+'-'+k));if(floor)get('floor-'+floor);},
+   sprite(sheet,kind){const im=imgs[sheet+'-'+kind];return ok(im)?im:null;},
+   floor(id){const im=imgs['floor-'+id];return ok(im)?im:null;}
+  };
+ })();
  // ---- theme + layout ----
  function themeOf(run){
   if(!run)return null;
@@ -107,6 +123,7 @@ const AR99_MAP=(()=>{
  const hash=(x,y)=>((x*73856093)^(y*19349663))>>>0;
  function speckle(c,col,x0,y0,x1,y1,step,chance,seed){c.fillStyle=col;for(let y=y0;y<y1;y+=step)for(let x=x0;x<x1;x+=step)if((hash(x+seed,y)%100)<chance)c.fillRect(x,y,2,2);}
  function floorHall(c){
+  const fa=ART.floor('hall');if(fa){c.drawImage(fa,LO,LO,832,832);return;}
   px(c,'#1f2630',LO,LO,832,832);
   for(let r=0,y=LO;y<HI;r++,y+=104){const off=(r%2)*104;for(let x=LO-off;x<HI;x+=208){const sx=Math.max(LO,x+2),ex=Math.min(HI,x+206);if(ex<=sx)continue;px(c,(r+Math.floor(x/208))%3?'#253041':'#222b39',sx,y+2,ex-sx,100);px(c,'#2d394b',sx,y+2,ex-sx,2);px(c,'#161c25',sx,y+100,ex-sx,2);}}
   for(const x of [100,860])for(let y=LO+80;y<HI;y+=192){px(c,'#171d27',x-22,y-12,44,26);px(c,'#2b3544',x-18,y-14,36,4);} // pillar marks along both walls
@@ -114,6 +131,7 @@ const AR99_MAP=(()=>{
   speckle(c,'#18202b',LO,LO,HI,HI,12,7,3);
  }
  function floorNest(c){
+  const fa=ART.floor('nest');if(fa){c.drawImage(fa,LO,LO,832,832);return;}
   px(c,'#3b3025',LO,LO,832,832);
   speckle(c,'#2f261d',LO,LO,HI,HI,6,16,11);speckle(c,'#4a3d2e',LO,LO,HI,HI,10,10,29);
   for(let i=0;i<150;i++){const a=hash(i,5)%1000/1000,b=hash(i,9)%1000/1000,x=LO+a*832,y=LO+b*832,d=Math.min(x-LO,HI-x,y-LO,HI-y);if(d>150)continue; // straw only near the rim
@@ -121,6 +139,7 @@ const AR99_MAP=(()=>{
   for(let i=0;i<22;i++){const a=hash(i,31)%1000/1000,b=hash(i,37)%1000/1000,x=LO+a*832,y=LO+b*832,d=Math.min(x-LO,HI-x,y-LO,HI-y);if(d>110)continue;px(c,'#b9ad92',x,y,7,4);px(c,'#8e8268',x+1,y+3,6,2);} // small shell shards, flat on the floor
  }
  function floorAltar(c){
+  const fa=ART.floor('altar');if(fa){c.drawImage(fa,LO,LO,832,832);return;}
   px(c,'#271f2d',LO,LO,832,832);
   for(let y=LO;y<HI;y+=104)for(let x=LO;x<HI;x+=104){px(c,((x+y)/104)%2?'#2d2434':'#292030',x+2,y+2,100,100);px(c,'#372c3f',x+2,y+2,100,2);px(c,'#18121d',x+2,y+100,100,2);}
   c.save();c.strokeStyle='rgba(176,150,196,.13)';c.lineWidth=3;c.setLineDash([46,22]);c.beginPath();c.arc(480,480,372,0,Math.PI*2);c.stroke(); // broken outer ring only: no filled disc, nothing that reads as an attack zone
@@ -128,6 +147,7 @@ const AR99_MAP=(()=>{
   c.restore();
  }
  function floorGate(c){
+  const fa=ART.floor('gate');if(fa){c.drawImage(fa,LO,LO,832,832);return;}
   px(c,'#232a34',LO,LO,832,832);
   for(let y=LO;y<HI;y+=96)for(let x=LO;x<HI;x+=128){const o=((y-LO)/96)%2?64:0,sx=Math.max(LO,x-o);px(c,'#29313c',sx+2,y+2,Math.min(124,HI-sx-2),92);}
   px(c,'#2d3744',372,LO,216,832);for(let y=LO;y<HI;y+=96){px(c,'#344050',374,y+2,212,90);px(c,'#222a35',374,y+92,212,3);} // approach slabs lead north to the gate
@@ -138,21 +158,37 @@ const AR99_MAP=(()=>{
  }
  function floorTower(c,t){
   px(c,'#1b1e2b',LO,LO,832,832);
+  const fa=ART.floor('tower');
   c.save();c.beginPath();c.arc(480,480,436,0,Math.PI*2);c.clip();px(c,'#272b3b',LO,LO,832,832);
-  for(const [r0,r1,n] of [[0,150,12],[150,270,18],[270,372,24],[372,436,36]]){
+  if(fa)c.drawImage(fa,LO,LO,832,832);
+  else for(const [r0,r1,n] of [[0,150,12],[150,270,18],[270,372,24],[372,436,36]]){
    for(let i=0;i<n;i++){const a=i*Math.PI*2/n+(r0%2)*.05;c.strokeStyle='#1a1d29';c.lineWidth=3;c.beginPath();c.moveTo(480+Math.cos(a)*r0,480+Math.sin(a)*r0);c.lineTo(480+Math.cos(a)*r1,480+Math.sin(a)*r1);c.stroke();}
    if(r0){c.strokeStyle='#1a1d29';c.lineWidth=4;c.beginPath();c.arc(480,480,r0,0,Math.PI*2);c.stroke();c.strokeStyle='#343a50';c.lineWidth=1;c.beginPath();c.arc(480,480,r0+4,0,Math.PI*2);c.stroke();}
   }
-  c.strokeStyle='#394060';c.lineWidth=6;c.beginPath();c.arc(480,480,424,0,Math.PI*2);c.stroke(); // outer ring
+  if(!fa){c.strokeStyle='#394060';c.lineWidth=6;c.beginPath();c.arc(480,480,424,0,Math.PI*2);c.stroke();} // outer ring
   c.restore();
-  speckle(c,'#202433',LO,LO,HI,HI,14,5,17);
+  if(!fa)speckle(c,'#202433',LO,LO,HI,HI,14,5,17);
   const fl=t.floor|0;if(fl>0){c.save();c.font='bold 46px system-ui';c.textAlign='center';c.fillStyle='rgba(0,0,0,.35)';c.fillText(fl+'층',482,182);c.fillStyle='rgba(150,162,200,.22)';c.fillText(fl+'층',480,180);c.restore();}
  }
  // ---- cached offscreen render (floor overlay + decor) ----
  const pool=[];const MAX_POOL=3;
+ const sheetOf=t=>t.kind==='camp'?GROUPS[Math.floor(t.room/3)].n:t.kind==='rift'?t.id:'tower';
+ // sprite sits inside its collision footprint (never wider), one short contact shadow, bottom edge on the footprint bottom
+ function drawItem(c,o,L,sheet){
+  const K=KINDS[o.k],img=ART.sprite(sheet,o.k);
+  if(!img){c.save();c.translate(o.x,o.y);c.scale(S,S);K.draw(c,0,0,K.w,K.h,L.pal);c.restore();return;}
+  let w=o.w,h=w*img.naturalHeight/img.naturalWidth;const maxH=(K.lift+K.h)*S*1.15;
+  if(h>maxH){h=maxH;w=h*img.naturalWidth/img.naturalHeight;}
+  const cx=o.x+o.w/2,by=o.y+o.h-1;
+  c.fillStyle='rgba(6,8,16,.34)';c.beginPath();c.ellipse(cx+2,by-o.h*.14,w*.46,Math.max(3,o.h*.2),0,0,Math.PI*2);c.fill();
+  c.imageSmoothingQuality='high';c.drawImage(img,cx-w/2,by-h,w,h);
+ }
  function render(t){
-  const hit=pool.findIndex(e=>e.key===t.key);if(hit>=0){const e=pool.splice(hit,1)[0];pool.push(e);return e.cv;}
-  const cv=pool.length>=MAX_POOL?pool.shift().cv:document.createElement('canvas');cv.width=cv.height=960;
+  const sheet=sheetOf(t);ART.need(sheet,t.kind==='camp'?null:t.id);
+  const hit=pool.findIndex(e=>e.key===t.key);let cv;
+  if(hit>=0){const e=pool.splice(hit,1)[0];if(e.av===ART.ver){pool.push(e);return e.cv;}cv=e.cv;}
+  else cv=pool.length>=MAX_POOL?pool.shift().cv:document.createElement('canvas');
+  const av=ART.ver;cv.width=cv.height=960;
   const c=cv.getContext('2d');c.clearRect(0,0,960,960);c.save();c.beginPath();c.rect(LO,LO,832,832);c.clip();
   if(t.kind==='rift'){({hall:floorHall,nest:floorNest,altar:floorAltar,gate:floorGate})[t.id](c);}
   else if(t.kind==='tower')floorTower(c,t);
@@ -160,8 +196,8 @@ const AR99_MAP=(()=>{
    for(const [x0,y0,x1,y1,gx0,gy0,gx1,gy1] of [[LO,LO,HI,LO+150,0,LO,0,LO+150],[LO,HI-150,HI,HI,0,HI,0,HI-150],[LO,LO,LO+150,HI,LO,0,LO+150,0],[HI-150,LO,HI,HI,HI,0,HI-150,0]]){const g=c.createLinearGradient(gx0,gy0,gx1,gy1);g.addColorStop(0,'rgba(6,8,16,.30)');g.addColorStop(1,'rgba(6,8,16,0)');c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0);}
   }
   const L=layout(t);
-  for(const o of [...L.items].sort((a,b)=>a.y-b.y)){const K=KINDS[o.k];c.save();c.translate(o.x,o.y);c.scale(S,S);K.draw(c,0,0,K.w,K.h,L.pal);c.restore();}
-  c.restore();pool.push({key:t.key,cv});return cv;
+  for(const o of [...L.items].sort((a,b)=>a.y-b.y))drawItem(c,o,L,sheet);
+  c.restore();pool.push({key:t.key,cv,av});return cv;
  }
  // ---- hooks (wrap, never replace logic) ----
  let current=null;
