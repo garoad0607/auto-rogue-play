@@ -167,50 +167,39 @@ const HALL_FEATHER_RAIN=(()=>{
  }
  const query=new URLSearchParams(location.search);
  const modern=()=>!['fx','look','wave','impact','weather'].some(k=>query.get(k)==='original')&&!['rain','orbitSpeed'].some(k=>query.get(k)==='previous');
- const states=new WeakMap();
- function clear(run,reason){
-  const state=states.get(run);if(!state)return;
-  for(const z of state.zones.values())if(z.end==null)z.end=run.playtime;
-  state.reason=reason;
- }
+ // Landings are derived from the strike timestamps kept by the caller; clear() has no state of its own.
+ function clear(){}
  function feather(ctx,x,y,a,length,width,alpha){
   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=alpha;
   ctx.fillStyle='#f7fbff';ctx.strokeStyle='#9aa6bf';ctx.lineWidth=.7;
   ctx.beginPath();ctx.moveTo(-length/2,0);ctx.quadraticCurveTo(-length/4,-width,length/2,0);
   ctx.quadraticCurveTo(-length/4,width,-length/2,0);ctx.fill();ctx.stroke();ctx.restore();
  }
- function rain(ctx,run,zones,pending,active=true){
+ // Strike-tick landing only: a few white feathers drop into the circle and stick, an optional thin ripple spreads once.
+ // Nothing is emitted while a zone is only warned; every landing is gone landLife seconds after its strike.
+ const landLife=.2;
+ function rain(ctx,run,zones,pending){
   if(!modern()||!isHarpy(run))return;
-  let state=states.get(run);if(!state){state={zones:new Map()};states.set(run,state);}
-  const now=run.playtime,low=run.settings?.lowFx,rate=low?7:14,cap=low?35:74;
-  const keys=new Set();
-  if(active)for(const z of zones){
-   const key=z.key;keys.add(key);
-   let prev=state.zones.get(key);
-   if(!prev||prev.end!=null)prev={...z,start:now};
-   state.zones.set(key,{...prev,...z,end:null});
-  }
-  for(const [key,z] of state.zones){
-   if(!keys.has(key)&&z.end==null)z.end=now;
-   if(z.end!=null&&now-z.end>=.2)state.zones.delete(key);
-  }
-  const particles=[];
-  for(const z of state.zones.values()){
-   const stop=z.end??now,last=Math.floor((stop-z.start)*rate);
-   for(let n=Math.max(0,Math.ceil((now-z.start-.47)*rate));n<=last;n++){
-    const born=z.start+n/rate,age=now-born;if(age<0||age>=.47)continue;
-    const a=n*2.399963+z.x*.013+z.y*.007,d=z.r*1.25*Math.sqrt(fract(n*.618033+z.x*.017+z.y*.031));
+  const now=run.playtime,low=run.settings?.lowFx,count=low?4:8;
+  // Only the next circles' border line stays clear; inside a pending circle the landing may still show (the red border is drawn on top).
+  const hidden=(x,y)=>pending.some(w=>Math.abs(Math.hypot(x-w.x,y-w.y)-w.r)<=5);
+  for(const z of zones){
+   const age=now-z.at;if(age<0||age>=landLife||z.r<1)continue;
+   const fade=Math.max(0,Math.min(1,(landLife-age)/.06));
+   for(let n=0;n<count;n++){
+    const a=n*2.399963+z.x*.013+z.y*.007,d=z.r*.86*Math.sqrt(fract(n*.618033+z.x*.017+z.y*.031));
     const lx=z.x+Math.cos(a)*d,ly=z.y+Math.sin(a)*d;
-    const x=lx+4*Math.sin(age/.35*Math.PI*2+n),y=ly-60*Math.max(0,1-age/.35);
-    if(pending.some(w=>w.key!==z.key&&(Math.hypot(lx-w.x,ly-w.y)<=w.r+8||Math.hypot(x-w.x,y-w.y)<=w.r+8)))continue;
-    particles.push({born,x,y,age,outer:d>z.r,alpha:(z.warn?.6:1)*(low?.5:1)*(z.end==null?1:Math.max(0,1-(now-z.end)/.2))});
+    const fall=Math.max(0,1-age/(.05+(n%3)*.01)),y=ly-fall*46;
+    if(hidden(lx,ly)||hidden(lx,y))continue;
+    feather(ctx,lx,y,Math.PI/2,fall>0?14:11,fall>0?5:4,(fall>0?.7:.95)*fade*(low?.7:1));
+   }
+   if(z.ripple){
+    const p=age/landLife;
+    ctx.save();
+    ctx.globalAlpha=.8*(1-p);ctx.strokeStyle='#f4f9ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(z.x,z.y,z.r*(.3+.7*p),0,Math.PI*2);ctx.stroke();
+    ctx.restore();
    }
   }
-  for(const q of particles.sort((a,b)=>b.born-a.born).slice(0,cap)){
-   const alpha=q.alpha*(q.outer?.35:1),scale=q.outer?.7:1;
-   if(q.age<.35)feather(ctx,q.x,q.y,Math.PI/2,14*scale,5*scale,alpha);
-   else{ctx.save();ctx.globalAlpha=alpha*(1-(q.age-.35)/.12);ctx.fillStyle='#f7fbff';ctx.beginPath();ctx.arc(q.x,q.y,2*scale,0,Math.PI*2);ctx.fill();ctx.restore();}
-  }
  }
- return Object.freeze({isHarpy,modern,paint,impact,impactLife,spiral,orbit,rain,clear});
+ return Object.freeze({isHarpy,modern,paint,impact,impactLife,landLife,spiral,orbit,rain,clear});
 })();

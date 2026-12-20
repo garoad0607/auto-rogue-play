@@ -1265,15 +1265,19 @@ updateHazards=function(run,dt){
  try{
   // Read the live rage at impact so a previously placed circle also gets exactly one bonus.
   for(const [h,damage] of base)h.damage=damage*factor;
+  const fxBefore=run.effects.length;
   result=nativeUpdateHazards(run,dt);
+  // The harpy chase circle has its own white-feather landing; drop the stock burst the engine adds for the same strike.
+  if(HALL_PREVIEW_ART==='harpy'&&!HALL_RAIN_PREVIOUS&&HALL_FEATHER_RAIN.isHarpy(run)&&HALL_FEATHER_RAIN.modern()&&run.effects.length>fxBefore)
+   run.effects=run.effects.slice(0,fxBefore).concat(run.effects.slice(fxBefore).filter(f=>!(f.type==='burst'&&candidates.some(h=>!run.hazards.includes(h)&&f.x===h.x&&f.y===h.y))));
  }finally{
   for(const [h,damage] of base)h.damage=damage;
  }
  if(HALL_PREVIEW_ART!=='harpy'||HALL_RAIN_PREVIOUS||!HALL_FEATHER_RAIN.isHarpy(run))return result;
- const recent=(hallRainHits.get(run)??[]).filter(h=>run.playtime-h.at<HALL_FEATHER_RAIN.impactLife);
+ const recent=(hallRainHits.get(run)??[]).filter(h=>run.playtime-h.at<HALL_FEATHER_RAIN.landLife);
  for(const h of candidates){
   if(!run.hazards.includes(h)&&(!h.unitId||run.enemies.some(e=>e.id===h.unitId&&!e.dead)))
-   recent.push({x:h.x,y:h.y,r:h.radius,at:run.playtime});
+   recent.push({x:h.x,y:h.y,r:h.radius,at:run.playtime,ripple:true});
  }
  hallRainHits.set(run,recent);
  return result;
@@ -1297,20 +1301,21 @@ drawRoom12Warnings=function(ctx,run){
  if(HALL_FEATHER_RAIN.isHarpy(run)){
   const attack=run.room12;
   if(HALL_FEATHER_RAIN.modern()){
-   const zones=[];
+   // Warnings are border-only; feathers land only on the strike tick (bursts / recorded chase hits), then clear within landLife.
+   const zones=[],pending=[];
    if(attack?.kind==='eruption'&&['warn','erupt'].includes(attack.phase))
     for(let i=attack.phase==='warn'?0:attack.index||0;i<(attack.points??[]).length;i++){
-     const p=attack.points[i];zones.push({...p,r:ROOM12_LIMIT.eruption,key:'eruption:'+i+':'+p.x+':'+p.y,warn:true});
+     const p=attack.points[i];pending.push({x:p.x,y:p.y,r:ROOM12_LIMIT.eruption});
     }
-   for(const h of run.hazards??[])if(h.t>0&&h.pattern==='ar90Chase')zones.push({...h,r:h.radius,key:h,warn:true});
-   for(const p of attack?.bursts??[])if(run.playtime-p.at<HALL_FEATHER_RAIN.impactLife)
-    zones.push({...p,r:ROOM12_LIMIT.eruption,key:'burst:'+p.at+':'+p.x,warn:false});
-   for(const p of hallRainHits.get(run)??[])zones.push({...p,key:p,warn:false});
+   for(const h of run.hazards??[])if(h.t>0&&h.pattern==='ar90Chase')pending.push({x:h.x,y:h.y,r:h.radius});
+   for(const p of attack?.bursts??[])if(run.playtime-p.at<HALL_FEATHER_RAIN.landLife)
+    zones.push({...p,r:ROOM12_LIMIT.eruption});
+   for(const p of hallRainHits.get(run)??[])zones.push({...p});
    const active=run.scene==='COMBAT'&&run.enemies.some(e=>e.type===ROOM12_BOSS&&!e.dead);
    if(!active||!zones.length)ar98ClearHarpyFx(run,active?'zones-ended':'exit-or-death');
-   HALL_FEATHER_RAIN.rain(ctx,run,zones,zones.filter(z=>z.warn),active);
+   if(active)HALL_FEATHER_RAIN.rain(ctx,run,zones,pending);
    ctx.save();ctx.globalAlpha=1;ctx.strokeStyle='#ff7085';ctx.lineWidth=2;ctx.setLineDash([]);
-   for(const z of zones.filter(z=>z.warn)){ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.stroke();}ctx.restore();
+   for(const z of pending){ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.stroke();}ctx.restore();
   }else if(HALL_RAIN_PREVIOUS){
   if(attack?.kind==='eruption'&&['warn','erupt'].includes(attack.phase))
    for(const p of (attack.points??[]).slice(attack.phase==='erupt'?(attack.index||0):0))
@@ -1363,8 +1368,13 @@ drawRoom12Warnings=function(ctx,run){
  const orbital=HALL_ORBIT_FX&&HALL_STEEL_FX&&HALL_FEATHER_RAIN.isHarpy(run)&&!p.push;
  if(!warn&&orbital){
   // The faint ground edge still tracks the real hit radius, independent of the sphere above it.
-  ctx.save();ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);
-  ctx.lineWidth=2;ctx.globalAlpha=.36*(1-f);ctx.strokeStyle='#d8eaff';ctx.stroke();ctx.restore();
+  // The airborne sphere stays decorative; on the floor the real damage band (radius +/- PULSE.width) keeps both edges until the last live tick.
+  ctx.save();ctx.beginPath();ctx.arc(p.x,p.y,radius+PULSE.width,0,Math.PI*2);ctx.arc(p.x,p.y,Math.max(0,radius-PULSE.width),0,Math.PI*2,true);
+  ctx.globalAlpha=.16;ctx.fillStyle='#d8eaff';ctx.fill('evenodd');
+  ctx.globalAlpha=.9;ctx.lineWidth=2;ctx.strokeStyle='#f2f8ff';ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(p.x,p.y,radius+PULSE.width,0,Math.PI*2);ctx.stroke();
+  if(radius>PULSE.width){ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(p.x,p.y,radius-PULSE.width,0,Math.PI*2);ctx.stroke();}
+  ctx.restore();
   HALL_FEATHER_RAIN.orbit(ctx,run,p,PULSE.warn,PULSE.travel,PULSE.max);
   return;
  }
@@ -1583,11 +1593,11 @@ tick=function(run,dt=CONFIG.tick){
   const alive=run.scene==='COMBAT'&&run.enemies.some(e=>e.type===ROOM12_BOSS&&!e.dead);
   if(!alive)ar98ClearHarpyFx(run,'exit-result-or-death');
   else{
-   const recent=(hallRainHits.get(run)??[]).filter(h=>run.playtime-h.at<HALL_FEATHER_RAIN.impactLife);
+   const recent=(hallRainHits.get(run)??[]).filter(h=>run.playtime-h.at<HALL_FEATHER_RAIN.landLife);
    hallRainHits.set(run,recent);
    if(!recent.length&&!run.hazards.some(h=>h.pattern==='ar90Chase'&&h.t>0)&&
       !(run.room12?.kind==='eruption'&&['warn','erupt'].includes(run.room12.phase))&&
-      !(run.room12?.bursts??[]).some(b=>run.playtime-b.at<HALL_FEATHER_RAIN.impactLife))
+      !(run.room12?.bursts??[]).some(b=>run.playtime-b.at<HALL_FEATHER_RAIN.landLife))
     ar98ClearHarpyFx(run,'zone-ended-or-resumed');
   }
  }

@@ -278,6 +278,8 @@ function ar98WarningRegions(run){
   if(s.kind==='dash'&&s.origin&&s.end)out.push({type:'line',x:s.origin.x,y:s.origin.y,x1:s.end.x,y1:s.end.y,width:ROOM12_LIMIT.dashWidth*2});
   if(['eruption','summon'].includes(s.kind))for(const p of s.points||[])out.push({type:'circle',...p,radius:s.kind==='summon'?28:ROOM12_LIMIT.eruption});
  }
+ // Harpy corridor only: after the first strike (phase 'erupt') the circles that have not struck yet keep their border.
+ if(e&&s?.phase==='erupt'&&s.kind==='eruption'&&run.ar90?.k==='hall')for(const p of (s.points||[]).slice(s.index||0))out.push({type:'circle',...p,radius:ROOM12_LIMIT.eruption});
  const st=run.ar90,p=st?.pulse;
  if(p&&p.elapsed<1.65)out.push({type:'circle',x:p.x,y:p.y,radius:133});
  if(!FX.original)for(const q of r7bCollect(run))if(!run.hazards.includes(q.key))out.push(q);
