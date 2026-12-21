@@ -34,8 +34,9 @@ const iconSrc=key=>'./assets/ar84/'+key+'.webp?v='+iconHash[key];
  }
  function tile(run,r,key,title,active,count) {
   const cls=(r.col===3?' passive':'')+(r.locked?' locked':'')+(r.master?' master':'');
+  const shortName=title.split(' · ')[0].replace(/ 획득$/,'');
   const pad=r.locked?'<span class="ar83-lock" role="img" aria-label="잠김"></span>':active?'<span class="ar83-dot" aria-hidden="true"></span>':'';
-  return '<div class="ar83-node'+cls+'"><button type="button" class="ar83-button" data-detail="'+key+'" aria-label="'+esc(title)+'"><span class="ar83-art">'+icon(run,r)+pad+(count?'<span class="ar85-draft-badge">+'+count+'</span>':'')+'</span><span class="ar83-rank">'+(r.master?'MASTER <i aria-hidden="true">★</i>':('Lv '+(r.locked?0:r.level)))+'</span></button>'+(active?'<button type="button" class="ar83-plus" data-node="'+key+'" data-spend="'+r.next+'" aria-label="'+esc(title)+' 강화"><span>+</span></button>':'')+'</div>';
+  return '<div class="ar83-node'+cls+'"><button type="button" class="ar83-button" data-detail="'+key+'" aria-label="'+esc(title)+'"><span class="ar83-art">'+icon(run,r)+pad+(count?'<span class="ar85-draft-badge">+'+count+'</span>':'')+'</span><span class="ar83-name">'+esc(shortName)+'</span><span class="ar83-rank">'+(r.master?'MASTER <i aria-hidden="true">★</i>':('Lv '+(r.locked?0:r.level)))+'</span></button>'+(active?'<button type="button" class="ar83-plus" data-node="'+key+'" data-spend="'+r.next+'" aria-label="'+esc(title)+' 강화"><span>+</span></button>':'')+'</div>';
  }
  function render(source){
   const fresh=previousRun!==source;

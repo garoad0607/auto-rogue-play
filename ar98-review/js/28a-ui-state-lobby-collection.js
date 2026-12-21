@@ -330,6 +330,23 @@ function ar88ContinueFrom(button,eligible){
  });
 }
 function ar94WalletMarkup(){return `<div class="wallet ar94-wallet"><span>✦ 심연 결정</span> <strong data-abyss-balance>${PROFILE_META.abyssCrystal}</strong></div>`;}
+// Only the named public review surface may show diagnostic metadata, never production.
+function arUiReviewBuildInfo(){
+ if(typeof HALL_PREVIEW_ART==='undefined'||!/\/ar98-review\/harpy\/(?:index\.html)?$/.test(location.pathname))return '';
+ const params=new URLSearchParams(location.search);
+ const version=file=>{
+  const script=Array.from(document.scripts).find(node=>new URL(node.src||location.href).pathname.endsWith('/'+file));
+  return script?new URL(script.src).searchParams.get('v')||'버전 없음':'로딩 전';
+ };
+ const sound=params.get('audio')==='previous'?'이전 로그톤 (audio=previous)':params.get('ar100assets')==='candidate'?'REV2 후보 (ar100assets=candidate)':'기본 음원';
+ const comparisons=['harpyAudio','heroFx','bosspack','playerMotion','swordMotion','heroArt','art','skin','fx','impact','motion','weather','wave','look','pattern','ai','memory','tower'];
+ const active=comparisons.filter(key=>params.has(key)).map(key=>key+'='+params.get(key));
+ return '<aside id="arUiReviewBuild" class="ar-ui-review-build" aria-label="검수 빌드와 비교 옵션"><div>빌드 토큰 · UI '+esc(version('js/ar83-v2-ui.js'))+' · 오디오 '+esc(version('harpy/combat-audio.js'))+'</div><div>음원 · '+esc(sound)+'</div><div>비교 · '+esc(active.join(' · ')||'없음')+'</div></aside>';
+}
+window.addEventListener('load',()=>{
+ const info=document.getElementById('arUiReviewBuild');
+ if(info)info.outerHTML=arUiReviewBuildInfo();
+},{once:true});
 function titleView(){
  if(ar87LobbyTab==='chapters'){ar87ChapterSelectView();return;}
  const towerReady=PROFILE_META.campaign?.campaignCleared===true;
@@ -337,6 +354,7 @@ function titleView(){
  $('screen').innerHTML=`<main class="center-view ar87-menu ar87-main-lobby ar88-menu"><div class="stars"></div>
   <h1 class="logo">AUTO<br>ROGUE</h1>
   <small aria-label="검수본 버전" style="color:#b4c4d9">AR-96 R4 검수본</small>
+  ${arUiReviewBuildInfo()}
   ${ar94WalletMarkup()}
   <div class="ar88-primary">
    ${saved?`<button id="ar88Resume" type="button" class="accent mainbtn">이어하기 · ${esc(ar88ExpeditionLocation(saved))}</button>`:''}

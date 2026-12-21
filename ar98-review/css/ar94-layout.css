@@ -48,3 +48,10 @@ html #screen .ar87-chapter-lobby .chapter.ready[aria-pressed="false"]{
 
 /* Retain the unlocked orb, without a placeholder gap on fresh saves. */
 .ar88-chapter-actions #collectionEquippedStatus:empty{display:none}
+
+/* Readable remaining HP in the existing top strip, never over the combat center. */
+html #screen .ar87-combat-meta{align-items:center;min-height:32px;gap:6px}
+html #screen #ar87CombatStats{min-width:0}
+.ar-ui-hero-hp{display:inline-block;padding:2px 5px;border:1px solid #87aebd;background:#102c38;color:#fff;font-size:16px;line-height:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.ar-ui-combat-progress{font-size:11px}
+.ar-ui-review-build{width:min(100%,352px);box-sizing:border-box;padding:5px 8px;border:1px solid #53617b;color:#d9e5f3;background:#182334;font-size:11px;line-height:1.4;overflow-wrap:anywhere;text-align:left}
