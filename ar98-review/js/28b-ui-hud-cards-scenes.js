@@ -272,7 +272,7 @@ function resultView(){
 
  $('growthResult').onclick=()=>openDialog('growth');$('restart').onclick=()=>{const room=RUN.room>=9?9:0;AR60Assets.enter($('restart'),room,null,()=>beginNew(room));};$('goTitle').onclick=ar87ReturnToLobby;
  if(r.win && r.room===6 && endBossPreviewShownForRun!==RUN.runId && RUN.effects?.some(f=>f.type==='spriteDeath'&&f.unitType==='VOID_LORD')) ROOM06.playVictoryDeath($('screen'));
- if(r.win&&r.room===9) ROOM09_VISUAL.playVictoryDeath($('screen'));}
+}
 function roomClearView(){
  if(RUN.mode==='tower'){ar87TowerClearView();return;}
  const idx=RUN.room+1,quantity=RUN.lastRoomCrystal||0;
