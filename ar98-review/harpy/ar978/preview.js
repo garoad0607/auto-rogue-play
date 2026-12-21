@@ -47,6 +47,34 @@ const AR978BatPreview=(()=>{
  const n=(a)=>((Math.round(a/(Math.PI/4))%8)+8)%8;
  const left=(d)=>[3,4,5].includes(d);
  const horizontal=(d,last)=>left(d)?'L':[0,1,7].includes(d)?'R':last??'R';
+ // Foot lock: while the body travels, planted feet of the current cell are displaced back by the travelled distance
+ // (integer logical px, smooth ramp from the leg into the foot) so they stay fixed in world space. Presentation only.
+ const warpCache=new Map();
+ function footWarp(path,im,planted,sx,sy,cell,dir,frame,mx,my){
+  if(!mx&&!my)return null;
+  const key=path+'|'+dir+'|'+frame+'|'+mx+'|'+my;
+  if(warpCache.has(key)){const c=warpCache.get(key);warpCache.delete(key);warpCache.set(key,c);return c;}
+  try{
+   const src=document.createElement('canvas');src.width=src.height=cell;const sctx=src.getContext('2d',{willReadFrequently:true});
+   sctx.drawImage(im,sx,sy,cell,cell,0,0,cell,cell);
+   const a=sctx.getImageData(0,0,cell,cell).data,out=sctx.createImageData(cell,cell),o=out.data;
+   for(let y=0;y<cell;y++)for(let x=0;x<cell;x++){
+    let ddx=0,ddy=0,wt=0;
+    for(const [cx,cy,sg] of planted){
+     const t=Math.min(1,Math.max(0,(y-(cy-16))/16));if(t<=0)continue;
+     const q=Math.min(1,Math.max(0,1-(Math.abs(x-cx)-sg)/3)),w=q*q*(3-2*q)*t*t*(3-2*t);
+     ddx+=w*-mx;ddy+=w*-my;wt+=w;
+    }
+    if(wt>1){ddx/=wt;ddy/=wt;}
+    const px=Math.round(x-ddx),py=Math.round(y-ddy);
+    if(px<0||px>=cell||py<0||py>=cell)continue;
+    const i=(y*cell+x)*4,j=(py*cell+px)*4;o[i]=a[j];o[i+1]=a[j+1];o[i+2]=a[j+2];o[i+3]=a[j+3];
+   }
+   sctx.putImageData(out,0,0);
+   if(warpCache.size>=160)warpCache.delete(warpCache.keys().next().value);
+   warpCache.set(key,src);return src;
+  }catch(err){return null;}
+ }
  function draw(ctx,r,e,size,origin){
   const chosen=select(r,e),spec=AR978Atlas.spec();
   if(!chosen||!spec)return false;
@@ -76,7 +104,9 @@ const AR978BatPreview=(()=>{
   const showHit=hit&&t-hit.t<=.48&&(hit.first==null||t-hit.first<=.16);
   const state=warn?'warn':strikeUntil>t?'strike':showHit||e.hitFlash>0?'hit':dashRec?'recover':move||(o?.t===t&&o?.move)?'move':'idle';
   if(state==='hit'&&showHit&&hit.first==null)hit.first=t;
-  entries.set(e.id,{x:e.x,y:e.y,dir,side,t,move,warn,strikeUntil,cont:continuous,dashRec:state==='recover'?dashRec:null});
+  // Gait-frame start position (10 fps cell clock): planted feet of layouts with footLock stay world-fixed inside each cell.
+  const gk=Math.floor(t*10+1e-6),og=o&&o.gk===gk&&o.gx!=null?o:null,gx=og?og.gx:e.x,gy=og?og.gy:e.y;
+  entries.set(e.id,{x:e.x,y:e.y,dir,side,t,move,warn,strikeUntil,cont:continuous,dashRec:state==='recover'?dashRec:null,gk,gx,gy});
   const sx=cell*(state==='hit'?(side==='L'?0:1):dir);
   const layout=AR978Atlas.layout(chosen.path);
   const frame=state==='move'?Math.floor(t*10)%(layout?.moveFrames??2):0;
@@ -90,7 +120,11 @@ const AR978BatPreview=(()=>{
   const watching=watcherHover(r,e);
   const hoverLift=watching?watcherLift(e.id,t)+([110,117,115,115,115,111][row<spec.rows?row:recovery?4:1+frame%2]-110)*unit:0;
   ctx.save();ctx.translate(size/2,size*(origin??.88)-hoverLift);
-  ctx.drawImage(im,sx,sy,cell,cell,-pivot[0]*unit,-pivot[1]*unit,extent,extent);ctx.restore();
+  const planted=state==='move'?layout?.footLock?.[dir]?.[frame]:null;
+  const gait=planted?footWarp(chosen.path,im,planted,sx,sy,cell,dir,frame,Math.round((e.x-gx)/unit),Math.round((e.y-gy)/unit*.6)):null;
+  if(gait)ctx.drawImage(gait,0,0,cell,cell,-pivot[0]*unit,-pivot[1]*unit,extent,extent);
+  else ctx.drawImage(im,sx,sy,cell,cell,-pivot[0]*unit,-pivot[1]*unit,extent,extent);
+  ctx.restore();
   globalThis.ar978Record?.({state,t,attackPhase,atlasRow:row,gaitRow:state==='move'?row:null,species:key,flightY:batApplies(e)?-batLift(e.id,t):watching?-hoverLift:null,strikeTime:state==='strike'?strike.t:null,realAim:state==='strike'?strike.actualAngle:null,hitTime:state==='hit'&&showHit?hit.t:null,id:e.id,dir:directions[dir],hp:e.hp,distance:Math.hypot(r.hero.x-e.x,r.hero.y-e.y),x:e.x,y:e.y});
   return true;
  }

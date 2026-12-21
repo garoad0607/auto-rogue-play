@@ -29,10 +29,10 @@ const AR978Atlas=(()=>{
   for(const g of data.groups)for(const [version,layout] of Object.entries(g.animationByVersion??{})){
    // Keep all nine original rows. Append gait frames 3..N, then optional attack recovery.
    const rows=data.spec.rows+layout.moveFrames-2;
-   layouts.set(g.versions[version],{moveFrames:layout.moveFrames,recoveryRow:layout.recovery?rows:null,authoredDeath:layout.authoredDeath===true,rows:rows+Number(!!layout.recovery)});
+   layouts.set(g.versions[version],{moveFrames:layout.moveFrames,recoveryRow:layout.recovery?rows:null,authoredDeath:layout.authoredDeath===true,footLock:layout.footLock??null,rows:rows+Number(!!layout.recovery)});
   }
   definition=data;state='ready';return data;}
- const ready=bundled?fetch(new URL('atlas-manifest.json?v=ch2-r10-r11-motion-r3',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
+ const ready=bundled?fetch(new URL('atlas-manifest.json?v=rusher-foot4',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
  const group=id=>ids.get(id);
  const spec=()=>definition?.spec??null;
  function selection(run,e,mode,q){
