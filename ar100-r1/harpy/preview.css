@@ -1,0 +1,6 @@
+.harpy-review-controls{display:grid;gap:8px;justify-items:center;padding:10px;width:100%;box-sizing:border-box;border:1px solid #706185;border-radius:10px;background:#201a31;color:#f9ebfc}.harpy-review-controls button{width:100%;min-height:44px}.harpy-review-controls a{color:#ddcaf7;text-underline-offset:3px;min-height:32px;display:grid;place-items:center}
+.harpy-review-controls select{width:100%;max-width:100%;min-height:42px;padding:6px;border:1px solid #776a92;border-radius:8px;background:#19162b;color:#f7edf7;font:inherit}.harpy-review-controls a{min-height:24px}
+
+.ar97-boss-picker select[hidden],.harpy-review-controls[hidden]{display:none!important}
+.ar97-boss-picker select{width:100%;max-width:100%;min-width:0}
+.ar97-boss-picker small{line-height:1.45}

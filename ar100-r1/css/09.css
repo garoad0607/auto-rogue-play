@@ -1,0 +1,14 @@
+
+.pv2-lobby-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(445px,100%)}
+.pv2-lobby-actions button{width:100%;min-height:44px;font-size:12px}
+#screen .chapter{display:grid;grid-template-columns:1fr;gap:2px;text-align:left}
+#screen .chapter b,#screen .chapter small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+#arena .pv2-boss-intro{top:8px;z-index:1;min-width:0;max-width:calc(100% - 22px);width:max-content;line-height:1.2;text-align:center;padding:5px 12px}
+#arena .pv2-boss-intro small{font-size:10px}
+#app:has(.pv2-boss-intro) #toast{top:calc(env(safe-area-inset-top) + 154px)}
+.pv2-card-icon{display:block;width:24px;height:24px;shape-rendering:crispEdges}
+@media(max-width:650px){
+ .cards{flex:0 0 auto;gap:6px}
+ .cardchoice{min-height:0;flex:0 0 auto;height:clamp(120px,20.62dvh,180px);align-content:center;row-gap:4px}
+ .cardchoice .desc{overflow-wrap:anywhere}
+}

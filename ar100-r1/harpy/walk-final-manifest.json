@@ -1,0 +1,29 @@
+{
+  "cell": 128,
+  "pivot": [
+    64,
+    108
+  ],
+  "views": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N"
+  ],
+  "frames": 4,
+  "sets": [
+    {
+      "name": "warden-walk-final",
+      "height": 98
+    },
+    {
+      "name": "rift-golem-walk-final",
+      "height": 94
+    },
+    {
+      "name": "rift-knight-walk-final",
+      "height": 100
+    }
+  ]
+}
