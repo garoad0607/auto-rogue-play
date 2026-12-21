@@ -60,7 +60,7 @@
   const G=typeof AR98_BOSS_MELEE_GROGGY!=='undefined'&&AR98_BOSS_MELEE_GROGGY.enabled&&q.get('groggyGauge')!=='off'?AR98_BOSS_MELEE_GROGGY:null;
   const css=document.createElement('style');css.id='ar97-boss-hud-css';
   css.textContent=`
-html #screen .s37-hud.s37-boss.ar97-bh{grid-template-columns:52px minmax(0,1fr) auto!important;grid-template-rows:14px 17px 13px auto auto!important;column-gap:6px!important;row-gap:1px!important;align-content:center!important;padding:3px 6px!important;height:auto!important;min-height:60px!important;flex:0 0 auto!important}
+html #screen .s37-hud.s37-boss.ar97-bh{grid-template-columns:52px minmax(0,1fr) auto!important;grid-template-rows:14px 17px 13px 14px auto!important;column-gap:6px!important;row-gap:1px!important;align-content:center!important;padding:3px 6px!important;height:auto!important;min-height:60px!important;flex:0 0 auto!important}
 html #screen .s37-hud.s37-boss.ar97-bh.ar97-bh-stack{grid-template-columns:52px minmax(0,1fr)!important}
 html #screen .ar97-bh .s37-armor{position:static!important;grid-column:3;grid-row:1/4;align-self:center;justify-self:end;min-width:0}
 html #screen .ar97-bh.ar97-bh-stack .s37-armor{grid-column:1/-1;grid-row:5;justify-self:end;margin-top:2px}
@@ -71,8 +71,8 @@ html #screen .ar97-bh #s37-health{grid-column:2;grid-row:2;position:relative;hei
 html #screen .ar97-bh #s37-health>i{position:relative;z-index:2;background:linear-gradient(#e8505c,#b4263a);transition:none}
 html #screen .ar97-bh #s37-health>.ar97-bh-trail{position:absolute;left:0;top:0;bottom:0;z-index:1;background:#ffd7c4;transition:width .28s ease-out}
 html #screen .ar97-bh .ar97-bh-hp{position:absolute;z-index:3;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 0 #000,0 0 2px #000;letter-spacing:.2px;pointer-events:none}
-html #screen .ar97-bh .s37-status{grid-column:1/-1;grid-row:4;font-size:10px;line-height:13px;white-space:normal;overflow-wrap:anywhere;text-align:left;align-self:start;padding-top:1px}
-html #screen .ar97-bh .s37-status.ar97-bh-none{display:none}
+html #screen .ar97-bh .s37-status{grid-column:1/-1;grid-row:4;min-width:0;height:14px;box-sizing:border-box;font-size:10px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;align-self:start;padding-top:1px}
+html #screen .ar97-bh .s37-status.ar97-bh-none{visibility:hidden}
 html #screen .ar97-bh .ar97-bh-gg{grid-column:2;grid-row:3;display:flex;align-items:center;gap:4px;height:12px;font-size:9px;font-weight:800;color:#ffe08a;line-height:12px}
 html #screen .ar97-bh .ar97-bh-gg[hidden]{display:none}
 html #screen .ar97-bh .ar97-bh-gg>span{flex:0 0 auto}
@@ -120,9 +120,17 @@ html #screen .s37-boss.ar97-bh .ar61-combat-progress{display:none!important}`;
    st.trailEl.style.width=Math.max(pct,st.trail)+'%';
    const text=hpNow.toLocaleString('en-US')+' / '+max.toLocaleString('en-US');
    if(st.hpEl.textContent!==text)st.hpEl.textContent=text;
-   // status row: full width under the groggy bar, hidden when there is nothing to report
+   // Reserve one status line even when empty; retain the full native string for assistive tech and hover.
    const statusRow=header.querySelector('.s37-status'),statusText=statusRow?.textContent.trim();
-   if(statusRow)statusRow.classList.toggle('ar97-bh-none',!statusText||statusText==='상태 없음');
+   if(statusRow){
+    const empty=!statusText||statusText==='상태 없음';
+    statusRow.classList.toggle('ar97-bh-none',empty);
+    statusRow.setAttribute('role','group');
+    statusRow.setAttribute('aria-label',empty?'':statusText);
+    statusRow.title=empty?'':statusText;
+    // Keyboard users can focus a clipped line and access its complete accessible name.
+    statusRow.tabIndex=empty?-1:0;
+   }
    // groggy row: only for bosses that already have a groggy gauge
    const show=!!(G&&live&&G.isMain(run,live));st.gg.hidden=!show;
    if(show){
