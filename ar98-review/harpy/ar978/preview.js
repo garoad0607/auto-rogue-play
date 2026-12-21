@@ -98,23 +98,26 @@ const AR978BatPreview=(()=>{
   let dashRec=o?.dashRec&&recState&&e.hp>0&&!e.dead&&t-o.dashRec.t<=.24?o.dashRec:null;
   if(!dashRec&&o?.cont&&!continuous&&recState&&e.hp>0&&!e.dead&&layout0?.recoveryRow!=null)dashRec={t,dir:o.dir};
   if(dashRec&&!warn)dir=dashRec.dir;
+  // Executioner v006+: dedicated 8-direction dash row, driven only by r8State==='dash' (not by the strike record). Direction is fixed at dash start and held to the end.
+  const dashing=key==='rift-executioner'&&e.r8State==='dash'&&layout0?.dashRow!=null&&e.hp>0&&!e.dead&&!warn;
+  if(dashing){const v=e.dashVector;dir=o?.dashing?o.dir:v?n(Math.atan2(v.y||0,v.x||1)):o?.dir??dir;} // same vector expression as the r8 dash movement/warn aim
   const side=horizontal(dir,o?.side);
   const hit=hits.get(r)?.get(e.id);
   if(hit&&t-hit.t>.48)hits.get(r).delete(e.id);
   const showHit=hit&&t-hit.t<=.48&&(hit.first==null||t-hit.first<=.16);
-  const state=warn?'warn':strikeUntil>t?'strike':showHit||e.hitFlash>0?'hit':dashRec?'recover':move||(o?.t===t&&o?.move)?'move':'idle';
+  const state=warn?'warn':dashing?'dash':strikeUntil>t?'strike':showHit||e.hitFlash>0?'hit':dashRec?'recover':move||(o?.t===t&&o?.move)?'move':'idle';
   if(state==='hit'&&showHit&&hit.first==null)hit.first=t;
   // Gait-frame start position (10 fps cell clock): planted feet of layouts with footLock stay world-fixed inside each cell.
   const gk=Math.floor(t*10+1e-6),og=o&&o.gk===gk&&o.gx!=null?o:null,gx=og?og.gx:e.x,gy=og?og.gy:e.y;
-  entries.set(e.id,{x:e.x,y:e.y,dir,side,t,move,warn,strikeUntil,cont:continuous,dashRec:state==='recover'?dashRec:null,gk,gx,gy});
+  entries.set(e.id,{x:e.x,y:e.y,dir,side,t,move,warn,dashing,strikeUntil,cont:continuous,dashRec:state==='recover'?dashRec:null,gk,gx,gy});
   const sx=cell*(state==='hit'?(side==='L'?0:1):dir);
   const layout=AR978Atlas.layout(chosen.path);
   const frame=state==='move'?Math.floor(t*10)%(layout?.moveFrames??2):0;
   // Split only the existing 160 ms visual strike. Sustained dashes hold contact.
   const recovery=state==='strike'&&!continuous&&layout?.recoveryRow!=null&&t-strike.t>=.08;
-  const attackPhase=warn?'anticipation':state==='recover'?'recovery':state==='strike'?(recovery?'recovery':'contact'):null;
+  const attackPhase=warn?'anticipation':state==='dash'?'dash':state==='recover'?'recovery':state==='strike'?(recovery?'recovery':'contact'):null;
   const row=state==='move'?(frame<2?rowsByState.move[frame]:spec.rows+frame-2):
-   recovery||state==='recover'?layout.recoveryRow:rowsByState[state];
+   recovery||state==='recover'?layout.recoveryRow:state==='dash'?layout.dashRow:rowsByState[state];
   const sy=cell*row;
   const unit=size/logical, extent=unit*cell;
   const watching=watcherHover(r,e);
