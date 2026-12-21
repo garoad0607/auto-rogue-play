@@ -70,7 +70,7 @@ function formatGrowthValue(id, level) {
   return id === 'hp' ? `${text} HP` : `${text}%`;
 }
 
-function initializeSound(){if(!RUN.settings.sound)return;try{if(!soundCtx)soundCtx=new (window.AudioContext||window.webkitAudioContext)();if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{});}catch(e){soundCtx=null}}
+function initializeSound(){if(window.AR100_AUDIO)return;if(!RUN.settings.sound)return;try{if(!soundCtx)soundCtx=new (window.AudioContext||window.webkitAudioContext)();if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{});}catch(e){soundCtx=null}}
 function soundEvent(msg){if(!RUN.settings.sound||!soundCtx)return;const now=performance.now();if(now-lastSoundAt<110)return;let tone=msg.includes('처치')?440:msg.includes('피해')?130:msg.includes('페이즈')?230:msg.includes('레벨업')?660:0;if(!tone)return;lastSoundAt=now;try{const osc=soundCtx.createOscillator(),gain=soundCtx.createGain();osc.type=msg.includes('피해')?'triangle':'square';osc.frequency.setValueAtTime(tone,soundCtx.currentTime);osc.frequency.exponentialRampToValueAtTime(tone*.62,soundCtx.currentTime+.075);gain.gain.setValueAtTime(.025,soundCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.0001,soundCtx.currentTime+.11);osc.connect(gain);gain.connect(soundCtx.destination);osc.start();osc.stop(soundCtx.currentTime+.11)}catch(e){}}
 function flash(msg){const node=$('toast');if(!node)return;node.textContent=msg;node.classList.remove('hidden');clearTimeout(flash.timeout);flash.timeout=setTimeout(()=>node.classList.add('hidden'),3200)}
 function save(showError=true){const target=RUN.scene==='TITLE'&&SAVED_RUN?SAVED_RUN:RUN;const r=storeSave(target);if(!r.ok&&showError&&!saveErrorReported){saveErrorReported=true;flash('진행을 저장할 수 없습니다. 이 탭을 닫으면 데이터가 사라질 수 있습니다.')}return r}
@@ -249,6 +249,7 @@ function openCollection(){
  for(const button of dialog.querySelectorAll('[data-collection-tab],[data-collection-family],[data-collection-grade]')){
   button.onclick=()=>{
    const {collectionTab,collectionFamily,collectionGrade}=button.dataset;
+   window.AR100_AUDIO?.cue('select');
    if(collectionTab)state.tab=collectionTab;
    if(collectionFamily!==undefined){
     state.family=Number(collectionFamily);
@@ -266,7 +267,8 @@ function openCollection(){
   if(!toggle.isConnected||!owned[state.grade])return;
   const previous=collection.equipped;
   collection.equipped=equipped?null:key;
-  if(!save().ok){collection.equipped=previous;return;}
+  if(!save().ok){collection.equipped=previous;window.AR100_AUDIO?.cue('failure');return;}
+  window.AR100_AUDIO?.cue('equip');
   openCollection();$('collectionToggle')?.focus();
  });
  $('collectionClose').onclick=()=>{closeDialog();$('collectionOpen')?.focus()};

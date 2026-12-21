@@ -603,7 +603,8 @@ function installStage(stage,fresh=false){
   const b={hp:0};
 
   run.hero.maxHp=AutoRogueRules.growthStats(run.metaAtRunStart).maxHp+b.hp;run.hero.hp=run.hero.maxHp;
-  run.settings.sound=false;refreshRunStats(run);
+  // AR-100: keep the player's sound choice (RUN is the previous screen's run); only the owner-only visualPreview QA runs stay silent.
+  run.settings.sound=run.ar90.visualPreview?false:!!RUN?.settings?.sound;refreshRunStats(run);
  }
  Object.assign(run.ar90,{stage,drillCount:0,casts:[],notice:'',extra:null,extraLog:[],blastQueue:[],blastCount:0,castLog:[],charge:0,shield:0,doneZones:0,zone:null,zoneWave:-1,nextHazard:3.5,nestWaves:null});
  run.result=null;run.finalResult=null;run.room12=null;run.awaitingResume=false;
@@ -964,7 +965,8 @@ resultView=function(){
  page('AR-92 · 결과','전투 종료','<p id="riftResultStatus">결과 저장 중</p><button class="accent" id="riftResultAction" disabled>균열 로비</button>');
  const b=$('riftResultAction'),p=$('riftResultStatus');
  ar92ProtectResult(win);
- const back=()=>{RUN=createRun();RUN.settings={...campaignBefore?.run?.settings};LAST_SCENE='TITLE';screenRun=null;chamber();};
+ // AR-100: carry a sound choice made in the run's pause menu back to the lobby run; visualPreview QA runs never touch it.
+ const back=()=>{if(campaignBefore?.run&&!finished.ar90.visualPreview)campaignBefore.run.settings={...campaignBefore.run.settings,sound:!!finished.settings.sound};RUN=createRun();RUN.settings={...campaignBefore?.run?.settings};LAST_SCENE='TITLE';screenRun=null;chamber();};
  async function commit(){
   b.disabled=true;
   const tier=finished.ar90.mode==='gate'?gateNumber(finished.ar90):finished.ar90.tier;
@@ -1533,7 +1535,7 @@ openCollection=function(...args){
    const s=DB.read();if(!G.unlocked(s,f,t,available()))return;
    closeDialog();await enterChamber(f,t);
   },
-  upgrade:async(f,g,l)=>error(await DB.tx({type:'upgrade',f,g,from:l}))
+  upgrade:async(f,g,l)=>{const result=await DB.tx({type:'upgrade',f,g,from:l});window.AR100_AUDIO?.cue(result.reason?'failure':'upgrade');return error(result);}
  });
 };
 const nativeChapterSelect91=ar87ChapterSelectView;

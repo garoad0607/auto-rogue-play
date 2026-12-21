@@ -83,6 +83,7 @@ const AR93Inventory=(()=>{
   for(const b of grid.querySelectorAll('[data-ar93-card]')) b.onclick=()=>{
    const [i,j]=b.dataset.ar93Card.split(':').map(Number);
    const seen=col.pendingConversions.includes(i+':'+j)?acknowledgeConversionDetail(i,j):null;
+   window.AR100_AUDIO?.cue('select');
    scroll=grid.scrollTop;[collectionDemo.family,collectionDemo.grade]=[i,j];refresh();
    const focused=$('overlay')?.querySelector('[data-ar93-card="'+i+':'+j+'"]');focused?.focus({preventScroll:true});
    if(seen)void Promise.resolve(seen).then(()=>{

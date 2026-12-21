@@ -1,3 +1,27 @@
+// White sprite pixels on engines without Canvas2D filters. Paint only into a
+// reusable scratch canvas so the floor, HUD and previously drawn units are untouched.
+const AR98_NATIVE_HIT_FILTER='filter' in CanvasRenderingContext2D.prototype;
+let ar98WhiteHitMask;
+function ar98WhiteHitSprite(ctx){
+ const nativeDraw=ctx.drawImage;
+ ctx.drawImage=function(img,...args){
+  // The authored atlases draw a source cell into a world-space sprite rectangle.
+  if(args.length!==8||!(args[2]>0&&args[3]>0&&args[6]>0&&args[7]>0))return nativeDraw.call(this,img,...args);
+  const [sx,sy,sw,sh,dx,dy,dw,dh]=args;
+  const canvas=ar98WhiteHitMask??=(document.createElement('canvas'));
+  if(canvas.width!==sw)canvas.width=sw;
+  if(canvas.height!==sh)canvas.height=sh;
+  const mask=canvas.getContext('2d');
+  mask.clearRect(0,0,sw,sh);
+  mask.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
+  mask.globalCompositeOperation='source-in';
+  mask.fillStyle='#fff';
+  mask.fillRect(0,0,sw,sh);
+  mask.globalCompositeOperation='source-over';
+  return nativeDraw.call(this,canvas,0,0,sw,sh,dx,dy,dw,dh);
+ };
+ return ()=>{ctx.drawImage=nativeDraw;};
+}
 const AR29_ASSET_REVIEW=Object.fromEntries(Object.entries({"floor2":"./assets/png/de36e8e9544bc51de6c4d2b9e2e1af10e7c2676338e26d14f7c0eb2f0995130f.webp","floor5":"./assets/png/1445ad305248989ababd676e169437d8435ce059e9524d9a642bc014e45cf376.webp","floor6":"./assets/png/de87de03e59f3d94e21ad6b1ce1ca0200a0a17a96f16053dad1e4fcf67b51e30.webp","floor7":"./assets/png/d9aa68a6aa33ad8574d10eb60e03aff14a1378db2de92aeee50f96e29aa7125c.webp","floor9":"./assets/png/2d57dccb819eab10922262e93864fa51826026d3d6e1cf7805405f2279f015ae.webp","floor12":"./assets/png/9d606eac923535768ea618a0887488918cb3b9b50e356094c013d419a4a03a0b.webp","floor13":"./assets/png/b52e921d5aed1f4a7357864a567748020c82a72c8354f984dcf6a931221a9abb.webp","floor14":"./assets/png/407d5c5eec1015ed3150d6a87ac5dedda84f6bee6889d52201f92fb8dfcc7689.webp","floor17":"./assets/png/31cfc24f7dc7423a635701bdddbfe0645b3f4e417ebe944dad3ef0cb652073f7.webp","floor18":"./assets/png/de87de03e59f3d94e21ad6b1ce1ca0200a0a17a96f16053dad1e4fcf67b51e30.webp","floor3":"./assets/png/6bc122e68209ca84aafe38c013cb4c11cc6a82e502532f173c8daa330fbe7be6.webp","floor4":"./assets/png/f7ae8d6f1cd93cc927e57b69bf13afbff19d4270b8450ebc1fe32e1bf842f22d.webp","nw3":"./assets/png/9958b360cf8c0a384489dfb37b311a89413438250c769c80dbc7835c17ca0e53.webp","wall4":"./assets/png/e62b76d35d615e4532b984a465aa2d6d2cf5080a69f49d829c5b95a93300f4ed.webp","chest4l":"./assets/png/f0a73080faa6412fd7a126da46c88e75c41339ad10b9d40fb589804ea68fb679.webp","chest4r":"./assets/png/fd55719752d05edb2e719ae2229d84057a8b4b22b30a3d7d647e88d8c7d87185.webp","left15":"./assets/png/7772a97d68598f21c49b207c08256d54191f94282da112d13ee775a58ee73e91.webp","right15":"./assets/png/d66352f240811fd1ba79db70fb55959489203780d6ebdebf840c4be08a1f5c0f.webp","floor15":"./assets/png/6046f66e8343cd80d3ed722bae7aae358165a394a7ba6d962cc6d9bad2249e2a.webp","floor16":"./assets/png/504b2ba18337bab3368d0419d01099d05577205fdd4390e6ebdf66a26cac8b21.webp","shelf16a":"./assets/png/aecbcc70d4a660285c40dd32091072ad0999d44546ab819ad691a97372697b1a.png","shelf16b":"./assets/png/7d271fcd6149e3601187666fe55414ff8c05e9040fb613634e5c4d0a3f69581d.png","wall16":"./assets/png/8e4ff4ae3dbf5b8e1acfd7f0b6afefb180ddd196339dae7bb7bb2953f4cb4ea8.webp"}).map(([k,src])=>{const im=new Image();AR60Assets.register(im, src);return [k,im]}));
 const AR29_R18_FLOOR=new Image();AR60Assets.register(AR29_R18_FLOOR, "./assets/png/55c17740e6e004769e566d717674dcc36d19ed6d16de6c8a81cb98ab8800d496.png");
 const AR29_R03_FLOOR=new Image(),AR29_R03_NW_DECOR=new Image();AR60Assets.register(AR29_R03_FLOOR, "./assets/png/43215e27ef08bf8f163abc64b6b8ba7251bd4148018fb855be31b14e1d331a45.png");AR60Assets.register(AR29_R03_NW_DECOR, "./assets/png/24592035be73f1891ee5afd3b68da5062ae197e02c5dc66de416533bcdc1dcd8.webp");
@@ -286,7 +310,10 @@ const ar46Line=(x,y,u,v)=>{const l=Math.hypot(u-x,v-y);return[l,d=>[x+(u-x)*d/l,
  const ar98EndBreath=isHero?()=>{}:AR98_BREATH.begin(ctx,run,e,ar98BreathFoot);
  const ar98EndPicture=AR98_HERO_OCCLUSION.unit(ar98Occlusion,isHero);
  const endSummonArt=typeof AR98_SUMMON_ART!=='undefined'&&!isHero?AR98_SUMMON_ART.begin(ctx,run,e):()=>{};
- if(hit||tint)ctx.filter=[tint,hit?(!isHero&&e.ar98StrongHit&&e.hitFlash<.065?((run.mode==='tower'||run.mode==='campaign'&&run.room===14&&e.type===G37_ROOMS[14])?'brightness(1.35) saturate(1.15)':'brightness(1.85) sepia(1) saturate(3)'):(!FX.original&&(isHero?.08-run.hero.hitFlash:run.playtime-(e.ar98HitAt??-10))<2/60?'brightness(0) invert(1)':'brightness(1.85) saturate(1.1)')):''].filter(Boolean).join(' ');
+ const flashFilter=hit?(!isHero&&e.ar98StrongHit&&e.hitFlash<.065?((run.mode==='tower'||run.mode==='campaign'&&run.room===14&&e.type===G37_ROOMS[14])?'brightness(1.35) saturate(1.15)':'brightness(1.85) sepia(1) saturate(3)'):(!FX.original&&(isHero?.08-run.hero.hitFlash:run.playtime-(e.ar98HitAt??-10))<2/60?'brightness(0) invert(1)':'brightness(1.85) saturate(1.1)')):'';
+ if(hit||tint)ctx.filter=[tint,flashFilter].filter(Boolean).join(' ');
+ const endWhiteHit=!AR98_NATIVE_HIT_FILTER&&flashFilter==='brightness(0) invert(1)'?ar98WhiteHitSprite(ctx):null;
+ try{
  if(!isHero&&typeof AR978BatPreview!=='undefined'&&AR978BatPreview.draw(ctx,run,e,size,originY)){if(run.room===9&&ROOM10_VISUAL.has(e.type))ROOM10_VISUAL.drawMonsterCues(ctx,e,run,size);}else if(!isHero&&typeof AR97_TOWER_REVIEW!=='undefined'&&AR97_TOWER_REVIEW.draw(ctx,e,size,run,originY)){}else if(!isHero&&e.type==='BAT_R2'){if(!drawAtlas(ctx,'bat',frameForSprite('bat',e,run),0,0,0,size))spritePixels(ctx,'bat',PALETTES.BAT_R1,unit,t%6,hit,dir);}else if(run.room===11&&!isHero)drawRoom12Unit(ctx,e,size,run);else if(!isHero&&typeof AR97_CAMPAIGN_ART!=='undefined'&&AR97_CAMPAIGN_ART.draw(ctx,e,size,run,originY)){}else if(!isHero&&typeof AR97_BOSS_PACK!=='undefined'&&AR97_BOSS_PACK.draw(ctx,e,size,run,originY)){}else if(run.room===10&&!isHero&&ROOM11_COMPOSITE.visual.has(e.type)){ROOM11_COMPOSITE.visual.enemy(ctx,e,run,size)}else if(run.room===9&&!isHero&&ROOM10_VISUAL.has(e.type)){ROOM10_VISUAL.enemy(ctx,e,run,size)}else if((run.room===6||(run.room===8&&e.room09Minion))&&!isHero&&(e.type==='SPORELING_R7'||e.type==='FUNGAL_GUARD_R7')){
   if(!ROOM07_GRAPHICS.drawEnemy(ctx,e,run,size))spritePixels(ctx,'slime',PALETTES.SLIME_R1,unit,t%6,hit,dir);
  }else if([7,8].includes(run.room)&&!isHero&&isRoom08Enemy(e.type)){
@@ -294,6 +321,7 @@ const ar46Line=(x,y,u,v)=>{const l=Math.hypot(u-x,v-y);return[l,d=>[x+(u-x)*d/l,
  }else if(run.room===8&&!isHero&&e.type==='MYCO_WEAVER_R9'){
   ROOM09_VISUAL.drawBoss(ctx,e,run,size);
  }else if(!(isHero?drawHeroRev2(ctx,run.hero,run,size):(ROOM06.isBoss(run,e)?ROOM06.bossRect(ctx,run,e,size):drawAtlas(ctx,atlasKey,frameForSprite(atlasKey,e,run),facingIndex,0,0,size))))spritePixels(ctx,glyph,palE||(IMP_REV2_VISUAL.impType(e.type)?PALETTES.BAT_R1:null)||(e.type.startsWith('SKELETON')?PALETTES.SKELETON_R2:e.type.startsWith('BAT')?PALETTES.BAT_R1:e.type.startsWith('ELITE')?PALETTES.ELITE_OGRE:PALETTES.SLIME_R1),unit,t%6,hit,dir);
+ }finally{endWhiteHit?.();}
  endSummonArt();
  ar98EndPicture();
  ar98EndBreath();

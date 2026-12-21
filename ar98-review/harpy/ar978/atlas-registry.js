@@ -13,7 +13,7 @@ const AR978Atlas=(()=>{
    if(Object.values(g.versions).some(v=>!path.test(v)))throw Error('invalid atlas path '+g.key);
    for(const [version,layout] of Object.entries(g.animationByVersion??{})){
     if(!Object.hasOwn(g.versions,version)||!Number.isSafeInteger(layout?.moveFrames)||layout.moveFrames<4||
-       (layout.recovery!==undefined&&typeof layout.recovery!=='boolean'))throw Error('invalid animation '+g.key+' '+version);
+       (layout.recovery!==undefined&&typeof layout.recovery!=='boolean')||(layout.authoredDeath!==undefined&&typeof layout.authoredDeath!=='boolean'))throw Error('invalid animation '+g.key+' '+version);
    }
    for(const id of g.ids){if(map.has(id))throw Error('duplicate enemy '+id);map.set(id,g);}
    if(g.rift.some(id=>!g.ids.includes(id)))throw Error('invalid rift alias '+g.key);
@@ -29,10 +29,10 @@ const AR978Atlas=(()=>{
   for(const g of data.groups)for(const [version,layout] of Object.entries(g.animationByVersion??{})){
    // Keep all nine original rows. Append gait frames 3..N, then optional attack recovery.
    const rows=data.spec.rows+layout.moveFrames-2;
-   layouts.set(g.versions[version],{moveFrames:layout.moveFrames,recoveryRow:layout.recovery?rows:null,rows:rows+Number(!!layout.recovery)});
+   layouts.set(g.versions[version],{moveFrames:layout.moveFrames,recoveryRow:layout.recovery?rows:null,authoredDeath:layout.authoredDeath===true,rows:rows+Number(!!layout.recovery)});
   }
   definition=data;state='ready';return data;}
- const ready=bundled?fetch(new URL('atlas-manifest.json?v=ch2-r10-r11-monsters2',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
+ const ready=bundled?fetch(new URL('atlas-manifest.json?v=ch2-r10-r11-motion-r3',bundled)).then(r=>{if(!r.ok)throw Error('atlas manifest '+r.status);return r.json();}).then(configure).catch(()=>{state='unavailable';return null;}):Promise.resolve(null);
  const group=id=>ids.get(id);
  const spec=()=>definition?.spec??null;
  function selection(run,e,mode,q){

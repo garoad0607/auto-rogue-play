@@ -114,7 +114,8 @@ const AR97_PLAYER_MOTION=(()=>{
    const v=view(run),direction=SPRITE_MANIFEST.directionOrder[v.row];
    ctx.save();
    ctx.imageSmoothingEnabled=false;
-   if(hero.hitFlash>0)ctx.filter='brightness('+(1+.24*Math.min(1,hero.hitFlash/.08)).toFixed(3)+')';
+   // Keep the world renderer's white onset; only brighten the later hit frames.
+   if(hero.hitFlash>0&&ctx.filter!=='brightness(0) invert(1)')ctx.filter='brightness('+(1+.24*Math.min(1,hero.hitFlash/.08)).toFixed(3)+')';
    try{
     const pose={...hero,moveFacing:rowAngle(v.row),moving:v.moving};
     if(usingNativeSpecial(hero,run))return nativeDraw(ctx,pose,run,size);

@@ -177,10 +177,11 @@ function cardView(){
   if(!selectCard(next,id)){RUN.selectionLocked=false;cardSelectionPending=false;flash('유효하지 않은 카드입니다.');return;}
   // Save one complete after-selection snapshot before swapping gameplay state.
   const result=storeSave(next);
-  if(!result.ok){RUN.selectionLocked=false;cardSelectionPending=false;flash('저장에 실패했습니다. 공간·브라우저 설정 확인 후 다시 선택하세요.');return;}
+  if(!result.ok){RUN.selectionLocked=false;cardSelectionPending=false;window.AR100_AUDIO?.cue('failure');flash('저장에 실패했습니다. 공간·브라우저 설정 확인 후 다시 선택하세요.');return;}
   const weaponAcquired=COMBAT_SKILL_HUD.some(x=>x.unlock&&!RUN.weapons[x.id]&&next.weapons[x.id]);
   ar61QueueWeapons(RUN,next);
   RUN=next;
+  window.AR100_AUDIO?.cue('upgrade');
   if(isCommonEnhancement(cardData(id)))commonRewardFx.set(RUN,{id});
   resetMovement();b.classList.add('selected');
   document.querySelectorAll('[data-card]').forEach(x=>x.disabled=true);
@@ -458,6 +459,8 @@ async function ar87SaveTerminal(next){
  if(stored){
   if(next.settled){RUN=next.settled;PROFILE_META=next.settledMeta;}
   ar87FrameSettlement=null;
+  window.AR100_AUDIO?.sync();
+  if(RUN.result?.win||RUN.scene==='ROOM_CLEAR'||next.settled&&RUN.scene==='CARD')window.AR100_AUDIO?.cue('reward');
   if(currentDialog==='ar87TerminalSave'){closeDialog();}
   startEndSceneTransition(performance.now(),next.bossHint);
   return;
@@ -467,7 +470,7 @@ async function ar87SaveTerminal(next){
  $('app').insertAdjacentHTML('beforeend',overlayHtml('진행을 저장하지 못했어요','<p>저장에 성공할 때까지 다음 방으로 이동하지 않아요.</p>','<button id="ar87RetryTerminal" class="accent">다시 시도</button>'));
  $('ar87RetryTerminal').onclick=()=>{const b=$('ar87RetryTerminal');b.disabled=true;void ar87SaveTerminal(next);};
 }
-function frame(now){if(!lastFrame)lastFrame=now;let delta=clamp((now-lastFrame)/1000,0,.2);lastFrame=now;
+function frame(now){window.AR100_AUDIO?.sync();if(!lastFrame)lastFrame=now;let delta=clamp((now-lastFrame)/1000,0,.2);lastFrame=now;
  const ar98=typeof AR98_DEBUG!=='undefined'&&AR98_DEBUG.enabled;
  if(ar98)delta=AR98_DEBUG.delta(delta,CONFIG.tick,RUN.settings.speed);
  if(!ar87FrameSettlement&&!ar87SaveBlocked&&!(RUN.mode==='tower'&&ar87TowerBlocked)&&!ar87WritePending&&RUN.scene==='COMBAT'&&now>=cardTransitionUntil&&!RUN.backgroundPaused&&!RUN.awaitingResume&&!RUN.manualPaused&&!currentDialog){accumulator+=delta*RUN.settings.speed;let cycles=0;while(accumulator>=CONFIG.tick&&cycles++<27){
@@ -476,11 +479,12 @@ function frame(now){if(!lastFrame)lastFrame=now;let delta=clamp((now-lastFrame)/
    tick(RUN);ar61TrackFirstMovement(RUN);accumulator-=CONFIG.tick;
    const staged=ar87VictoryTransactions.get(RUN);
    if(staged){ar87VictoryTransactions.delete(RUN);ar87FrameSettlement={run:RUN,bossHint,...staged};void ar87SaveTerminal(ar87FrameSettlement);break;}
-   if(PROFILE_META.collection!==collectionBefore&&RUN.scene==='COMBAT'){void ar87SaveAction(()=>save());break;}
+   if(PROFILE_META.collection!==collectionBefore&&RUN.scene==='COMBAT'){const rewardRun=RUN;void ar87SaveAction(()=>save()).then(result=>{if(result?.ok&&RUN===rewardRun)window.AR100_AUDIO?.cue('reward');});break;}
    if(RUN.scene!=='COMBAT'){ar87FrameSettlement={run:RUN,bossHint};void ar87SaveTerminal(ar87FrameSettlement);break;}
  }if(cycles>=27)accumulator=0;}
  else accumulator=0;
- if(RUN.log?.length){const recent=RUN.log.at(-1),key=recent.t+':'+recent.msg;if(key!==lastLogKey){lastLogKey=key;soundEvent(recent.msg)}}
+ if(!window.AR100_AUDIO&&RUN.log?.length){const recent=RUN.log.at(-1),key=recent.t+':'+recent.msg;if(key!==lastLogKey){lastLogKey=key;soundEvent(recent.msg)}}
+ window.AR100_AUDIO?.sync();
  const lingering=advanceEndSceneTransition(now);
  if(lingering||RUN.scene==='COMBAT')announceCollectionReward(RUN);
  if(!ar87FrameSettlement&&!ar87SaveBlocked&&!lingering&&RUN.scene!==LAST_SCENE&&now>=cardTransitionUntil)renderScene(true);

@@ -35,6 +35,7 @@ const savedBackups=new Set();
 const cleanup=x=>{savedBackups.delete(x.id);return journal.clear(x.id).catch(()=>{});};
 async function complete(x){
  try{return await recovering(async()=>{
+  const already=io.read().receipt?.id===x.id;
   let wrote=await finish(x), backed=false;
   if(wrote.reason&&x.win&&wrote.reason==='save-failed'){
    // A failed first write previously left nothing to recover after reload.
@@ -44,6 +45,7 @@ async function complete(x){
   }
   if(wrote.reason)return {...wrote,recorded:backed};
   const r=await settle(x);
+  if(!already&&!r.reason&&x.win)globalThis.AR100_AUDIO?.cue('reward');
   if(!r.reason&&savedBackups.has(x.id))void cleanup(x);
   return {...r,recorded:true};
  });}catch{return {reason:'save-failed',recorded:false};}

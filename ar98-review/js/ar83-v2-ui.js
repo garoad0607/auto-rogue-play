@@ -120,8 +120,8 @@ const iconSrc=key=>'./assets/ar84/'+key+'.webp?v='+iconHash[key];
    if(button.hasAttribute('data-confirm')){
     if(!state.confirmable){notice='남은 SP '+sp+'을 모두 배분해 주세요';show();return;}
     applying=true;button.textContent='적용 중…';root.querySelectorAll('button').forEach(b=>b.disabled=true);
-    if(await ar87SaveAction(()=>ar85CommitDraft(source,draft))){draft=[];previousRun=null;renderScene(true);}
-    else{applying=false;notice='저장하지 못했어요. 확인을 다시 눌러 주세요';if(!ar87SaveBlocked&&RUN===source)render(source);}
+    if(await ar87SaveAction(()=>ar85CommitDraft(source,draft))){window.AR100_AUDIO?.cue('upgrade');draft=[];previousRun=null;renderScene(true);}
+    else{window.AR100_AUDIO?.cue('failure');applying=false;notice='저장하지 못했어요. 확인을 다시 눌러 주세요';if(!ar87SaveBlocked&&RUN===source)render(source);}
    }
   }
  }

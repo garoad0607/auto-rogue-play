@@ -51,6 +51,7 @@ const AR978BatPreview=(()=>{
   const chosen=select(r,e),spec=AR978Atlas.spec();
   if(!chosen||!spec)return false;
   const im=AR978Atlas.atlas(chosen.path);if(!im)return false;
+  const layout0=AR978Atlas.layout(chosen.path);
   const {cell,logical,pivot,directions,rowsByState}=spec,key=chosen.group.key;
   const entries=forRun(r),o=entries.get(e.id), dx=o?e.x-o.x:0,dy=o?e.y-o.y:0,t=r.playtime;
   const ogreTell=key==='ogre'?r.hazards?.find(h=>h.t>0&&h.owner===e.id&&['ogreCharge','ogreShock'].includes(h.pattern)):null;
@@ -64,21 +65,26 @@ const AR978BatPreview=(()=>{
   let dir=strikeUntil>t&&!warn?strike.dir:o?.dir??2;
   if((began||(!warn&&strikeUntil<=t))&&Math.hypot(...vk)>.05&&Math.abs(Math.atan2(Math.sin(theta-dir*step),Math.cos(theta-dir*step)))>Math.PI/8+.06)dir=n(theta);
   if(warn&&Number.isFinite(fixedAim))dir=n(fixedAim);
+  // Post-dash recovery: once, right after a normal dash/charge ends (state 'recover'), in the last dash direction.
+  const recState=e.r8State==='recover'||e.r11State==='recover';
+  let dashRec=o?.dashRec&&recState&&e.hp>0&&!e.dead&&t-o.dashRec.t<=.24?o.dashRec:null;
+  if(!dashRec&&o?.cont&&!continuous&&recState&&e.hp>0&&!e.dead&&layout0?.recoveryRow!=null)dashRec={t,dir:o.dir};
+  if(dashRec&&!warn)dir=dashRec.dir;
   const side=horizontal(dir,o?.side);
   const hit=hits.get(r)?.get(e.id);
   if(hit&&t-hit.t>.48)hits.get(r).delete(e.id);
   const showHit=hit&&t-hit.t<=.48&&(hit.first==null||t-hit.first<=.16);
-  const state=warn?'warn':strikeUntil>t?'strike':showHit||e.hitFlash>0?'hit':move||(o?.t===t&&o?.move)?'move':'idle';
+  const state=warn?'warn':strikeUntil>t?'strike':showHit||e.hitFlash>0?'hit':dashRec?'recover':move||(o?.t===t&&o?.move)?'move':'idle';
   if(state==='hit'&&showHit&&hit.first==null)hit.first=t;
-  entries.set(e.id,{x:e.x,y:e.y,dir,side,t,move,warn,strikeUntil});
+  entries.set(e.id,{x:e.x,y:e.y,dir,side,t,move,warn,strikeUntil,cont:continuous,dashRec:state==='recover'?dashRec:null});
   const sx=cell*(state==='hit'?(side==='L'?0:1):dir);
   const layout=AR978Atlas.layout(chosen.path);
   const frame=state==='move'?Math.floor(t*10)%(layout?.moveFrames??2):0;
   // Split only the existing 160 ms visual strike. Sustained dashes hold contact.
   const recovery=state==='strike'&&!continuous&&layout?.recoveryRow!=null&&t-strike.t>=.08;
-  const attackPhase=warn?'anticipation':state==='strike'?(recovery?'recovery':'contact'):null;
+  const attackPhase=warn?'anticipation':state==='recover'?'recovery':state==='strike'?(recovery?'recovery':'contact'):null;
   const row=state==='move'?(frame<2?rowsByState.move[frame]:spec.rows+frame-2):
-   recovery?layout.recoveryRow:rowsByState[state];
+   recovery||state==='recover'?layout.recoveryRow:rowsByState[state];
   const sy=cell*row;
   const unit=size/logical, extent=unit*cell;
   const watching=watcherHover(r,e);
@@ -169,7 +175,7 @@ const AR978BatPreview=(()=>{
  function executionerDeathSource(r,e){
   if(r.mode!=='campaign'||r.ar90||r.room!==9||e.type!=='RIFT_EXECUTIONER_R10')return null;
   const chosen=select(r,e);
-  if(chosen?.path!=='atlas/rift-executioner_v004.webp')return null;
+  if(!AR978Atlas.layout(chosen.path)?.authoredDeath)return null;
   const image=AR978Atlas.atlas(chosen.path);if(!image)return null;
   return {image,path:chosen.path,spec:AR978Atlas.spec(),side:forRun(r).get(e.id)?.side??horizontal(n(Math.atan2(r.hero.y-e.y,r.hero.x-e.x)))};
  }
